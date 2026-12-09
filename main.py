@@ -1007,6 +1007,7 @@ def disegna_barra_salute_nemico(
             altezza_barra
         )
     )
+    
 # Funzione per disegnare un suggerimento di interazione
 def disegna_suggerimento_interazione(testo, posizione):
 
