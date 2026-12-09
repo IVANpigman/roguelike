@@ -67,6 +67,7 @@ texture_arma3_select = pygame.image.load("assets/images/arma3select.png").conver
 texture_arma4_select = pygame.image.load("assets/images/arma4select.png").convert_alpha()
 texture_arma5_select = pygame.image.load("assets/images/arma5select.png").convert_alpha()
 texture_fontana_usata = pygame.image.load("assets/images/fontana_usata.png").convert_alpha()
+texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola.png").convert_alpha()
 
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.scale(texture_giocatore, (50, 50))
@@ -94,6 +95,7 @@ texture_arma3_select = pygame.transform.scale(texture_arma3_select, (96, 96))
 texture_arma4_select = pygame.transform.scale(texture_arma4_select, (96, 96))
 texture_arma5_select = pygame.transform.scale(texture_arma5_select, (96, 96))
 texture_fontana_usata = pygame.transform.scale(texture_fontana_usata, (96, 96))
+texture_proiettile_pistola = pygame.transform.scale(texture_proiettile_pistola, (20, 20))
 
 # Varianti della texture del pavimento
 texture_pavimento_varianti = [
@@ -1087,14 +1089,14 @@ def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
     # Disegno del settore semitrasparente
     pygame.draw.polygon(
         superficie,
-        (255, 55, 55, int(trasparenza * 0.35)),
+        (40, 130, 255, int(trasparenza * 0.35)),
         punti
     )
 
     # Disegno del bordo curvo
     pygame.draw.lines(
         superficie,
-        (255, 65, 65, trasparenza),
+        (65, 160, 255, trasparenza),
         False,
         punti[1:],
         2
@@ -1103,7 +1105,7 @@ def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
     # Disegno dei due lati del settore
     pygame.draw.line(
         superficie,
-        (255, 65, 65, trasparenza),
+        (65, 160, 255, trasparenza),
         centro,
         punti[1],
         2
@@ -1111,7 +1113,7 @@ def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
 
     pygame.draw.line(
         superficie,
-        (255, 65, 65, trasparenza),
+        (65, 160, 255, trasparenza),
         centro,
         punti[-1],
         2
@@ -2987,18 +2989,17 @@ while running:
 
     # Disegno dei proiettili del giocatore
     for proiettile in proiettili_giocatore:
-
         # Conversione delle coordinate del mondo in coordinate dello schermo
         x = round(proiettile["posizione"].x - camera_x)
         y = round(proiettile["posizione"].y - camera_y)
 
         # Creazione del rettangolo grafico
-        rettangolo_proiettile = texture_proiettile.get_rect(
+        rettangolo_proiettile = texture_proiettile_pistola.get_rect(
             center=(x, y)
         )
 
         # Disegno del proiettile
-        schermo.blit(texture_proiettile, rettangolo_proiettile)
+        schermo.blit(texture_proiettile_pistola, rettangolo_proiettile)
 
     # Applicazione dell'illuminazione
     schermo.blit(overlay, (0, 0))
