@@ -502,6 +502,75 @@ def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
         (round(posizione_x), round(posizione_y))
     )
 
+# Funzione per disegnare l'indicatore dell'attacco ranged
+def disegna_indicatore_attacco_ranged(nemico, direzione, camera_x, camera_y):
+
+    # Punto iniziale della traiettoria sullo schermo
+    inizio = pygame.Vector2(
+        nemico.centerx - camera_x,
+        nemico.centery - camera_y
+    )
+
+    # Punto finale della traiettoria
+    fine = inizio + direzione * portata_proiettile_ranged
+
+    # Creazione del rettangolo che contiene la linea
+    sinistra = round(min(inizio.x, fine.x))
+    alto = round(min(inizio.y, fine.y))
+    destra = round(max(inizio.x, fine.x))
+    basso = round(max(inizio.y, fine.y))
+
+    rettangolo = pygame.Rect(
+        sinistra,
+        alto,
+        destra - sinistra,
+        basso - alto
+    )
+
+    # Margine intorno alla linea
+    rettangolo.inflate_ip(12, 12)
+
+    # Creazione della superficie trasparente
+    superficie = pygame.Surface(
+        rettangolo.size,
+        pygame.SRCALPHA
+    )
+
+    # Coordinate locali della linea
+    inizio_locale = (
+        round(inizio.x - rettangolo.left),
+        round(inizio.y - rettangolo.top)
+    )
+
+    fine_locale = (
+        round(fine.x - rettangolo.left),
+        round(fine.y - rettangolo.top)
+    )
+
+    # Disegno della zona rossa semitrasparente
+    pygame.draw.line(
+        superficie,
+        (230, 35, 35, 70),
+        inizio_locale,
+        fine_locale,
+        10
+    )
+
+    # Disegno della linea rossa centrale
+    pygame.draw.line(
+        superficie,
+        (255, 65, 65, 190),
+        inizio_locale,
+        fine_locale,
+        2
+    )
+
+    # Disegno dell'indicatore
+    schermo.blit(
+        superficie,
+        rettangolo.topleft
+    )
+
 # Funzione per infliggere danno al giocatore
 def subisci_danno(danno):
 
@@ -580,6 +649,11 @@ def infliggi_danno_nemico(nemico, danno):
                 nemici.remove(nemico)
 
             elif nemico in nemici_ranged:
+
+                # Rimozione dell'eventuale attacco in preparazione
+                attacchi_ranged_in_preparazione.pop(id(nemico), None)
+
+                # Rimozione del nemico
                 nemici_ranged.remove(nemico)
 
             # Rimozione della salute
@@ -1126,6 +1200,12 @@ intervallo_attacco_ranged = 2
 # Timer degli attacchi dei singoli nemici ranged
 timer_attacchi_ranged = {}
 
+# Attacchi ranged attualmente in preparazione
+attacchi_ranged_in_preparazione = {}
+
+# Durata della preparazione prima del colpo ranged
+durata_preparazione_attacco_ranged = 0.65
+
 # Portata massima dei proiettili
 portata_proiettile_ranged = 500
 
@@ -1432,6 +1512,9 @@ while running:
                 # Azzeramento dei timer degli attacchi
                 timer_attacchi_nemici.clear()
                 timer_attacchi_ranged.clear()
+
+                # Azzeramento degli attacchi ranged in preparazione
+                attacchi_ranged_in_preparazione.clear()
 
                 # Azzeramento degli attacchi in preparazione
                 attacchi_in_preparazione_nemici.clear()
@@ -2005,29 +2088,63 @@ while running:
             if timer_attacco > 0:
                 timer_attacco -= dt
 
-            # Controllo della portata di attacco
-            if distanza_giocatore <= portata_proiettile_ranged and timer_attacco <= 0:
+                if timer_attacco < 0:
+                    timer_attacco = 0
 
-                # Direzione del proiettile verso il giocatore
-                if direzione.length() > 0:
+            # Controllo di un eventuale attacco ranged in preparazione
+            preparazione = attacchi_ranged_in_preparazione.get(
+                identificativo_nemico
+            )
 
-                    direzione_proiettile = direzione.normalize()
+            if preparazione is not None:
 
-                    # Creazione del proiettile
+                # Aggiornamento del tempo di preparazione
+                preparazione["timer"] -= dt
+
+                # Controllo della fine della preparazione
+                if preparazione["timer"] <= 0:
+
+                    # Creazione del proiettile nella direzione memorizzata
                     proiettili_ranged.append({
                         "posizione": pygame.Vector2(nemico.center),
-                        "direzione": direzione_proiettile,
+                        "direzione": preparazione["direzione"],
                         "distanza": 0
                     })
 
-                    # Ripristino del timer
+                    # Fine della preparazione
+                    attacchi_ranged_in_preparazione.pop(
+                        identificativo_nemico
+                    )
+
+                    # Attivazione del cooldown
                     timer_attacco = intervallo_attacco_ranged
+
+            else:
+
+                # Inizio della preparazione quando il giocatore è a portata
+                if (
+                    distanza_giocatore <= portata_proiettile_ranged
+                    and timer_attacco <= 0
+                    and direzione.length_squared() > 0
+                ):
+
+                    # Memorizzazione della direzione del proiettile
+                    direzione_proiettile = direzione.normalize()
+
+                    # Avvio della preparazione
+                    attacchi_ranged_in_preparazione[identificativo_nemico] = {
+                        "timer": durata_preparazione_attacco_ranged,
+                        "direzione": direzione_proiettile
+                    }
 
             # Salvataggio del timer
             timer_attacchi_ranged[identificativo_nemico] = timer_attacco
 
             # Movimento solo se il giocatore è oltre 250 pixel
-            if distanza_giocatore > 250:
+            if (
+                distanza_giocatore > 250
+                and identificativo_nemico not in attacchi_ranged_in_preparazione
+            ):
 
                 # Normalizzazione della direzione
                 if direzione.length() > 0:
@@ -2387,6 +2504,30 @@ while running:
 
                 # Disegno del cono di attacco
                 disegna_indicatore_attacco(
+                    nemico,
+                    direzione_attacco,
+                    camera_x,
+                    camera_y
+                )
+
+    # Disegno degli indicatori degli attacchi ranged
+    if zona_corrente == "dungeon":
+
+        for nemico in nemici_ranged:
+
+            # Identificativo del nemico
+            identificativo_nemico = id(nemico)
+
+            # Controllo se il nemico sta preparando un attacco
+            if identificativo_nemico in attacchi_ranged_in_preparazione:
+
+                # Recupero della direzione del proiettile
+                direzione_attacco = attacchi_ranged_in_preparazione[
+                    identificativo_nemico
+                ]["direzione"]
+
+                # Disegno della traiettoria rossa
+                disegna_indicatore_attacco_ranged(
                     nemico,
                     direzione_attacco,
                     camera_x,
