@@ -68,6 +68,8 @@ texture_arma4_select = pygame.image.load("assets/images/arma4select.png").conver
 texture_arma5_select = pygame.image.load("assets/images/arma5select.png").convert_alpha()
 texture_fontana_usata = pygame.image.load("assets/images/fontana_usata.png").convert_alpha()
 texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola.png").convert_alpha()
+texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
+texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
 
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.scale(texture_giocatore, (50, 50))
@@ -96,6 +98,8 @@ texture_arma4_select = pygame.transform.scale(texture_arma4_select, (96, 96))
 texture_arma5_select = pygame.transform.scale(texture_arma5_select, (96, 96))
 texture_fontana_usata = pygame.transform.scale(texture_fontana_usata, (96, 96))
 texture_proiettile_pistola = pygame.transform.scale(texture_proiettile_pistola, (20, 20))
+texture_exp = pygame.transform.scale(texture_exp, (24, 24))
+texture_exp_grande = pygame.transform.scale(texture_exp_grande, (40, 40))
 
 # Varianti della texture del pavimento
 texture_pavimento_varianti = [
@@ -631,6 +635,22 @@ def trova_nemico_piu_vicino(portata):
     # Restituzione del bersaglio
     return nemico_piu_vicino
 
+# Funzione per creare una sfera di esperienza
+def crea_sfera_exp(nemico, quantita):
+
+    # Scelta della texture in base alla quantità di esperienza
+    if quantita >= 50:
+        texture = texture_exp_grande
+    else:
+        texture = texture_exp
+
+    # Creazione della sfera nella posizione del nemico
+    sfere_exp.append({
+        "posizione": pygame.Vector2(nemico.center),
+        "quantita": quantita,
+        "texture": texture
+    })
+
 # Funzione per infliggere danno a un nemico
 def infliggi_danno_nemico(nemico, danno):
 
@@ -648,11 +668,18 @@ def infliggi_danno_nemico(nemico, danno):
 
             # Rimozione del nemico dalla lista corretta
             if nemico in nemici:
+
+                # Creazione della sfera di esperienza
+                crea_sfera_exp(nemico, 10)
+
                 # Rimozione dell'eventuale attacco in preparazione
                 attacchi_in_preparazione_nemici.pop(id(nemico), None)
                 nemici.remove(nemico)
 
             elif nemico in nemici_ranged:
+
+                # Creazione della sfera di esperienza
+                crea_sfera_exp(nemico, 12)
 
                 # Rimozione dell'eventuale attacco in preparazione
                 attacchi_ranged_in_preparazione.pop(id(nemico), None)
@@ -678,12 +705,24 @@ def infliggi_danno_nemico(nemico, danno):
 
             # Rimozione dalla lista corretta
             if nemico in miniboss1:
+
+                # Creazione della sfera di esperienza
+                crea_sfera_exp(nemico, 50)
+
                 miniboss1.remove(nemico)
 
             elif nemico in miniboss2:
+
+                # Creazione della sfera di esperienza
+                crea_sfera_exp(nemico, 75)
+
                 miniboss2.remove(nemico)
 
             elif nemico in boss:
+
+                # Creazione della sfera di esperienza
+                crea_sfera_exp(nemico, 150)
+
                 boss.remove(nemico)
 
             # Rimozione della salute
@@ -1226,6 +1265,14 @@ tempo_run = 0
 # Durata massima della run (20 minuti)
 durata_run = 20 * 60
 
+# Sistema di esperienza
+livello_giocatore = 1
+esperienza_giocatore = 0
+esperienza_necessaria = 100
+
+# Sfere di esperienza presenti nel dungeon
+sfere_exp = []
+
 # Controllo della generazione dei nemici speciali
 miniboss1_generato = False
 miniboss2_generato = False
@@ -1605,6 +1652,14 @@ while running:
                 # Azzeramento del timer della run
                 tempo_run = 0
 
+                # Azzeramento dell'esperienza
+                livello_giocatore = 1
+                esperienza_giocatore = 0
+                esperienza_necessaria = 100
+
+                # Rimozione delle sfere rimaste
+                sfere_exp.clear()
+
                 # Rimozione dei nemici e dei proiettili
                 nemici.clear()
                 nemici_ranged.clear()
@@ -1676,6 +1731,14 @@ while running:
 
                         # Azzeramento del timer della run
                         tempo_run = 0
+
+                        # Azzeramento dell'esperienza
+                        livello_giocatore = 1
+                        esperienza_giocatore = 0
+                        esperienza_necessaria = 100
+
+                        # Rimozione delle sfere rimaste
+                        sfere_exp.clear()
 
                 # Interazione con le fontane nel dungeon
                 elif zona_corrente == "dungeon":
@@ -2480,6 +2543,38 @@ while running:
     for proiettile in proiettili_da_rimuovere:
         proiettili_ranged.remove(proiettile)
 
+    # Raccolta delle sfere di esperienza
+    if zona_corrente == "dungeon" and not gioco_terminato:
+
+        # Controllo di tutte le sfere presenti
+        for sfera in sfere_exp[:]:
+
+            # Calcolo della distanza dal giocatore
+            distanza_sfera = pygame.Vector2(
+                giocatore.center
+            ).distance_to(sfera["posizione"])
+
+            # Controllo della distanza di raccolta
+            if distanza_sfera <= 40:
+
+                # Aggiunta dell'esperienza
+                esperienza_giocatore += sfera["quantita"]
+
+                # Rimozione della sfera raccolta
+                sfere_exp.remove(sfera)
+
+                # Controllo dell'aumento di livello
+                while esperienza_giocatore >= esperienza_necessaria:
+
+                    # Consumo dell'esperienza necessaria
+                    esperienza_giocatore -= esperienza_necessaria
+
+                    # Aumento del livello
+                    livello_giocatore += 1
+
+                    # Aumento dell'esperienza richiesta
+                    esperienza_necessaria += 50
+
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
 
@@ -2823,6 +2918,32 @@ while running:
             camera_y,
             texture_miniboss2.get_height()
         )
+
+    # Aggiunta delle sfere di esperienza agli elementi da disegnare
+    if zona_corrente == "dungeon":
+
+        for sfera in sfere_exp:
+
+            # Recupero della texture della sfera
+            texture_sfera = sfera["texture"]
+
+            # Creazione del rettangolo grafico
+            rettangolo_sfera = texture_sfera.get_rect(
+                center=(
+                    round(sfera["posizione"].x),
+                    round(sfera["posizione"].y)
+                )
+            )
+
+            # Disegno soltanto delle sfere visibili
+            if rettangolo_sfera.colliderect(schermo_visibile):
+
+                # Aggiunta alla lista degli elementi da disegnare
+                elementi_disegno.append((
+                    rettangolo_sfera.bottom,
+                    texture_sfera,
+                    rettangolo_sfera
+                ))
 
     # Ordinamento degli elementi in base alla profondità
     elementi_disegno.sort(key=lambda elemento: elemento[0])
@@ -3171,6 +3292,79 @@ while running:
         (x_hud, y_stamina, larghezza_stamina_massima, altezza_stamina),
         2
     )
+
+    # Barra dell'esperienza
+    if zona_corrente == "dungeon":
+
+        # Posizione e dimensioni della barra
+        y_exp = round(90 * scala_y)
+        larghezza_exp_massima = round(300 * scala_x)
+        altezza_exp = round(12 * scala_y)
+
+        # Calcolo della percentuale di esperienza
+        percentuale_exp = esperienza_giocatore / esperienza_necessaria
+
+        # Sfondo della barra
+        pygame.draw.rect(
+            schermo,
+            (35, 35, 50),
+            (
+                x_hud,
+                y_exp,
+                larghezza_exp_massima,
+                altezza_exp
+            )
+        )
+
+        # Parte riempita della barra
+        larghezza_exp = round(
+            larghezza_exp_massima * percentuale_exp
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (60, 140, 255),
+            (
+                x_hud,
+                y_exp,
+                larghezza_exp,
+                altezza_exp
+            )
+        )
+
+        # Bordo della barra
+        pygame.draw.rect(
+            schermo,
+            (20, 20, 20),
+            (
+                x_hud,
+                y_exp,
+                larghezza_exp_massima,
+                altezza_exp
+            ),
+            2
+        )
+
+        # Testo del livello e dell'esperienza
+        testo_exp = pygame.font.SysFont(
+            None,
+            round(20 * scala_y)
+        ).render(
+            f"LV. {livello_giocatore}   {esperienza_giocatore}/{esperienza_necessaria}",
+            True,
+            (255, 255, 255)
+        )
+
+        # Disegno del testo accanto alla barra
+        schermo.blit(
+            testo_exp,
+            testo_exp.get_rect(
+                midleft=(
+                    x_hud + larghezza_exp_massima + round(10 * scala_x),
+                    y_exp + altezza_exp // 2
+                )
+            )
+        )
 
     # Visualizzazione del timer solo nel dungeon
     if zona_corrente == "dungeon":
