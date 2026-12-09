@@ -3296,10 +3296,13 @@ while running:
     # Barra dell'esperienza
     if zona_corrente == "dungeon":
 
-        # Posizione e dimensioni della barra
-        y_exp = round(90 * scala_y)
-        larghezza_exp_massima = round(300 * scala_x)
-        altezza_exp = round(12 * scala_y)
+        # Dimensioni e posizione della barra
+        margine_exp = round(40 * scala_x)
+        x_exp = margine_exp
+        y_exp = alt - round(42 * scala_y)
+
+        larghezza_exp_massima = larg - margine_exp * 2
+        altezza_exp = round(16 * scala_y)
 
         # Calcolo della percentuale di esperienza
         percentuale_exp = esperienza_giocatore / esperienza_necessaria
@@ -3307,9 +3310,9 @@ while running:
         # Sfondo della barra
         pygame.draw.rect(
             schermo,
-            (35, 35, 50),
+            (25, 30, 45),
             (
-                x_hud,
+                x_exp,
                 y_exp,
                 larghezza_exp_massima,
                 altezza_exp
@@ -3325,7 +3328,7 @@ while running:
             schermo,
             (60, 140, 255),
             (
-                x_hud,
+                x_exp,
                 y_exp,
                 larghezza_exp,
                 altezza_exp
@@ -3335,9 +3338,9 @@ while running:
         # Bordo della barra
         pygame.draw.rect(
             schermo,
-            (20, 20, 20),
+            (15, 20, 35),
             (
-                x_hud,
+                x_exp,
                 y_exp,
                 larghezza_exp_massima,
                 altezza_exp
@@ -3345,22 +3348,22 @@ while running:
             2
         )
 
-        # Testo del livello e dell'esperienza
-        testo_exp = pygame.font.SysFont(
+        # Livello al centro della barra
+        testo_livello = pygame.font.SysFont(
             None,
-            round(20 * scala_y)
+            round(22 * scala_y)
         ).render(
-            f"LV. {livello_giocatore}   {esperienza_giocatore}/{esperienza_necessaria}",
+            f"LV. {livello_giocatore}",
             True,
             (255, 255, 255)
         )
 
-        # Disegno del testo accanto alla barra
+        # Disegno del livello al centro
         schermo.blit(
-            testo_exp,
-            testo_exp.get_rect(
-                midleft=(
-                    x_hud + larghezza_exp_massima + round(10 * scala_x),
+            testo_livello,
+            testo_livello.get_rect(
+                center=(
+                    larg // 2,
                     y_exp + altezza_exp // 2
                 )
             )
