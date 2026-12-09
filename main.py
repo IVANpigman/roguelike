@@ -2138,7 +2138,7 @@ while running:
         # Controllo del cooldown
         if timer_attacco_coltello <= 0:
 
-            # Ricerca del nemico più vicino entro 75 pixel
+            # Ricerca del nemico più vicino
             bersaglio = trova_nemico_piu_vicino(portata_coltello)
 
             # Attacco del bersaglio
@@ -2947,26 +2947,6 @@ while running:
 
     # Ordinamento degli elementi in base alla profondità
     elementi_disegno.sort(key=lambda elemento: elemento[0])
-
-    # Alone luminoso pulsante del portale
-    if zona_corrente == "hub":
-
-        # Intensità della luce variabile nel tempo
-        intensita_portale = 35 + int(
-            25 * (1 + math.sin(pygame.time.get_ticks() / 500))
-        )
-
-        # Aggiornamento dell'intensità luminosa
-        alone_portale.set_alpha(intensita_portale)
-
-        # Posizionamento dell'alone dietro al portale
-        schermo.blit(
-            alone_portale,
-            (
-                portale_hub.centerx - 70 - camera_x,
-                portale_hub.centery - 55 - camera_y
-            )
-        )
 
     # Effetto lampeggiante durante l'invulnerabilità
     if tempo_invulnerabilita > 0:
