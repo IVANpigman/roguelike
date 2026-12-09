@@ -1,0 +1,3156 @@
+import pygame
+import random
+import math
+
+pygame.init()
+
+# Attivazione del fullscreen alla risoluzione nativa del monitor
+schermo = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+
+# Riferimento alla finestra fullscreen reale
+schermo_finestra = schermo
+
+# Recupero delle dimensioni effettive dello schermo
+larg, alt = schermo.get_size()
+
+# Titolo del gioco
+pygame.display.set_caption("Roguelike")
+
+# Creazione della superficie dell'interfaccia
+# Le dimensioni corrispondono a quelle della finestra
+superficie_interfaccia = pygame.Surface(
+    (larg, alt),
+    pygame.SRCALPHA
+)
+
+# Fattori di ridimensionamento dell'interfaccia
+scala_x = larg / 960
+scala_y = alt / 640
+
+# Fattore di zoom del mondo
+fattore_zoom_mondo = 1.0
+
+# Scala uniforme del mondo in base alla risoluzione
+scala_mondo = min(scala_x, scala_y) * fattore_zoom_mondo
+
+# Dimensioni virtuali del mondo calcolate in base al monitor
+larghezza_mondo = round(larg / scala_mondo)
+altezza_mondo = round(alt / scala_mondo)
+
+# Creazione della superficie dedicata al mondo
+superficie_mondo = pygame.Surface(
+    (larghezza_mondo, altezza_mondo)
+)
+
+# Caricamento delle texture
+texture_giocatore = pygame.image.load("assets/images/giocatore.png").convert_alpha()
+texture_giocatore2 = pygame.image.load("assets/images/giocatore2.png").convert_alpha()
+texture_giocatore3 = pygame.image.load("assets/images/giocatore3.png").convert_alpha()
+texture_giocatore4 = pygame.image.load("assets/images/giocatore4.png").convert_alpha()
+texture_giocatore5 = pygame.image.load("assets/images/giocatore5.png").convert_alpha()
+texture_pavimento = pygame.image.load("assets/images/pavimento.png").convert_alpha()
+texture_muro = pygame.image.load("assets/images/muro.png").convert_alpha()
+texture_statua = pygame.image.load("assets/images/statua.png").convert_alpha()
+texture_fontana = pygame.image.load("assets/images/fontana.png").convert_alpha()
+texture_libreria = pygame.image.load("assets/images/libreria.png").convert_alpha()
+texture_portale = pygame.image.load("assets/images/portale.png").convert_alpha()
+texture_nemico = pygame.image.load("assets/images/nemico.png").convert_alpha()
+texture_nemico_ranged = pygame.image.load("assets/images/nemico_ranged.png").convert_alpha()
+texture_proiettile = pygame.image.load("assets/images/proiettile.png").convert_alpha()
+texture_miniboss1 = pygame.image.load("assets/images/miniboss1.png").convert_alpha()
+texture_miniboss2 = pygame.image.load("assets/images/miniboss2.png").convert_alpha()
+texture_boss = pygame.image.load("assets/images/boss.png").convert_alpha()
+texture_cassa = pygame.image.load("assets/images/cassa.png").convert_alpha()
+texture_arma1_select = pygame.image.load("assets/images/arma1select.png").convert_alpha()
+texture_arma2_select = pygame.image.load("assets/images/arma2select.png").convert_alpha()
+texture_arma3_select = pygame.image.load("assets/images/arma3select.png").convert_alpha()
+texture_arma4_select = pygame.image.load("assets/images/arma4select.png").convert_alpha()
+texture_arma5_select = pygame.image.load("assets/images/arma5select.png").convert_alpha()
+
+# Ridimensionamento delle texture
+texture_giocatore = pygame.transform.scale(texture_giocatore, (50, 50))
+texture_giocatore_originale = texture_giocatore.copy()
+texture_giocatore2 = pygame.transform.scale(texture_giocatore2, (50, 50))
+texture_giocatore3 = pygame.transform.scale(texture_giocatore3, (50, 50))
+texture_giocatore4 = pygame.transform.scale(texture_giocatore4, (50, 50))
+texture_giocatore5 = pygame.transform.scale(texture_giocatore5, (50, 50))
+texture_pavimento = pygame.transform.scale(texture_pavimento, (64, 64))
+texture_muro = pygame.transform.scale(texture_muro, (64, 64))
+texture_statua = pygame.transform.scale(texture_statua, (64, 64))
+texture_fontana = pygame.transform.scale(texture_fontana, (96, 96))
+texture_libreria = pygame.transform.scale(texture_libreria, (64, 64))
+texture_portale = pygame.transform.scale(texture_portale, (96, 96))
+texture_nemico = pygame.transform.scale(texture_nemico, (50, 50))
+texture_nemico_ranged = pygame.transform.scale(texture_nemico_ranged, (50, 50))
+texture_proiettile = pygame.transform.scale(texture_proiettile, (20, 20))
+texture_miniboss1 = pygame.transform.scale(texture_miniboss1, (75, 75))
+texture_miniboss2 = pygame.transform.scale(texture_miniboss2, (75, 75))
+texture_boss = pygame.transform.scale(texture_boss, (110, 110))
+texture_cassa = pygame.transform.scale(texture_cassa, (64, 64))
+texture_arma1_select = pygame.transform.scale(texture_arma1_select, (96, 96))
+texture_arma2_select = pygame.transform.scale(texture_arma2_select, (96, 96))
+texture_arma3_select = pygame.transform.scale(texture_arma3_select, (96, 96))
+texture_arma4_select = pygame.transform.scale(texture_arma4_select, (96, 96))
+texture_arma5_select = pygame.transform.scale(texture_arma5_select, (96, 96))
+
+# Varianti della texture del pavimento
+texture_pavimento_varianti = [
+    texture_pavimento,
+    pygame.transform.flip(texture_pavimento, True, False),
+    pygame.transform.flip(texture_pavimento, False, True),
+    pygame.transform.flip(texture_pavimento, True, True)
+]
+
+# Creazione dell'ombra del giocatore
+ombra_giocatore = pygame.Surface((50, 18), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_giocatore, (0, 0, 0, 100), (0, 0, 50, 18))
+
+# Creazione delle ombre degli oggetti
+ombra_statua = pygame.Surface((42, 14), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_statua, (0, 0, 0, 100), (0, 0, 42, 14))
+ombra_fontana = pygame.Surface((85, 25), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_fontana, (0, 0, 0, 100), (0, 0, 85, 25))
+ombra_libreria = pygame.Surface((55, 20), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_libreria, (0, 0, 0, 100), (0, 0, 55, 20))
+
+# Creazione dell'ombra del portale
+ombra_portale = pygame.Surface((100, 25), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_portale, (0, 0, 0, 120), (0, 0, 100, 25))
+
+# Creazione dell'ombra dei muri
+ombra_muro = pygame.Surface((42, 14), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_muro, (0, 0, 0, 110), (0, 0, 42, 14))
+
+# Creazione delle ombre dei nemici
+ombra_nemico = pygame.Surface((42, 14), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_nemico, (0, 0, 0, 100), (0, 0, 42, 14))
+
+# Creazione dell'ombra dei nemici ranged
+ombra_nemico_ranged = pygame.Surface((42, 14), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_nemico_ranged, (0, 0, 0, 100), (0, 0, 42, 14))
+
+# Creazione delle ombre dei miniboss e del boss
+ombra_miniboss1 = pygame.Surface((55, 18), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_miniboss1, (0, 0, 0, 110), (0, 0, 55, 18))
+
+ombra_miniboss2 = pygame.Surface((55, 18), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_miniboss2, (0, 0, 0, 110), (0, 0, 55, 18))
+
+ombra_boss = pygame.Surface((75, 25), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_boss, (0, 0, 0, 120), (0, 0, 75, 25))
+
+# Colori
+nero = (0, 0, 0)
+bianco = (255, 255, 255)
+
+# Dimensione tile
+tile_size = 64
+
+# Dimensioni dell'hub
+colonne_hub = 20
+righe_hub = 15
+
+# Creazione della mappa dell'hub
+mappa_hub = []
+
+for riga in range(righe_hub):
+
+    nuova_riga = []
+
+    for colonna in range(colonne_hub):
+
+        # Creazione dei muri lungo il perimetro
+        if (riga == 0 or riga == righe_hub - 1
+            or colonna == 0 or colonna == colonne_hub - 1):
+
+            nuova_riga.append(1)
+
+        else:
+            nuova_riga.append(0)
+
+    mappa_hub.append(nuova_riga)
+
+# Creazione dei muri dell'hub
+muri_hub = []
+
+for riga in range(righe_hub):
+    for colonna in range(colonne_hub):
+
+        if mappa_hub[riga][colonna] == 1:
+
+            x = colonna * tile_size
+            y = riga * tile_size
+
+            muro = pygame.Rect(x, y, tile_size, tile_size)
+
+            muri_hub.append(muro)
+
+# Creazione del portale dell'hub
+portale_hub = pygame.Rect(592, 432, 96, 96)
+
+# Creazione della cassa dell'hub
+cassa_hub = pygame.Rect(256, 576, 30, 20)
+
+# Dimensioni dei chunk
+dimensione_chunk = 10
+dimensione_chunk_pixel = dimensione_chunk * tile_size
+
+# Chunk generati
+chunk_generati = {}
+
+# Muri già generati
+muri_chunk_cache = {}
+
+# Oggetti ambientali dei chunk
+oggetti_chunk = {}
+
+# Probabilità di generazione dei muri
+probabilita_muri = 0.05
+
+# Seed casuale della partita
+seme_partita = random.randrange(0, 2**32)
+
+# Area libera intorno all'ingresso del dungeon
+posizione_iniziale = portale_hub.inflate(128, 128)
+
+# Funzione per generare un chunk
+def genera_chunk(chunk_x, chunk_y):
+
+    # Creazione del chunk
+    chunk = []
+
+    # Generatore casuale basato sulle coordinate del chunk
+    seme = seme_partita ^ (chunk_x * 73856093) ^ (chunk_y * 19349663)
+    generatore = random.Random(seme)
+
+    # Generazione delle righe
+    for riga in range(dimensione_chunk):
+
+        nuova_riga = []
+
+        # Generazione delle colonne
+        for colonna in range(dimensione_chunk):
+
+            # Coordinate del tile nel mondo
+            x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
+            y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+
+            # Creazione del rettangolo del tile
+            muro = pygame.Rect(x, y, tile_size, tile_size)
+
+            # Controllo dei muri vicini
+            muro_vicino = False
+
+            # Controllo delle caselle circostanti
+            for riga_vicina in range(max(0, riga - 1), min(dimensione_chunk, riga + 2)):
+                for colonna_vicina in range(max(0, colonna - 1), min(dimensione_chunk, colonna + 2)):
+
+                    # Controllo delle caselle già generate
+                    if riga_vicina < riga:
+                        if chunk[riga_vicina][colonna_vicina] == 1:
+                            muro_vicino = True
+
+                    elif riga_vicina == riga and colonna_vicina < colonna:
+                        if nuova_riga[colonna_vicina] == 1:
+                            muro_vicino = True
+
+            # Generazione del muro
+            if (generatore.random() < probabilita_muri
+                and not muro.inflate(64, 64).colliderect(posizione_iniziale)
+                and not muro_vicino
+                and riga > 0 and riga < dimensione_chunk - 1
+                and colonna > 0 and colonna < dimensione_chunk - 1):
+
+                nuova_riga.append(1)
+            else:
+                nuova_riga.append(0)
+
+        chunk.append(nuova_riga)
+
+    return chunk
+
+# Funzione per generare gli oggetti di un chunk
+def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
+
+    # Liste degli oggetti
+    statue = []
+    fontane = []
+    librerie = []
+
+    # Generatore casuale degli oggetti del chunk
+    seme = seme_partita ^ (chunk_x * 73856093) ^ (chunk_y * 19349663) ^ 1
+    generatore = random.Random(seme)
+
+
+    # Lista dei muri del chunk
+    muri = []
+
+    # Individuazione dei muri
+    for riga in range(dimensione_chunk):
+        for colonna in range(dimensione_chunk):
+
+            if chunk[riga][colonna] == 1:
+
+                x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
+                y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+
+                muri.append(pygame.Rect(x, y, tile_size, tile_size))
+
+    # Generazione degli oggetti
+    for riga in range(1, dimensione_chunk - 1):
+        for colonna in range(1, dimensione_chunk - 1):
+
+            # Coordinate nel mondo
+            x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
+            y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+
+            # Controllo se il tile è libero
+            if chunk[riga][colonna] == 0:
+
+                oggetto = None
+                destinazione = None
+
+                # Probabilità di generare una statua
+                if generatore.random() < 0.01:
+                    oggetto = pygame.Rect(x + 17, y + 44, 30, 20)
+                    destinazione = statue
+
+                # Probabilità di generare una fontana
+                elif generatore.random() < 0.01:
+                    oggetto = pygame.Rect(x + 33, y + 76, 30, 20)
+                    destinazione = fontane
+
+                # Probabilità di generare una libreria
+                elif generatore.random() < 0.01:
+                    oggetto = pygame.Rect(x + 17, y + 44, 30, 20)
+                    destinazione = librerie
+
+                # Controllo dello spazio disponibile
+                if oggetto is not None:
+
+                    # Creazione di un margine di sicurezza
+                    if destinazione == statue:
+                        spazio = pygame.Rect(x, y, 64, 64).inflate(16, 16)
+
+                    elif destinazione == fontane:
+                        spazio = pygame.Rect(x, y, 96, 96).inflate(16, 16)
+
+                    elif destinazione == librerie:
+                        spazio = pygame.Rect(x, y, 64, 64).inflate(16, 16)
+
+                    # Controllo sovrapposizione con muri e altri oggetti
+                    if (not any(spazio.colliderect(muro) for muro in muri)
+                        and not any(spazio.colliderect(obj) for obj in statue + fontane + librerie)
+                        and not oggetto.colliderect(posizione_iniziale)):
+
+                        destinazione.append(oggetto)
+
+    # Restituzione degli oggetti generati
+    return statue, fontane, librerie
+
+# Funzione per ottenere un chunk
+def ottieni_chunk(chunk_x, chunk_y):
+
+    # Coordinate del chunk
+    coordinate = (chunk_x, chunk_y)
+
+    # Controllo se il chunk è già stato generato
+    if coordinate not in chunk_generati:
+
+        # Generazione del chunk
+        chunk_generati[coordinate] = genera_chunk(chunk_x, chunk_y)
+
+        # Generazione degli oggetti ambientali
+        oggetti_chunk[coordinate] = genera_oggetti_chunk(
+            chunk_x,
+            chunk_y,
+            chunk_generati[coordinate]
+        )
+
+    # Restituzione del chunk
+    return chunk_generati[coordinate]
+
+# Funzione per ottenere i muri di un chunk
+def ottieni_muri_chunk(chunk_x, chunk_y):
+
+    # Coordinate del chunk
+    coordinate = (chunk_x, chunk_y)
+
+    # Controllo se i muri sono già stati generati
+    if coordinate not in muri_chunk_cache:
+
+        # Recupero del chunk
+        chunk = ottieni_chunk(chunk_x, chunk_y)
+
+        # Lista dei muri
+        muri = []
+
+        # Controllo dei tile
+        for riga in range(dimensione_chunk):
+            for colonna in range(dimensione_chunk):
+
+                # Se il tile è un muro
+                if chunk[riga][colonna] == 1:
+
+                    # Coordinate nel mondo
+                    x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
+                    y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+
+                    # Creazione della collisione alla base dell'albero
+                    muro = pygame.Rect(x + 17, y + 44, 30, 20)
+
+                    # Aggiunta alla lista
+                    muri.append(muro)
+
+        # Salvataggio dei muri generati
+        muri_chunk_cache[coordinate] = muri
+
+    # Restituzione dei muri
+    return muri_chunk_cache[coordinate]
+
+# Funzione per controllare se il giocatore si trova nell'area di attacco
+def giocatore_nell_area_attacco(nemico, direzione):
+
+    # Vettore dal nemico al giocatore
+    direzione_giocatore = pygame.Vector2(
+        giocatore.centerx - nemico.centerx,
+        giocatore.centery - nemico.centery
+    )
+
+    # Controllo della distanza
+    distanza = direzione_giocatore.length()
+
+    if distanza > raggio_attacco_nemico:
+        return False
+
+    # Controllo che la direzione sia valida
+    if distanza == 0:
+        return True
+
+    # Normalizzazione della direzione
+    direzione_giocatore = direzione_giocatore.normalize()
+
+    # Calcolo dell'angolo tra attacco e giocatore
+    prodotto = direzione.dot(direzione_giocatore)
+
+    prodotto = max(-1, min(1, prodotto))
+
+    angolo = math.acos(prodotto)
+
+    # Controllo dell'ampiezza dell'attacco
+    return angolo <= ampiezza_attacco_nemico / 2
+
+# Funzione per disegnare l'indicatore dell'attacco melee
+def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
+
+    # Dimensioni della superficie dell'indicatore
+    diametro = raggio_attacco_nemico * 2
+
+    superficie = pygame.Surface(
+        (diametro, diametro),
+        pygame.SRCALPHA
+    )
+
+    # Centro dell'indicatore
+    centro = (raggio_attacco_nemico, raggio_attacco_nemico)
+
+    # Calcolo dell'angolo centrale
+    angolo_centrale = math.atan2(
+        direzione.y,
+        direzione.x
+    )
+
+    # Creazione dei punti del cono
+    punti = [centro]
+
+    for i in range(13):
+
+        angolo = (
+            angolo_centrale
+            - ampiezza_attacco_nemico / 2
+            + ampiezza_attacco_nemico * i / 12
+        )
+
+        x = centro[0] + math.cos(angolo) * raggio_attacco_nemico
+        y = centro[1] + math.sin(angolo) * raggio_attacco_nemico
+
+        punti.append((round(x), round(y)))
+
+    # Disegno del cono semitrasparente
+    pygame.draw.polygon(
+        superficie,
+        (230, 35, 35, 85),
+        punti
+    )
+
+    # Disegno del bordo del cono
+    pygame.draw.lines(
+        superficie,
+        (255, 65, 65, 190),
+        False,
+        punti[1:],
+        2
+    )
+
+    # Posizione dell'indicatore sullo schermo
+    posizione_x = nemico.centerx - camera_x - raggio_attacco_nemico
+    posizione_y = nemico.centery - camera_y - raggio_attacco_nemico
+
+    # Disegno dell'indicatore
+    schermo.blit(
+        superficie,
+        (round(posizione_x), round(posizione_y))
+    )
+
+# Funzione per infliggere danno al giocatore
+def subisci_danno(danno):
+
+    global salute_giocatore, tempo_invulnerabilita, gioco_terminato
+
+    # Controllo dell'invulnerabilità
+    if tempo_invulnerabilita > 0:
+        return
+
+    # Riduzione della salute
+    salute_giocatore -= danno
+
+    # Attivazione dell'invulnerabilità
+    tempo_invulnerabilita = durata_invulnerabilita
+
+    # Impedisce alla salute di scendere sotto zero
+    if salute_giocatore < 0:
+        salute_giocatore = 0
+
+    # Controllo della morte del giocatore
+    if salute_giocatore == 0:
+        gioco_terminato = True
+
+# Funzione per trovare il nemico più vicino
+def trova_nemico_piu_vicino(portata):
+
+    # Unione di tutte le liste dei nemici
+    tutti_nemici = (
+        nemici
+        + nemici_ranged
+        + miniboss1
+        + miniboss2
+        + boss
+    )
+
+    # Nessun bersaglio trovato inizialmente
+    nemico_piu_vicino = None
+    distanza_minima = portata
+
+    # Controllo di tutti i nemici
+    for nemico in tutti_nemici:
+
+        # Calcolo della distanza tra i centri
+        distanza = math.dist(
+            giocatore.center,
+            nemico.center
+        )
+
+        # Aggiornamento del bersaglio più vicino
+        if distanza <= distanza_minima:
+            distanza_minima = distanza
+            nemico_piu_vicino = nemico
+
+    # Restituzione del bersaglio
+    return nemico_piu_vicino
+
+# Funzione per infliggere danno a un nemico
+def infliggi_danno_nemico(nemico, danno):
+
+    # Identificativo del nemico
+    identificativo = id(nemico)
+
+    # Controllo dei nemici normali e ranged
+    if nemico in nemici or nemico in nemici_ranged:
+
+        # Riduzione della salute
+        salute_nemici[identificativo] -= danno
+
+        # Controllo della morte
+        if salute_nemici[identificativo] <= 0:
+
+            # Rimozione del nemico dalla lista corretta
+            if nemico in nemici:
+                # Rimozione dell'eventuale attacco in preparazione
+                attacchi_in_preparazione_nemici.pop(id(nemico), None)
+                nemici.remove(nemico)
+
+            elif nemico in nemici_ranged:
+                nemici_ranged.remove(nemico)
+
+            # Rimozione della salute
+            del salute_nemici[identificativo]
+
+            # Rimozione dei timer degli attacchi
+            timer_attacchi_nemici.pop(identificativo, None)
+            timer_attacchi_ranged.pop(identificativo, None)
+
+    # Controllo dei miniboss e del boss
+    else:
+
+        # Riduzione della salute
+        salute_nemici_speciali[identificativo] -= danno
+
+        # Controllo della morte
+        if salute_nemici_speciali[identificativo] <= 0:
+
+            # Rimozione dalla lista corretta
+            if nemico in miniboss1:
+                miniboss1.remove(nemico)
+
+            elif nemico in miniboss2:
+                miniboss2.remove(nemico)
+
+            elif nemico in boss:
+                boss.remove(nemico)
+
+            # Rimozione della salute
+            del salute_nemici_speciali[identificativo]
+
+# Funzione per generare un nemico
+def genera_nemico():
+
+    # Distanza minima e massima dal giocatore
+    distanza_minima = 1250
+    distanza_massima = 1750
+
+    # Generazione della posizione
+    angolo = random.uniform(0, math.pi * 2)
+    distanza = random.randint(distanza_minima, distanza_massima)
+
+    x = giocatore.centerx + math.cos(angolo) * distanza
+    y = giocatore.centery + math.sin(angolo) * distanza
+
+    # Creazione del nemico
+    nemico = pygame.Rect(round(x), round(y), 30, 20)
+
+    # Controllo degli ostacoli presenti nel dungeon
+    ostacoli = muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+
+    # Creazione di un margine di sicurezza intorno al nemico
+    spazio_nemico = nemico.inflate(20, 20)
+
+    # Controllo dello spazio disponibile
+    if any(spazio_nemico.colliderect(ostacolo) for ostacolo in ostacoli):
+        return
+
+    # Controllo della distanza dal giocatore
+    if spazio_nemico.colliderect(giocatore.inflate(80, 80)):
+        return
+
+    # Aggiunta del nemico
+    nemici.append(nemico)
+
+    # Assegnazione della salute iniziale
+    salute_nemici[id(nemico)] = salute_massima_nemico
+
+# Generazione dei miniboss e del boss
+def genera_nemico_speciale(lista_nemici, larghezza, altezza):
+    distanza_minima = 1250
+    distanza_massima = 1750
+
+    angolo = random.uniform(0, math.pi * 2)
+    distanza = random.randint(distanza_minima, distanza_massima)
+
+    x = giocatore.centerx + math.cos(angolo) * distanza
+    y = giocatore.centery + math.sin(angolo) * distanza
+
+    nemico = pygame.Rect(round(x), round(y), larghezza, altezza)
+
+    ostacoli = muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+    spazio_nemico = nemico.inflate(20, 20)
+
+    if any(spazio_nemico.colliderect(ostacolo) for ostacolo in ostacoli):
+        return False
+
+    if spazio_nemico.colliderect(giocatore.inflate(80, 80)):
+        return False
+
+    lista_nemici.append(nemico)
+
+    # Assegnazione della salute iniziale
+    if lista_nemici is miniboss1:
+        salute_nemici_speciali[id(nemico)] = salute_massima_miniboss1
+
+    elif lista_nemici is miniboss2:
+        salute_nemici_speciali[id(nemico)] = salute_massima_miniboss2
+
+    elif lista_nemici is boss:
+        salute_nemici_speciali[id(nemico)] = salute_massima_boss
+
+    return True
+
+# Funzione per generare un nemico ranged
+def genera_nemico_ranged():
+
+    # Distanza minima e massima dal giocatore
+    distanza_minima = 1250
+    distanza_massima = 1750
+
+    # Generazione della posizione
+    angolo = random.uniform(0, math.pi * 2)
+    distanza = random.randint(distanza_minima, distanza_massima)
+
+    x = giocatore.centerx + math.cos(angolo) * distanza
+    y = giocatore.centery + math.sin(angolo) * distanza
+
+    # Creazione del nemico
+    nemico = pygame.Rect(round(x), round(y), 30, 20)
+
+    # Controllo degli ostacoli presenti nel dungeon
+    ostacoli = muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+
+    # Creazione di un margine di sicurezza intorno al nemico
+    spazio_nemico = nemico.inflate(20, 20)
+
+    # Controllo dello spazio disponibile
+    if any(spazio_nemico.colliderect(ostacolo) for ostacolo in ostacoli):
+        return
+
+    # Controllo della distanza dal giocatore
+    if spazio_nemico.colliderect(giocatore.inflate(80, 80)):
+        return
+
+    # Aggiunta del nemico ranged
+    nemici_ranged.append(nemico)
+
+    # Assegnazione della salute iniziale
+    salute_nemici[id(nemico)] = salute_massima_nemico_ranged
+
+# Funzione per creare il rettangolo grafico di un oggetto
+def crea_rettangolo_grafico(punto_appoggio, texture, spostamento_x=0, spostamento_y=0):
+
+    # Dimensioni della texture
+    larghezza, altezza = texture.get_size()
+
+    # Creazione del rettangolo grafico
+    rettangolo = pygame.Rect(
+        punto_appoggio[0] - larghezza // 2 + spostamento_x,
+        punto_appoggio[1] - altezza + spostamento_y,
+        larghezza,
+        altezza
+    )
+
+    return rettangolo
+
+# Funzione per scegliere una direzione che aggira gli ostacoli
+def scegli_direzione_nemico(nemico, direzione, ostacoli):
+
+    # Distanza utilizzata per verificare la presenza di ostacoli
+    distanza_controllo = 60
+
+    # Verifica se la direzione attuale è libera
+    rettangolo_prova = nemico.move(
+        round(direzione.x * distanza_controllo),
+        round(direzione.y * distanza_controllo)
+    )
+
+    if not any(
+        rettangolo_prova.colliderect(ostacolo)
+        for ostacolo in ostacoli
+    ):
+        return direzione
+
+    # Direzioni alternative da provare
+    angoli = [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
+
+    direzione_migliore = None
+    punteggio_migliore = -2
+
+    # Controllo delle direzioni alternative
+    for angolo in angoli:
+
+        direzione_prova = direzione.rotate(angolo)
+
+        # Controllo del percorso a piccoli intervalli
+        direzione_libera = True
+
+        passi_controllo = 6
+
+        for passo in range(1, passi_controllo + 1):
+
+            distanza = distanza_controllo * passo / passi_controllo
+
+            rettangolo_prova = nemico.move(
+                round(direzione_prova.x * distanza),
+                round(direzione_prova.y * distanza)
+            )
+
+            # Controllo collisioni
+            for ostacolo in ostacoli:
+                if rettangolo_prova.colliderect(ostacolo):
+                    direzione_libera = False
+                    break
+
+            if not direzione_libera:
+                break
+
+        if direzione_libera:
+
+            # Valutazione della direzione
+            punteggio = direzione_prova.dot(direzione)
+
+            if punteggio > punteggio_migliore:
+                punteggio_migliore = punteggio
+                direzione_migliore = direzione_prova
+
+    # Restituzione della direzione scelta
+    if direzione_migliore is not None:
+        return direzione_migliore
+
+    # Se tutte le direzioni sono bloccate, il nemico resta fermo
+    return pygame.Vector2(0, 0)
+
+# Movimento dei miniboss e del boss
+def muovi_nemici_speciali(dt):
+
+    # Unione delle liste dei nemici speciali
+    tutti_nemici_speciali = miniboss1 + miniboss2 + boss
+
+    # Movimento di ogni nemico speciale
+    for nemico in tutti_nemici_speciali:
+
+        # Ostacoli che i nemici speciali non possono attraversare
+        ostacoli_nemici = (
+            muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+            + [giocatore] + nemici + nemici_ranged
+        )
+
+        # Aggiunta degli altri nemici speciali agli ostacoli
+        ostacoli_nemici += [
+            altro for altro in tutti_nemici_speciali if altro is not nemico
+        ]
+
+        # Direzione verso il giocatore
+        direzione = pygame.Vector2(
+            giocatore.centerx - nemico.centerx,
+            giocatore.centery - nemico.centery
+        )
+
+        # Normalizzazione della direzione
+        if direzione.length() > 0:
+            direzione = direzione.normalize()
+
+        # Scelta della direzione per aggirare gli ostacoli
+        direzione = scegli_direzione_nemico(
+            nemico,
+            direzione,
+            ostacoli_nemici
+        )
+
+        # Calcolo dello spostamento
+        spostamento_nemico = direzione * velocita_nemico_attuale * dt
+
+        # Movimento orizzontale
+        nemico.x += round(spostamento_nemico.x)
+
+        for ostacolo in ostacoli_nemici:
+            if nemico.colliderect(ostacolo):
+                nemico.x -= round(spostamento_nemico.x)
+                break
+
+        # Movimento verticale
+        nemico.y += round(spostamento_nemico.y)
+
+        for ostacolo in ostacoli_nemici:
+            if nemico.colliderect(ostacolo):
+                nemico.y -= round(spostamento_nemico.y)
+                break
+
+
+# Disegno della barra della salute dei nemici normali
+def disegna_barra_salute_nemico_normale(nemico, salute, salute_massima, camera_x, camera_y):
+
+    # Dimensioni della barra
+    larghezza_barra = 32
+    altezza_barra = 4
+
+    # Calcolo della percentuale di salute
+    percentuale_salute = salute / salute_massima
+
+    # Posizione della barra sopra il nemico
+    x = nemico.centerx - larghezza_barra // 2 - camera_x
+    y = nemico.top - 40 - camera_y
+
+    # Sfondo della barra
+    pygame.draw.rect(
+        schermo,
+        (60, 0, 0),
+        (x, y, larghezza_barra, altezza_barra)
+    )
+
+    # Parte della barra che rappresenta la salute
+    pygame.draw.rect(
+        schermo,
+        (220, 40, 40),
+        (x, y, larghezza_barra * percentuale_salute, altezza_barra)
+    )
+
+
+# Disegno della barra della salute di un nemico speciale
+def disegna_barra_salute_nemico(
+    nemico,
+    salute,
+    salute_massima,
+    camera_x,
+    camera_y,
+    altezza_texture=75
+):
+
+    # Dimensioni della barra
+    larghezza_barra = 50
+    altezza_barra = 6
+
+    # Calcolo della percentuale di salute
+    percentuale_salute = salute / salute_massima
+    percentuale_salute = max(0, min(percentuale_salute, 1))
+
+    # Posizione della barra sopra la texture del nemico
+    x = nemico.centerx - larghezza_barra // 2 - camera_x
+    y = nemico.bottom - altezza_texture - 8 - camera_y
+
+    # Sfondo della barra
+    pygame.draw.rect(
+        schermo,
+        (60, 0, 0),
+        (x, y, larghezza_barra, altezza_barra)
+    )
+
+    # Parte della barra che rappresenta la salute
+    pygame.draw.rect(
+        schermo,
+        (220, 40, 40),
+        (
+            x,
+            y,
+            round(larghezza_barra * percentuale_salute),
+            altezza_barra
+        )
+    )
+# Funzione per disegnare un suggerimento di interazione
+def disegna_suggerimento_interazione(testo, posizione):
+
+    # Creazione del testo
+    testo_renderizzato = font_suggerimenti.render(
+        testo,
+        True,
+        (255, 255, 255)
+    )
+
+    # Rettangolo del testo
+    rettangolo_testo = testo_renderizzato.get_rect(
+        center=posizione
+    )
+
+    # Sfondo semitrasparente
+    sfondo = pygame.Surface(
+        (
+            rettangolo_testo.width + 16,
+            rettangolo_testo.height + 10
+        ),
+        pygame.SRCALPHA
+    )
+
+    sfondo.fill((0, 0, 0, 150))
+
+    # Posizione dello sfondo
+    rettangolo_sfondo = sfondo.get_rect(
+        center=posizione
+    )
+
+    # Disegno dello sfondo e del testo
+    schermo.blit(sfondo, rettangolo_sfondo)
+    schermo.blit(testo_renderizzato, rettangolo_testo)
+
+# Generazione del chunk iniziale
+ottieni_chunk(0, 0)
+
+# Muri dei chunk
+muri_chunk = []
+
+# Oggetti ambientali dei chunk
+statue_chunk = []
+fontane_chunk = []
+librerie_chunk = []
+
+# Chunk attualmente vicini al giocatore
+chunk_attivi = []
+
+
+# Funzione per aggiornare i chunk vicini al giocatore
+def aggiorna_chunk():
+
+    # Individuazione del chunk del giocatore
+    giocatore_chunk_x = giocatore.centerx // dimensione_chunk_pixel
+    giocatore_chunk_y = giocatore.centery // dimensione_chunk_pixel
+
+    # Svuotamento della lista dei chunk attivi
+    chunk_attivi.clear()
+
+    # Generazione dei 25 chunk vicini
+    for chunk_y in range(giocatore_chunk_y - 2, giocatore_chunk_y + 3):
+        for chunk_x in range(giocatore_chunk_x - 2, giocatore_chunk_x + 3):
+
+            # Generazione del chunk
+            ottieni_chunk(chunk_x, chunk_y)
+
+            # Aggiunta alla lista dei chunk attivi
+            chunk_attivi.append((chunk_x, chunk_y))
+
+    # Aggiornamento della lista dei muri
+    muri_chunk.clear()
+
+    # Aggiornamento degli oggetti ambientali
+    statue_chunk.clear()
+    fontane_chunk.clear()
+    librerie_chunk.clear()
+
+    # Aggiornamento degli oggetti dei chunk attivi
+    for coordinate in chunk_attivi:
+        statue, fontane, librerie = oggetti_chunk[coordinate]
+        statue_chunk.extend(statue)
+        fontane_chunk.extend(fontane)
+        librerie_chunk.extend(librerie)
+
+    # Aggiornamento dei muri dei chunk attivi
+    for chunk_x, chunk_y in chunk_attivi:
+        muri_chunk.extend(ottieni_muri_chunk(chunk_x, chunk_y))
+
+# Area attualmente esplorata
+zona_corrente = "hub"
+
+# Posizione giocatore
+posizione_giocatore = pygame.Vector2(385, 305)
+giocatore = pygame.Rect(385, 305, 30, 20)
+velocita = 300
+
+# Dash del giocatore
+velocita_dash = 900
+durata_dash = 0.2
+cooldown_dash = 2
+
+# Timer del dash e del cooldown
+tempo_dash = 0
+tempo_cooldown_dash = 0
+
+# Direzione del dash
+direzione_dash = pygame.Vector2(0, 0)
+
+# Richiesta di attivazione del dash
+richiesta_dash = False
+
+# Stato della partita
+gioco_terminato = False
+
+# Timer della run
+tempo_run = 0
+
+# Durata massima della run (20 minuti)
+durata_run = 20 * 60
+
+# Controllo della generazione dei nemici speciali
+miniboss1_generato = False
+miniboss2_generato = False
+boss_generato = False
+
+# Salute del giocatore
+salute_giocatore = 100
+salute_massima = 100
+
+# Tempo di invulnerabilità dopo aver subito un attacco
+tempo_invulnerabilita = 0
+
+# Durata dell'invulnerabilità in secondi
+durata_invulnerabilita = 1
+
+# Nemici presenti nel dungeon
+nemici = []
+
+# Nemici ranged presenti nel dungeon
+nemici_ranged = []
+
+# Liste dei nemici speciali
+miniboss1 = []
+miniboss2 = []
+boss = []
+
+# Salute massima dei nemici speciali
+salute_massima_miniboss1 = 300
+salute_massima_miniboss2 = 450
+salute_massima_boss = 1000
+
+# Salute attuale dei nemici speciali
+salute_nemici_speciali = {}
+
+# Salute massima dei nemici normali e ranged
+salute_massima_nemico = 40
+salute_massima_nemico_ranged = 30
+
+# Salute attuale dei nemici normali e ranged
+salute_nemici = {}
+
+# Timer per la generazione dei nemici
+timer_generazione_nemici = 0
+
+# Intervallo tra una generazione e l'altra
+intervallo_generazione_nemici = 3
+
+# Numero massimo di nemici contemporaneamente
+massimo_nemici = 20
+
+# Timer per la generazione dei nemici ranged
+timer_generazione_ranged = 0
+
+# Intervallo tra una generazione e l'altra
+intervallo_generazione_ranged = 8
+
+# Numero massimo di nemici ranged contemporaneamente
+massimo_nemici_ranged = 5
+
+# Proiettili lanciati dai nemici ranged
+proiettili_ranged = []
+
+# Velocità dei proiettili
+velocita_proiettile_ranged = 250
+
+# Danno dei proiettili
+danno_proiettile_ranged = 10
+
+# Intervallo tra gli attacchi ranged
+intervallo_attacco_ranged = 2
+
+# Timer degli attacchi dei singoli nemici ranged
+timer_attacchi_ranged = {}
+
+# Portata massima dei proiettili
+portata_proiettile_ranged = 500
+
+# Parametri della pistola del giocatore
+danno_pistola = 12
+intervallo_attacco_pistola = 1.0
+portata_pistola = 350
+velocita_proiettile_pistola = 1000
+
+# Parametri del coltello del giocatore
+danno_coltello = 20
+intervallo_attacco_coltello = 0.65
+portata_coltello = 75
+
+# Timer degli attacchi del giocatore
+timer_attacco_pistola = 0
+timer_attacco_coltello = 0
+
+# Proiettili sparati dal giocatore
+proiettili_giocatore = []
+
+# Danno inflitto dagli attacchi nemici
+danno_nemico = 10
+
+# Timer degli attacchi dei singoli nemici
+timer_attacchi_nemici = {}
+
+# Attacchi melee attualmente in preparazione
+attacchi_in_preparazione_nemici = {}
+
+# Distanza alla quale il nemico inizia a preparare l'attacco
+portata_attacco_nemico = 100
+
+# Portata effettiva del colpo melee
+raggio_attacco_nemico = 85
+
+# Ampiezza dell'attacco: 55 gradi complessivi
+ampiezza_attacco_nemico = math.radians(55)
+
+# Durata della preparazione prima del colpo
+durata_preparazione_attacco_nemico = 0.65
+
+# Intervallo tra un attacco e il successivo
+intervallo_attacco_nemico = 1.5
+
+# Orologio
+clock = pygame.time.Clock()
+
+# Font della schermata di sconfitta
+font_sconfitta = pygame.font.SysFont(
+    None,
+    round(80 * min(scala_x, scala_y))
+)
+
+# Font del pulsante della schermata di sconfitta
+font_pulsante_sconfitta = pygame.font.SysFont(
+    None,
+    round(40 * min(scala_x, scala_y))
+)
+
+# Font della schermata di selezione dell'arma
+font_selezione_arma = pygame.font.SysFont("arial", 32)
+
+# Pulsante X per chiudere la schermata delle armi
+rettangolo_chiudi_armi = pygame.Rect(760, 110, 35, 35)
+font_chiudi_armi = pygame.font.SysFont("arial", 30)
+
+# Font per i suggerimenti di interazione
+font_suggerimenti = pygame.font.Font(None, 24)
+# Font dei nomi delle armi
+font_nome_arma = pygame.font.SysFont("arial", 20)
+
+# Rettangolo del pulsante CONTINUA
+rettangolo_pulsante_sconfitta = pygame.Rect(
+    larg // 2 - round(100 * min(scala_x, scala_y)),
+    alt // 2 + round(60 * scala_y),
+    round(200 * min(scala_x, scala_y)),
+    round(55 * min(scala_x, scala_y))
+)
+
+# Dimensioni della barra della salute
+larghezza_barra_salute = 300
+altezza_barra_salute = 22
+
+# Colori della barra della salute
+colore_salute = (200, 40, 40)
+colore_sfondo_salute = (60, 60, 60)
+
+# Dimensioni della barra della stamina
+larghezza_barra_stamina = 300
+altezza_barra_stamina = 12
+
+# Colori della barra della stamina
+colore_stamina = (240, 210, 40)
+colore_sfondo_stamina = (60, 60, 60)
+
+# Creazione dell'illuminazione ambientale
+overlay = pygame.Surface(
+    (larghezza_mondo, altezza_mondo),
+    pygame.SRCALPHA
+)
+
+overlay.fill((0, 0, 0, 190))
+
+# Raggio della luce intorno al giocatore
+raggio_luce = 200
+
+# Zona illuminata intorno al giocatore
+centro_luce = (
+    larghezza_mondo // 2,
+    altezza_mondo // 2
+)
+
+# Creazione del gradiente luminoso
+for passaggio in range(200, 0, -1):
+
+    # Raggio del cerchio corrente
+    raggio = round(raggio_luce * passaggio / 200)
+
+    # Trasparenza del cerchio corrente
+    trasparenza = int(190 * passaggio / 200)
+
+    pygame.draw.circle(
+        overlay,
+        (0, 0, 0, trasparenza),
+        centro_luce,
+        raggio
+    )
+
+# Creazione dell'alone luminoso del portale
+alone_portale = pygame.Surface((140, 110), pygame.SRCALPHA)
+
+pygame.draw.ellipse(
+    alone_portale,
+    (100, 170, 255, 255),
+    (0, 0, 140, 110)
+)
+
+# Stato della schermata di selezione dell'arma
+schermata_selezione_arma = False
+
+# Arma selezionata per la prossima run
+arma_selezionata = 1
+
+# Pulsanti della schermata di selezione dell'arma
+rettangolo_arma1 = pygame.Rect(210, 190, 130, 130)
+rettangolo_arma2 = pygame.Rect(415, 190, 130, 130)
+rettangolo_arma3 = pygame.Rect(620, 190, 130, 130)
+rettangolo_arma4 = pygame.Rect(312, 370, 130, 130)
+rettangolo_arma5 = pygame.Rect(517, 370, 130, 130)
+
+# Controllo esecuzione
+running = True
+
+# Main
+while running:
+
+    # Secondi dall'ultimo fotogramma
+    dt = clock.tick(60) / 1000
+
+    # Blocco del tempo durante la selezione dell'arma
+    if schermata_selezione_arma:
+        dt = 0
+
+    # Aggiornamento del timer della run
+    if zona_corrente == "dungeon" and not gioco_terminato:
+
+        tempo_run += dt
+
+        # Limite massimo di 20 minuti
+        if tempo_run > durata_run:
+            tempo_run = durata_run
+
+    # Progressione della difficoltà in base al tempo della run
+    progresso_run = min(tempo_run / durata_run, 1)
+
+    # Parametri dei nemici melee
+    massimo_nemici_attuale = round(8 + 12 * progresso_run)
+    intervallo_generazione_nemici_attuale = 3.5 - 1.7 * progresso_run
+    velocita_nemico_attuale = 120 + 25 * progresso_run
+    danno_nemico_attuale = round(10 + 5 * progresso_run)
+
+    # Parametri dei nemici ranged
+    massimo_nemici_ranged_attuale = round(1 + 4 * progresso_run)
+    intervallo_generazione_ranged_attuale = 9 - 4 * progresso_run
+    velocita_nemico_ranged_attuale = 100 + 15 * progresso_run
+    danno_proiettile_ranged_attuale = round(10 + 5 * progresso_run)
+
+    # Aggiornamento del timer di invulnerabilità
+    if tempo_invulnerabilita > 0:
+        tempo_invulnerabilita -= dt
+
+        if tempo_invulnerabilita < 0:
+            tempo_invulnerabilita = 0
+
+    # Gestione degli eventi
+    for evento in pygame.event.get():
+
+        if evento.type == pygame.QUIT:
+            running = False
+
+        # Click sui pulsanti della selezione dell'arma
+        if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+
+            if schermata_selezione_arma:
+
+                # Conversione delle coordinate del mouse
+                # alle dimensioni originali dell'interfaccia
+                posizione_mouse_interfaccia = (
+                    round(evento.pos[0] * 960 / larg),
+                    round(evento.pos[1] * 640 / alt)
+                )
+
+                # Chiusura della schermata
+                if rettangolo_chiudi_armi.collidepoint(posizione_mouse_interfaccia):
+
+                    schermata_selezione_arma = False
+
+                # Selezione della prima arma
+                elif rettangolo_arma1.collidepoint(posizione_mouse_interfaccia):
+
+                    arma_selezionata = 1
+                    texture_giocatore = texture_giocatore_originale
+                    schermata_selezione_arma = False
+
+                # Selezione della seconda arma
+                elif rettangolo_arma2.collidepoint(posizione_mouse_interfaccia):
+
+                    arma_selezionata = 2
+                    texture_giocatore = texture_giocatore2
+                    schermata_selezione_arma = False
+
+                # Selezione della terza arma
+                elif rettangolo_arma3.collidepoint(posizione_mouse_interfaccia):
+
+                    arma_selezionata = 3
+                    texture_giocatore = texture_giocatore3
+                    schermata_selezione_arma = False
+
+                # Selezione della quarta arma
+                elif rettangolo_arma4.collidepoint(posizione_mouse_interfaccia):
+
+                    arma_selezionata = 4
+                    texture_giocatore = texture_giocatore4
+                    schermata_selezione_arma = False
+
+                # Selezione della quinta arma
+                elif rettangolo_arma5.collidepoint(posizione_mouse_interfaccia):
+
+                    arma_selezionata = 5
+                    texture_giocatore = texture_giocatore5
+                    schermata_selezione_arma = False
+
+        # Chiusura della schermata delle armi con ESC
+        if evento.type == pygame.KEYDOWN:
+
+            if schermata_selezione_arma and evento.key == pygame.K_ESCAPE:
+
+                schermata_selezione_arma = False
+
+        # Click sul pulsante della schermata di sconfitta
+        if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+
+            if gioco_terminato and rettangolo_pulsante_sconfitta.collidepoint(evento.pos):
+
+                # Ripristino della posizione del giocatore
+                posizione_giocatore = pygame.Vector2(385, 305)
+                giocatore.topleft = (385, 305)
+
+                # Ripristino della salute
+                salute_giocatore = salute_massima
+
+                # Ritorno all'hub
+                zona_corrente = "hub"
+                gioco_terminato = False
+
+                # Azzeramento del timer della run
+                tempo_run = 0
+
+                # Rimozione dei nemici e dei proiettili
+                nemici.clear()
+                nemici_ranged.clear()
+                proiettili_ranged.clear()
+
+                # Rimozione dei miniboss e del boss
+                miniboss1.clear()
+                miniboss2.clear()
+                boss.clear()
+
+                # Rimozione della salute dei nemici speciali
+                salute_nemici_speciali.clear()
+
+                # Rimozione della salute dei nemici normali
+                salute_nemici.clear()
+
+                # Rimozione dei proiettili del giocatore
+                proiettili_giocatore.clear()
+
+                # Azzeramento dei flag di generazione
+                miniboss1_generato = False
+                miniboss2_generato = False
+                boss_generato = False
+
+                # Azzeramento dei timer degli attacchi
+                timer_attacchi_nemici.clear()
+                timer_attacchi_ranged.clear()
+
+                # Azzeramento degli attacchi in preparazione
+                attacchi_in_preparazione_nemici.clear()
+
+                # Azzeramento dei timer di generazione
+                timer_generazione_nemici = 0
+                timer_generazione_ranged = 0
+
+                # Ripristino dell'invulnerabilità
+                tempo_invulnerabilita = 0
+
+        # Interazione con il portale e attivazione del dash
+        if evento.type == pygame.KEYDOWN and not schermata_selezione_arma:
+
+            # Richiesta di attivazione del dash
+            if evento.key == pygame.K_SPACE:
+                richiesta_dash = True
+
+            if evento.key == pygame.K_e:
+
+                # Interazioni disponibili soltanto nell'hub
+                if zona_corrente == "hub":
+
+                    # Controllo della vicinanza alla cassa
+                    area_interazione_cassa = cassa_hub.inflate(100, 100)
+
+                    if giocatore.colliderect(area_interazione_cassa):
+
+                        # Apertura della schermata di selezione dell'arma
+                        schermata_selezione_arma = True
+
+                        # Blocco immediato del tempo
+                        dt = 0
+
+                    # Controllo della vicinanza al portale
+                    elif giocatore.colliderect(portale_hub):
+
+                        zona_corrente = "dungeon"
+
+                        # Azzeramento del timer della run
+                        tempo_run = 0
+
+    # Tasti premuti
+    tasti = pygame.key.get_pressed()
+
+    # Movimento del giocatore
+    movimento = pygame.Vector2(0, 0)
+
+    # Rilevamento dei tasti premuti
+    if tasti[pygame.K_w]:
+        movimento.y -= 1
+
+    if tasti[pygame.K_s]:
+        movimento.y += 1
+
+    if tasti[pygame.K_a]:
+        movimento.x -= 1
+
+    if tasti[pygame.K_d]:
+        movimento.x += 1
+
+    # Normalizzazione velocità diagonale
+    if movimento.length() > 0:
+        movimento = movimento.normalize()
+
+    # Aggiornamento del cooldown del dash
+    if tempo_cooldown_dash > 0:
+        tempo_cooldown_dash -= dt
+
+        if tempo_cooldown_dash < 0:
+            tempo_cooldown_dash = 0
+
+    # Aggiornamento della durata del dash
+    if tempo_dash > 0:
+        tempo_dash -= dt
+
+        if tempo_dash < 0:
+            tempo_dash = 0
+
+    # Controllo della richiesta di attivazione del dash
+    if richiesta_dash:
+
+        # Il dash parte solo se il giocatore si sta muovendo
+        if movimento.length() > 0 and tempo_dash <= 0 and tempo_cooldown_dash <= 0:
+
+            # Memorizzazione della direzione di movimento
+            direzione_dash = movimento.copy()
+
+            # Attivazione del dash
+            tempo_dash = durata_dash
+
+            # Attivazione del cooldown
+            tempo_cooldown_dash = cooldown_dash
+
+            # Invulnerabilità durante il dash
+            tempo_invulnerabilita = max(
+                tempo_invulnerabilita,
+                durata_dash
+            )
+
+        # Consumo della richiesta
+        richiesta_dash = False
+
+    # Calcolo dello spostamento
+    if tempo_dash > 0:
+
+        # Movimento alla velocità del dash
+        spostamento = direzione_dash * velocita_dash * dt
+
+    else:
+
+        # Movimento normale
+        spostamento = movimento * velocita * dt
+
+    # Aggiornamento della mappa in base alla zona
+    if zona_corrente == "dungeon":
+
+        aggiorna_chunk()
+
+    else:
+
+        # Utilizzo dei muri dell'hub
+        muri_chunk.clear()
+        muri_chunk.extend(muri_hub)
+
+        # Nessun oggetto ambientale nell'hub per ora
+        statue_chunk.clear()
+        fontane_chunk.clear()
+        librerie_chunk.clear()
+
+    # Generazione dei nemici speciali
+    if zona_corrente == "dungeon" and not gioco_terminato:
+
+        # Primo miniboss al minuto 7
+        if tempo_run >= 0.1 * 60 and not miniboss1_generato:
+
+            miniboss1_generato = genera_nemico_speciale(
+                miniboss1,
+                40,
+                28
+            )
+
+        # Secondo miniboss al minuto 14
+        if tempo_run >= 0.2 * 60 and not miniboss2_generato:
+
+            miniboss2_generato = genera_nemico_speciale(
+                miniboss2,
+                40,
+                28
+            )
+
+        # Boss finale al minuto 20
+        if tempo_run >= 0.3 * 60 and not boss_generato:
+
+            boss_generato = genera_nemico_speciale(
+                boss,
+                55,
+                40
+            )
+
+    # Generazione automatica dei nemici nel dungeon
+    if zona_corrente == "dungeon" and len(nemici) < massimo_nemici_attuale:
+
+        timer_generazione_nemici += dt
+
+        if timer_generazione_nemici >= intervallo_generazione_nemici_attuale:
+
+            genera_nemico()
+
+            timer_generazione_nemici = 0
+
+    # Generazione automatica dei nemici ranged nel dungeon
+    if zona_corrente == "dungeon" and len(nemici_ranged) < massimo_nemici_ranged_attuale:
+
+        timer_generazione_ranged += dt
+
+        if timer_generazione_ranged >= intervallo_generazione_ranged_attuale:
+
+            genera_nemico_ranged()
+
+            timer_generazione_ranged = 0
+
+    # Schermata di sconfitta
+    if gioco_terminato:
+
+        schermo.fill((0, 0, 0))
+
+        testo_sconfitta = font_sconfitta.render(
+            "SEI MORTO",
+            True,
+            (200, 40, 40)
+        )
+
+        rettangolo_testo = testo_sconfitta.get_rect(
+            center=(larg // 2, alt // 2 - 40)
+        )
+
+        schermo.blit(testo_sconfitta, rettangolo_testo)
+
+        # Controllo del passaggio del mouse sul pulsante
+        mouse_sopra_pulsante = rettangolo_pulsante_sconfitta.collidepoint(
+            pygame.mouse.get_pos()
+        )
+
+        # Colore del pulsante in base al passaggio del mouse
+        if mouse_sopra_pulsante:
+            colore_pulsante = (90, 90, 90)
+        else:
+            colore_pulsante = (50, 50, 50)
+
+        # Disegno del pulsante
+        pygame.draw.rect(
+            schermo,
+            colore_pulsante,
+            rettangolo_pulsante_sconfitta,
+            border_radius=8
+        )
+
+        # Bordo del pulsante
+        pygame.draw.rect(
+            schermo,
+            (220, 220, 220),
+            rettangolo_pulsante_sconfitta,
+            2,
+            border_radius=8
+        )
+
+        # Testo del pulsante
+        testo_pulsante = font_pulsante_sconfitta.render(
+            "CONTINUA",
+            True,
+            (255, 255, 255)
+        )
+
+        rettangolo_testo_pulsante = testo_pulsante.get_rect(
+            center=rettangolo_pulsante_sconfitta.center
+        )
+
+        schermo.blit(testo_pulsante, rettangolo_testo_pulsante)
+
+        pygame.display.flip()
+
+        continue
+
+    # Movimento orizzontale
+    posizione_giocatore.x += spostamento.x
+    giocatore.x = round(posizione_giocatore.x)
+
+    # Controllo collisioni orizzontali
+    for muro in muri_chunk:
+        if giocatore.colliderect(muro):
+            if spostamento.x > 0:
+                giocatore.right = muro.left
+            elif spostamento.x < 0:
+                giocatore.left = muro.right
+
+            posizione_giocatore.x = giocatore.x
+
+    # Controllo collisioni orizzontali con le statue
+    for statua in statue_chunk:
+        if giocatore.colliderect(statua):
+            if spostamento.x > 0:
+                giocatore.right = statua.left
+            elif spostamento.x < 0:
+                giocatore.left = statua.right
+
+            posizione_giocatore.x = giocatore.x
+
+    # Controllo collisioni orizzontali con le fontane
+    for fontana in fontane_chunk:
+        if giocatore.colliderect(fontana):
+            if spostamento.x > 0:
+                giocatore.right = fontana.left
+            elif spostamento.x < 0:
+                giocatore.left = fontana.right
+
+            posizione_giocatore.x = giocatore.x
+
+    # Controllo collisioni orizzontali con le librerie
+    for libreria in librerie_chunk:
+        if giocatore.colliderect(libreria):
+            if spostamento.x > 0:
+                giocatore.right = libreria.left
+            elif spostamento.x < 0:
+                giocatore.left = libreria.right
+
+            posizione_giocatore.x = giocatore.x
+
+    # Movimento verticale
+    posizione_giocatore.y += spostamento.y
+    giocatore.y = round(posizione_giocatore.y)
+
+    # Controllo collisioni verticali
+    for muro in muri_chunk:
+        if giocatore.colliderect(muro):
+            if spostamento.y > 0:
+                giocatore.bottom = muro.top
+            elif spostamento.y < 0:
+                giocatore.top = muro.bottom
+
+            posizione_giocatore.y = giocatore.y
+
+    # Controllo collisioni verticali con le statue
+    for statua in statue_chunk:
+        if giocatore.colliderect(statua):
+            if spostamento.y > 0:
+                giocatore.bottom = statua.top
+            elif spostamento.y < 0:
+                giocatore.top = statua.bottom
+
+            posizione_giocatore.y = giocatore.y
+
+    # Controllo collisioni verticali con le fontane
+    for fontana in fontane_chunk:
+        if giocatore.colliderect(fontana):
+            if spostamento.y > 0:
+                giocatore.bottom = fontana.top
+            elif spostamento.y < 0:
+                giocatore.top = fontana.bottom
+
+            posizione_giocatore.y = giocatore.y
+
+    # Controllo collisioni verticali con le librerie
+    for libreria in librerie_chunk:
+        if giocatore.colliderect(libreria):
+            if spostamento.y > 0:
+                giocatore.bottom = libreria.top
+            elif spostamento.y < 0:
+                giocatore.top = libreria.bottom
+
+            posizione_giocatore.y = giocatore.y
+
+    # Aggiornamento posizione giocatore
+    posizione_giocatore.update(giocatore.x, giocatore.y)
+
+
+    # Aggiornamento del timer della pistola
+    if timer_attacco_pistola > 0:
+        timer_attacco_pistola -= dt
+
+        if timer_attacco_pistola < 0:
+            timer_attacco_pistola = 0
+
+    # Attacco automatico della pistola
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 1):
+
+        # Controllo del cooldown
+        if timer_attacco_pistola <= 0:
+
+            # Ricerca del nemico più vicino entro 350 pixel
+            bersaglio = trova_nemico_piu_vicino(portata_pistola)
+
+            # Controllo del bersaglio
+            if bersaglio is not None:
+
+                # Calcolo della direzione del proiettile
+                direzione_proiettile = pygame.Vector2(
+                    bersaglio.centerx - giocatore.centerx,
+                    bersaglio.centery - giocatore.centery
+                )
+
+                # Controllo che la direzione sia valida
+                if direzione_proiettile.length_squared() > 0:
+
+                    direzione_proiettile = direzione_proiettile.normalize()
+
+                    # Creazione del proiettile
+                    proiettili_giocatore.append({
+                        "posizione": pygame.Vector2(giocatore.center),
+                        "direzione": direzione_proiettile,
+                        "danno": danno_pistola,
+                        "distanza": 0
+                    })
+
+                    # Attivazione del cooldown
+                    timer_attacco_pistola = intervallo_attacco_pistola
+
+
+    # Aggiornamento del timer del coltello
+    if timer_attacco_coltello > 0:
+        timer_attacco_coltello -= dt
+
+        if timer_attacco_coltello < 0:
+            timer_attacco_coltello = 0
+
+    # Attacco automatico del coltello
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 1):
+
+        # Controllo del cooldown
+        if timer_attacco_coltello <= 0:
+
+            # Ricerca del nemico più vicino entro 75 pixel
+            bersaglio = trova_nemico_piu_vicino(portata_coltello)
+
+            # Attacco del bersaglio
+            if bersaglio is not None:
+
+                # Infligge il danno
+                infliggi_danno_nemico(
+                    bersaglio,
+                    danno_coltello
+                )
+
+                # Attivazione del cooldown
+                timer_attacco_coltello = intervallo_attacco_coltello
+
+    # Movimento dei nemici
+    if zona_corrente == "dungeon":
+
+        for nemico in nemici:
+
+            # Ostacoli che i nemici non possono attraversare
+            ostacoli_nemici = (
+                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk + [giocatore]
+            )
+
+            # Aggiunta degli altri nemici agli ostacoli
+            ostacoli_nemici += [
+                altro for altro in nemici if altro is not nemico
+            ]
+
+            # Direzione verso il giocatore
+            direzione = pygame.Vector2(
+                giocatore.centerx - nemico.centerx,
+                giocatore.centery - nemico.centery
+            )
+
+            # Distanza dal giocatore
+            distanza_giocatore = direzione.length()
+
+            # Identificativo del nemico
+            identificativo_nemico = id(nemico)
+
+            # Recupero del timer di attacco
+            timer_attacco = timer_attacchi_nemici.get(identificativo_nemico, 0)
+
+            # Aggiornamento del timer
+            if timer_attacco > 0:
+                timer_attacco -= dt
+
+                if timer_attacco < 0:
+                    timer_attacco = 0
+
+            # Controllo di un eventuale attacco in preparazione
+            preparazione = attacchi_in_preparazione_nemici.get(
+                identificativo_nemico
+            )
+
+            if preparazione is not None:
+
+                # Aggiornamento del tempo di preparazione
+                preparazione["timer"] -= dt
+
+                # Controllo della fine della preparazione
+                if preparazione["timer"] <= 0:
+
+                    # Controllo se il giocatore si trova nell'area colpita
+                    if giocatore_nell_area_attacco(
+                        nemico,
+                        preparazione["direzione"]
+                    ):
+
+                        # Infligge danno al giocatore
+                        subisci_danno(danno_nemico_attuale)
+
+                    # Fine della preparazione
+                    attacchi_in_preparazione_nemici.pop(
+                        identificativo_nemico
+                    )
+
+                    # Attivazione del cooldown
+                    timer_attacco = intervallo_attacco_nemico
+
+            else:
+
+                # Inizio della preparazione quando il giocatore è vicino
+                if (
+                    distanza_giocatore <= portata_attacco_nemico
+                    and timer_attacco <= 0
+                    and direzione.length_squared() > 0
+                ):
+
+                    # Memorizzazione della direzione dell'attacco
+                    direzione_attacco = direzione.normalize()
+
+                    # Avvio della preparazione
+                    attacchi_in_preparazione_nemici[identificativo_nemico] = {
+                        "timer": durata_preparazione_attacco_nemico,
+                        "direzione": direzione_attacco
+                    }
+
+            # Salvataggio del timer
+            timer_attacchi_nemici[identificativo_nemico] = timer_attacco
+
+            # Movimento solo se il giocatore è fuori portata
+            # e il nemico non sta preparando un attacco
+            if (
+                distanza_giocatore > portata_attacco_nemico
+                and identificativo_nemico not in attacchi_in_preparazione_nemici
+            ):
+
+                # Normalizzazione della direzione
+                if direzione.length() > 0:
+                    direzione = direzione.normalize()
+
+                # Scelta della direzione per aggirare gli ostacoli
+                direzione = scegli_direzione_nemico(
+                    nemico,
+                    direzione,
+                    ostacoli_nemici
+                )
+
+                # Calcolo dello spostamento
+                spostamento_nemico = direzione * velocita_nemico_attuale * dt
+
+            else:
+                spostamento_nemico = pygame.Vector2(0, 0)
+
+            # Movimento orizzontale
+            nemico.x += round(spostamento_nemico.x)
+
+            for ostacolo in ostacoli_nemici:
+                if nemico.colliderect(ostacolo):
+                    nemico.x -= round(spostamento_nemico.x)
+                    break
+
+            # Movimento verticale
+            nemico.y += round(spostamento_nemico.y)
+
+            for ostacolo in ostacoli_nemici:
+                if nemico.colliderect(ostacolo):
+                    nemico.y -= round(spostamento_nemico.y)
+                    break
+
+    # Movimento dei nemici ranged
+    if zona_corrente == "dungeon":
+
+        for nemico in nemici_ranged:
+
+            # Ostacoli che i nemici ranged non possono attraversare
+            ostacoli_ranged = (
+                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+                + [giocatore] + nemici
+            )
+
+            # Aggiunta degli altri nemici ranged agli ostacoli
+            ostacoli_ranged += [
+                altro for altro in nemici_ranged if altro is not nemico
+            ]
+
+            # Direzione verso il giocatore
+            direzione = pygame.Vector2(
+                giocatore.centerx - nemico.centerx,
+                giocatore.centery - nemico.centery
+            )
+
+            # Distanza dal giocatore
+            distanza_giocatore = direzione.length()
+
+            # Recupero del timer di attacco
+            identificativo_nemico = id(nemico)
+            timer_attacco = timer_attacchi_ranged.get(identificativo_nemico, 0)
+
+            # Aggiornamento del timer
+            if timer_attacco > 0:
+                timer_attacco -= dt
+
+            # Controllo della portata di attacco
+            if distanza_giocatore <= portata_proiettile_ranged and timer_attacco <= 0:
+
+                # Direzione del proiettile verso il giocatore
+                if direzione.length() > 0:
+
+                    direzione_proiettile = direzione.normalize()
+
+                    # Creazione del proiettile
+                    proiettili_ranged.append({
+                        "posizione": pygame.Vector2(nemico.center),
+                        "direzione": direzione_proiettile,
+                        "distanza": 0
+                    })
+
+                    # Ripristino del timer
+                    timer_attacco = intervallo_attacco_ranged
+
+            # Salvataggio del timer
+            timer_attacchi_ranged[identificativo_nemico] = timer_attacco
+
+            # Movimento solo se il giocatore è oltre 250 pixel
+            if distanza_giocatore > 250:
+
+                # Normalizzazione della direzione
+                if direzione.length() > 0:
+                    direzione = direzione.normalize()
+
+                # Scelta della direzione per aggirare gli ostacoli
+                direzione = scegli_direzione_nemico(
+                    nemico,
+                    direzione,
+                    ostacoli_ranged
+                )
+
+                # Calcolo dello spostamento
+                spostamento_nemico = direzione * velocita_nemico_ranged_attuale * dt
+
+            else:
+                spostamento_nemico = pygame.Vector2(0, 0)
+
+            # Movimento orizzontale
+            nemico.x += round(spostamento_nemico.x)
+
+            for ostacolo in ostacoli_ranged:
+                if nemico.colliderect(ostacolo):
+                    nemico.x -= round(spostamento_nemico.x)
+                    break
+
+            # Movimento verticale
+            nemico.y += round(spostamento_nemico.y)
+
+            for ostacolo in ostacoli_ranged:
+                if nemico.colliderect(ostacolo):
+                    nemico.y -= round(spostamento_nemico.y)
+                    break
+
+    # Movimento dei miniboss e del boss
+    if zona_corrente == "dungeon":
+
+        muovi_nemici_speciali(dt)
+
+
+    # Movimento dei proiettili del giocatore
+    proiettili_giocatore_da_rimuovere = []
+
+    for proiettile in proiettili_giocatore:
+
+        # Calcolo dello spostamento
+        spostamento_proiettile = (
+            proiettile["direzione"] * velocita_proiettile_pistola * dt
+        )
+
+        # Aggiornamento della posizione
+        proiettile["posizione"] += spostamento_proiettile
+
+        # Aggiornamento della distanza percorsa
+        proiettile["distanza"] += spostamento_proiettile.length()
+
+        # Rettangolo per il controllo delle collisioni
+        rettangolo_proiettile = pygame.Rect(
+            round(proiettile["posizione"].x) - 6,
+            round(proiettile["posizione"].y) - 6,
+            12,
+            12
+        )
+
+        # Controllo della collisione con muri e oggetti
+        ostacoli_proiettili = (
+            muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+        )
+
+        if any(
+            rettangolo_proiettile.colliderect(ostacolo)
+            for ostacolo in ostacoli_proiettili
+        ):
+
+            proiettili_giocatore_da_rimuovere.append(proiettile)
+
+        else:
+
+            # Ricerca della collisione con i nemici normali
+            tutti_nemici = (
+                nemici + nemici_ranged + miniboss1 + miniboss2 + boss
+            )
+
+            for nemico in tutti_nemici:
+
+                if rettangolo_proiettile.colliderect(nemico):
+
+                    # Infligge danno al nemico
+                    infliggi_danno_nemico(
+                        nemico,
+                        proiettile["danno"]
+                    )
+
+                    # Segna il proiettile per la rimozione
+                    proiettili_giocatore_da_rimuovere.append(proiettile)
+
+                    break
+
+        # Controllo della portata massima
+        if proiettile["distanza"] >= portata_pistola:
+            if proiettile not in proiettili_giocatore_da_rimuovere:
+                proiettili_giocatore_da_rimuovere.append(proiettile)
+
+    # Rimozione dei proiettili terminati
+    for proiettile in proiettili_giocatore_da_rimuovere:
+        proiettili_giocatore.remove(proiettile)
+
+
+    # Movimento dei proiettili ranged
+    proiettili_da_rimuovere = []
+
+    for proiettile in proiettili_ranged:
+
+        # Calcolo dello spostamento
+        spostamento_proiettile = (
+            proiettile["direzione"] * velocita_proiettile_ranged * dt
+        )
+
+        # Aggiornamento della posizione
+        proiettile["posizione"] += spostamento_proiettile
+
+        # Aggiornamento della distanza percorsa
+        proiettile["distanza"] += spostamento_proiettile.length()
+
+        # Rettangolo per il controllo delle collisioni
+        rettangolo_proiettile = pygame.Rect(
+            round(proiettile["posizione"].x) - 6,
+            round(proiettile["posizione"].y) - 6,
+            12,
+            12
+        )
+
+        # Controllo della collisione con muri e oggetti
+        ostacoli_proiettili = (
+            muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+        )
+
+        if any(
+            rettangolo_proiettile.colliderect(ostacolo)
+            for ostacolo in ostacoli_proiettili
+        ):
+
+            proiettili_da_rimuovere.append(proiettile)
+
+        # Controllo della collisione con il giocatore
+        elif rettangolo_proiettile.colliderect(giocatore):
+
+            subisci_danno(danno_proiettile_ranged_attuale)
+            proiettili_da_rimuovere.append(proiettile)
+
+        # Controllo della portata massima
+        elif proiettile["distanza"] >= portata_proiettile_ranged:
+
+            proiettili_da_rimuovere.append(proiettile)
+
+    # Rimozione dei proiettili terminati
+    for proiettile in proiettili_da_rimuovere:
+        proiettili_ranged.remove(proiettile)
+
+    # Selezione della superficie dedicata al mondo
+    schermo = superficie_mondo
+
+    # Telecamera che segue il giocatore
+    camera_x = giocatore.centerx - larghezza_mondo // 2
+    camera_y = giocatore.centery - altezza_mondo // 2
+
+    # Disegno dello sfondo
+    schermo.fill(nero)
+    
+    # Lista degli elementi da disegnare
+    elementi_disegno = []
+
+    # Disegno della zona attuale
+    if zona_corrente == "hub":
+
+        # Disegno dei pavimenti dell'hub
+        for riga in range(righe_hub):
+            for colonna in range(colonne_hub):
+
+                x = colonna * tile_size - camera_x
+                y = riga * tile_size - camera_y
+
+                variante = (colonna + riga * 3) % len(texture_pavimento_varianti)
+
+                schermo.blit(texture_pavimento_varianti[variante], (x, y))
+
+        # Aggiunta dei muri dell'hub
+        for muro in muri_hub:
+            elementi_disegno.append((muro.bottom, texture_muro, muro))
+
+        # Punto di appoggio del portale
+        punto_appoggio_portale = (portale_hub.centerx, portale_hub.bottom)
+
+        # Rettangolo grafico del portale
+        rettangolo_portale = crea_rettangolo_grafico(
+            punto_appoggio_portale,
+            texture_portale
+        )
+
+        # Aggiunta del portale
+        elementi_disegno.append((portale_hub.bottom, texture_portale, rettangolo_portale))
+
+        # Punto di appoggio della cassa
+        punto_appoggio_cassa = (cassa_hub.centerx, cassa_hub.bottom)
+
+        # Rettangolo grafico della cassa
+        rettangolo_cassa = crea_rettangolo_grafico(
+            punto_appoggio_cassa,
+            texture_cassa
+        )
+
+        # Aggiunta della cassa
+        elementi_disegno.append((cassa_hub.bottom, texture_cassa, rettangolo_cassa))
+
+    else:
+
+        # Disegno dei pavimenti del dungeon
+        schermo_visibile = pygame.Rect(
+            camera_x,
+            camera_y,
+            larghezza_mondo,
+            altezza_mondo
+        )
+
+        for chunk_x, chunk_y in chunk_attivi:
+
+            for riga in range(dimensione_chunk):
+                for colonna in range(dimensione_chunk):
+
+                    x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
+                    y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+
+                    # Rettangolo del pavimento nel mondo
+                    pavimento = pygame.Rect(x, y, tile_size, tile_size)
+
+                    # Disegno solo se visibile
+                    if pavimento.colliderect(schermo_visibile):
+
+                        # Scelta della variante in base alle coordinate del mondo
+                        variante = (
+                            (x // tile_size) + (y // tile_size) * 3
+                        ) % len(texture_pavimento_varianti)
+
+                        # Conversione delle coordinate in coordinate dello schermo
+                        x -= camera_x
+                        y -= camera_y
+
+                        schermo.blit(texture_pavimento_varianti[variante], (x, y))
+
+        # Aggiunta dei muri del dungeon
+        for chunk_x, chunk_y in chunk_attivi:
+
+            chunk = chunk_generati[(chunk_x, chunk_y)]
+
+            for riga in range(dimensione_chunk):
+                for colonna in range(dimensione_chunk):
+
+                    if chunk[riga][colonna] == 1:
+
+                        x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
+                        y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+
+                        muro = pygame.Rect(x, y, tile_size, tile_size)
+
+                        # Dimensioni grafiche dell'albero
+                        larghezza_muro, altezza_muro = texture_muro.get_size()
+
+                        # Punto di appoggio dell'albero
+                        punto_appoggio_muro = (muro.centerx, muro.bottom)
+
+                        # Rettangolo grafico dell'albero
+                        rettangolo_muro = crea_rettangolo_grafico(
+                            punto_appoggio_muro,
+                            texture_muro
+                        )
+
+                        # Punto di profondità dell'albero
+                        profondita_muro = muro.bottom
+
+                        # Aggiunta dell'albero solo se visibile
+                        if rettangolo_muro.colliderect(schermo_visibile):
+                            elementi_disegno.append((profondita_muro, texture_muro, rettangolo_muro))
+
+        # Aggiunta degli oggetti ambientali
+        for coordinate in chunk_attivi:
+
+            statue, fontane, librerie = oggetti_chunk[coordinate]
+
+            for statua in statue:
+                # Punto di appoggio della statua
+                punto_appoggio_statua = (statua.centerx, statua.bottom)
+
+                # Rettangolo grafico della statua
+                rettangolo_statua = crea_rettangolo_grafico(
+                    punto_appoggio_statua,
+                    texture_statua
+                )
+
+                # Punto di profondità della statua
+                profondita_statua = statua.bottom
+
+                # Aggiunta della statua solo se visibile
+                if rettangolo_statua.colliderect(schermo_visibile):
+                    elementi_disegno.append((profondita_statua, texture_statua, rettangolo_statua))
+
+            for fontana in fontane:
+
+                # Punto di appoggio della fontana
+                punto_appoggio_fontana = (fontana.centerx, fontana.bottom)
+
+                # Rettangolo grafico della fontana
+                rettangolo_fontana = crea_rettangolo_grafico(
+                    punto_appoggio_fontana,
+                    texture_fontana
+                )
+
+                # Punto di profondità della fontana
+                profondita_fontana = fontana.bottom
+
+                # Aggiunta della fontana solo se visibile
+                if rettangolo_fontana.colliderect(schermo_visibile):
+                    elementi_disegno.append((profondita_fontana, texture_fontana, rettangolo_fontana))
+
+            for libreria in librerie:
+
+                # Punto di appoggio della libreria
+                punto_appoggio_libreria = (libreria.centerx, libreria.bottom)
+
+                # Rettangolo grafico della libreria
+                rettangolo_libreria = crea_rettangolo_grafico(
+                    punto_appoggio_libreria,
+                    texture_libreria
+                )
+
+                # Punto di profondità della libreria
+                profondita_libreria = libreria.bottom
+
+                # Aggiunta della libreria solo se visibile
+                if rettangolo_libreria.colliderect(schermo_visibile):
+                    elementi_disegno.append((profondita_libreria, texture_libreria, rettangolo_libreria))
+
+    # Disegno degli indicatori degli attacchi melee
+    if zona_corrente == "dungeon":
+
+        for nemico in nemici:
+
+            # Identificativo del nemico
+            identificativo_nemico = id(nemico)
+
+            # Controllo se il nemico sta preparando un attacco
+            if identificativo_nemico in attacchi_in_preparazione_nemici:
+
+                # Recupero della direzione dell'attacco
+                direzione_attacco = attacchi_in_preparazione_nemici[
+                    identificativo_nemico
+                ]["direzione"]
+
+                # Disegno del cono di attacco
+                disegna_indicatore_attacco(
+                    nemico,
+                    direzione_attacco,
+                    camera_x,
+                    camera_y
+                )
+
+    # Punto di appoggio del giocatore
+    punto_appoggio_giocatore = (giocatore.centerx, giocatore.bottom)
+
+    # Rettangolo grafico del giocatore
+    rettangolo_giocatore = crea_rettangolo_grafico(
+        punto_appoggio_giocatore,
+        texture_giocatore
+    )
+
+    # Punto di appoggio del giocatore
+    profondita_giocatore = giocatore.bottom
+
+    # Aggiunta del giocatore
+    elementi_disegno.append((profondita_giocatore, texture_giocatore, rettangolo_giocatore))
+
+    # Aggiunta dei nemici
+    for nemico in nemici:
+
+        # Punto di appoggio del nemico
+        punto_appoggio_nemico = (nemico.centerx, nemico.bottom)
+
+        # Rettangolo grafico del nemico
+        rettangolo_nemico = crea_rettangolo_grafico(
+            punto_appoggio_nemico,
+            texture_nemico
+        )
+
+        # Punto di profondità del nemico
+        profondita_nemico = nemico.bottom
+
+        # Aggiunta del nemico agli elementi da disegnare
+        elementi_disegno.append((
+            profondita_nemico,
+            texture_nemico,
+            rettangolo_nemico
+        ))
+
+    # Aggiunta dei nemici ranged
+    for nemico in nemici_ranged:
+
+        # Punto di appoggio del nemico ranged
+        punto_appoggio_ranged = (nemico.centerx, nemico.bottom)
+
+        # Rettangolo grafico del nemico ranged
+        rettangolo_ranged = crea_rettangolo_grafico(
+            punto_appoggio_ranged,
+            texture_nemico_ranged
+        )
+
+        # Punto di profondità del nemico ranged
+        profondita_ranged = nemico.bottom
+
+        # Aggiunta del nemico ranged agli elementi da disegnare
+        elementi_disegno.append((
+            profondita_ranged,
+            texture_nemico_ranged,
+            rettangolo_ranged
+        ))
+
+    # Aggiunta dei miniboss e del boss agli elementi da disegnare
+    for nemico in miniboss1:
+        rect_grafico = crea_rettangolo_grafico(
+            (nemico.centerx, nemico.bottom),
+            texture_miniboss1
+        )
+
+        elementi_disegno.append((nemico.bottom, texture_miniboss1, rect_grafico))
+
+    for nemico in miniboss2:
+        rect_grafico = crea_rettangolo_grafico(
+            (nemico.centerx, nemico.bottom),
+            texture_miniboss2
+        )
+
+        elementi_disegno.append((nemico.bottom, texture_miniboss2, rect_grafico))
+
+    for nemico in boss:
+        rect_grafico = crea_rettangolo_grafico(
+            (nemico.centerx, nemico.bottom),
+            texture_boss
+        )
+
+        elementi_disegno.append((nemico.bottom, texture_boss, rect_grafico))
+
+    # Disegno delle barre della salute del primo miniboss
+    for nemico in miniboss1:
+
+        disegna_barra_salute_nemico(
+            nemico,
+            salute_nemici_speciali[id(nemico)],
+            salute_massima_miniboss1,
+            camera_x,
+            camera_y,
+            texture_miniboss1.get_height()
+        )
+
+    # Disegno delle barre della salute del secondo miniboss
+    for nemico in miniboss2:
+
+        disegna_barra_salute_nemico(
+            nemico,
+            salute_nemici_speciali[id(nemico)],
+            salute_massima_miniboss2,
+            camera_x,
+            camera_y,
+            texture_miniboss2.get_height()
+        )
+
+    # Ordinamento degli elementi in base alla profondità
+    elementi_disegno.sort(key=lambda elemento: elemento[0])
+
+    # Alone luminoso pulsante del portale
+    if zona_corrente == "hub":
+
+        # Intensità della luce variabile nel tempo
+        intensita_portale = 35 + int(
+            25 * (1 + math.sin(pygame.time.get_ticks() / 500))
+        )
+
+        # Aggiornamento dell'intensità luminosa
+        alone_portale.set_alpha(intensita_portale)
+
+        # Posizionamento dell'alone dietro al portale
+        schermo.blit(
+            alone_portale,
+            (
+                portale_hub.centerx - 70 - camera_x,
+                portale_hub.centery - 55 - camera_y
+            )
+        )
+
+    # Effetto lampeggiante durante l'invulnerabilità
+    if tempo_invulnerabilita > 0:
+
+        if (pygame.time.get_ticks() // 100) % 2 == 0:
+            texture_giocatore.set_alpha(0)
+        else:
+            texture_giocatore.set_alpha(255)
+
+    else:
+        texture_giocatore.set_alpha(255)
+    
+    # Disegno degli elementi ordinati per profondità
+    for profondita, texture, rettangolo in elementi_disegno:
+
+        # Individuazione dell'ombra
+        if texture == texture_giocatore:
+            ombra = ombra_giocatore
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 9
+
+        elif texture == texture_statua:
+            ombra = ombra_statua
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
+
+        elif texture == texture_fontana:
+            ombra = ombra_fontana
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 3
+
+        elif texture == texture_libreria:
+            ombra = ombra_libreria
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
+
+        elif texture == texture_portale:
+            ombra = ombra_portale
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 3
+
+        elif texture == texture_muro:
+            ombra = ombra_muro
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
+
+        elif texture == texture_nemico:
+            ombra = ombra_nemico
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 9
+
+        elif texture == texture_nemico_ranged:
+            ombra = ombra_nemico_ranged
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 9
+
+        elif texture == texture_miniboss1:
+            ombra = ombra_miniboss1
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 9
+
+        elif texture == texture_miniboss2:
+            ombra = ombra_miniboss2
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 9
+
+        elif texture == texture_boss:
+            ombra = ombra_boss
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 12
+
+        else:
+            ombra = None
+
+        # Disegno dell'ombra
+        if ombra is not None:
+            schermo.blit(ombra, (x_ombra - camera_x, y_ombra - camera_y))
+
+        # Disegno della texture
+        rettangolo_schermo = rettangolo.move(-camera_x, -camera_y)
+        schermo.blit(texture, rettangolo_schermo)
+
+    # Disegno delle barre della salute dei nemici normali danneggiati
+    for nemico in nemici:
+
+        identificativo = id(nemico)
+
+        if salute_nemici[identificativo] < salute_massima_nemico:
+
+            disegna_barra_salute_nemico_normale(
+                nemico,
+                salute_nemici[identificativo],
+                salute_massima_nemico,
+                camera_x,
+                camera_y
+            )
+
+    # Disegno delle barre della salute dei nemici ranged danneggiati
+    for nemico in nemici_ranged:
+
+        identificativo = id(nemico)
+
+        if salute_nemici[identificativo] < salute_massima_nemico_ranged:
+
+            disegna_barra_salute_nemico_normale(
+                nemico,
+                salute_nemici[identificativo],
+                salute_massima_nemico_ranged,
+                camera_x,
+                camera_y
+            )
+
+    # Disegno dei proiettili ranged
+    for proiettile in proiettili_ranged:
+
+        # Conversione delle coordinate del mondo in coordinate dello schermo
+        x = round(proiettile["posizione"].x - camera_x)
+        y = round(proiettile["posizione"].y - camera_y)
+
+        # Creazione del rettangolo grafico del proiettile
+        rettangolo_proiettile = texture_proiettile.get_rect(
+            center=(x, y)
+        )
+
+        # Disegno della texture del proiettile
+        schermo.blit(texture_proiettile, rettangolo_proiettile)
+
+    # Disegno dei proiettili del giocatore
+    for proiettile in proiettili_giocatore:
+
+        # Conversione delle coordinate del mondo in coordinate dello schermo
+        x = round(proiettile["posizione"].x - camera_x)
+        y = round(proiettile["posizione"].y - camera_y)
+
+        # Creazione del rettangolo grafico
+        rettangolo_proiettile = texture_proiettile.get_rect(
+            center=(x, y)
+        )
+
+        # Disegno del proiettile
+        schermo.blit(texture_proiettile, rettangolo_proiettile)
+
+    # Applicazione dell'illuminazione
+    schermo.blit(overlay, (0, 0))
+
+    # Suggerimento per interagire con il portale
+    if zona_corrente == "hub":
+
+        # Controllo della vicinanza al portale
+        area_interazione_portale = portale_hub.inflate(100, 100)
+
+        if giocatore.colliderect(area_interazione_portale):
+
+            # Disegno del suggerimento sopra il portale
+            disegna_suggerimento_interazione(
+                "Premi E per interagire",
+                (
+                    portale_hub.centerx - camera_x,
+                    portale_hub.top - camera_y - 25
+                )
+            )
+
+        # Controllo della vicinanza alla cassa
+        area_interazione_cassa = cassa_hub.inflate(100, 100)
+
+        if giocatore.colliderect(area_interazione_cassa):
+
+            # Disegno del suggerimento sopra la cassa
+            disegna_suggerimento_interazione(
+                "Premi E per interagire",
+                (
+                    cassa_hub.centerx - camera_x,
+                    cassa_hub.top - camera_y - 25
+                )
+            )
+
+    # Ridimensionamento del mondo alla risoluzione del monitor
+    mondo_scalato = pygame.transform.scale(
+        superficie_mondo,
+        (larg, alt)
+    )
+
+    # Disegno del mondo sulla finestra fullscreen
+    schermo_finestra.blit(
+        mondo_scalato,
+        (0, 0)
+    )
+
+    # Preparazione della superficie dell'interfaccia
+    superficie_interfaccia.fill((0, 0, 0, 0))
+
+    # Salvataggio della finestra principale
+    schermo_principale = schermo_finestra
+
+    # Da questo punto i disegni dell'interfaccia
+    # vengono effettuati sulla superficie dedicata
+    schermo = superficie_interfaccia
+
+    # Disegno della barra della salute
+
+    # Posizione e dimensioni della barra HP
+    x_hud = round(20 * scala_x)
+    y_salute = round(20 * scala_y)
+
+    larghezza_salute_massima = round(larghezza_barra_salute * scala_x)
+    altezza_salute = round(altezza_barra_salute * scala_y)
+
+    # Sfondo della barra HP
+    pygame.draw.rect(
+        schermo,
+        colore_sfondo_salute,
+        (x_hud, y_salute, larghezza_salute_massima, altezza_salute)
+    )
+
+    # Calcolo della percentuale di salute
+    percentuale_salute = salute_giocatore / salute_massima
+    percentuale_salute = max(0, min(percentuale_salute, 1))
+
+    # Parte rossa della barra HP
+    larghezza_salute = round(larghezza_salute_massima * percentuale_salute)
+
+    pygame.draw.rect(
+        schermo,
+        colore_salute,
+        (x_hud, y_salute, larghezza_salute, altezza_salute)
+    )
+
+    # Bordo della barra HP
+    pygame.draw.rect(
+        schermo,
+        (20, 20, 20),
+        (x_hud, y_salute, larghezza_salute_massima, altezza_salute),
+        2
+    )
+
+    # Testo della salute
+    testo_salute = pygame.font.SysFont(
+        None,
+        round(24 * scala_y)
+    ).render(
+        f"{salute_giocatore}/{salute_massima}",
+        True,
+        (255, 255, 255)
+    )
+
+    schermo.blit(
+        testo_salute,
+        testo_salute.get_rect(
+            center=(
+                x_hud + larghezza_salute_massima // 2,
+                y_salute + altezza_salute // 2
+            )
+        )
+    )
+
+    # Calcolo della percentuale di stamina disponibile
+    percentuale_stamina = 1 - (tempo_cooldown_dash / cooldown_dash)
+    percentuale_stamina = max(0, min(percentuale_stamina, 1))
+
+    # Posizione e dimensioni della barra stamina
+    y_stamina = round(65 * scala_y)
+    larghezza_stamina_massima = round(larghezza_barra_stamina * scala_x)
+    altezza_stamina = round(altezza_barra_stamina * scala_y)
+
+    # Sfondo della stamina
+    pygame.draw.rect(
+        schermo,
+        colore_sfondo_stamina,
+        (x_hud, y_stamina, larghezza_stamina_massima, altezza_stamina)
+    )
+
+    # Parte gialla della stamina
+    larghezza_stamina = round(larghezza_stamina_massima * percentuale_stamina)
+
+    pygame.draw.rect(
+        schermo,
+        colore_stamina,
+        (x_hud, y_stamina, larghezza_stamina, altezza_stamina)
+    )
+
+    # Bordo della stamina
+    pygame.draw.rect(
+        schermo,
+        (20, 20, 20),
+        (x_hud, y_stamina, larghezza_stamina_massima, altezza_stamina),
+        2
+    )
+
+    # Visualizzazione del timer solo nel dungeon
+    if zona_corrente == "dungeon":
+
+        # Conversione del tempo della run in minuti e secondi
+        minuti = int(tempo_run) // 60
+        secondi = int(tempo_run) % 60
+
+        # Creazione del testo del timer
+        testo_timer = pygame.font.SysFont(
+            None,
+            round(32 * scala_y)
+        ).render(
+            f"{minuti:02d}:{secondi:02d}",
+            True,
+            (255, 255, 255)
+        )
+
+        # Disegno del timer
+        rettangolo_timer = testo_timer.get_rect(
+            center=(larg // 2, round(30 * scala_y))
+        )
+
+        schermo.blit(testo_timer, rettangolo_timer)
+
+    # Barra della salute del boss
+    if zona_corrente == "dungeon" and boss:
+
+        # Fattore di ridimensionamento
+        scala_ui = min(scala_x, scala_y)
+
+        # Recupero della salute del boss
+        salute_boss = salute_nemici_speciali[id(boss[0])]
+
+        # Calcolo della percentuale di salute
+        percentuale_boss = salute_boss / salute_massima_boss
+        percentuale_boss = max(0, min(percentuale_boss, 1))
+
+        # Dimensioni della barra
+        larghezza_boss = round(600 * scala_ui)
+        altezza_boss = round(16 * scala_ui)
+
+        # Posizione centrale della barra
+        x_boss = (larg - larghezza_boss) // 2
+        y_boss = round(82 * scala_y)
+
+        # Nome del boss
+        font_nome_boss = pygame.font.SysFont(
+            "arial",
+            round(22 * scala_ui),
+            bold=True
+        )
+
+        testo_nome_boss = font_nome_boss.render(
+            "BOSS",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_nome_boss,
+            testo_nome_boss.get_rect(
+                center=(larg // 2, round(65 * scala_y))
+            )
+        )
+
+        # Sfondo della barra
+        pygame.draw.rect(
+            schermo,
+            (45, 10, 10),
+            (x_boss, y_boss, larghezza_boss, altezza_boss)
+        )
+
+        # Parte rossa della barra
+        pygame.draw.rect(
+            schermo,
+            (190, 25, 25),
+            (
+                x_boss,
+                y_boss,
+                round(larghezza_boss * percentuale_boss),
+                altezza_boss
+            )
+        )
+
+        # Bordo dorato
+        pygame.draw.rect(
+            schermo,
+            (210, 175, 80),
+            (x_boss, y_boss, larghezza_boss, altezza_boss),
+            max(1, round(2 * scala_ui))
+        )
+
+    # Schermata di selezione dell'arma
+    if schermata_selezione_arma:
+
+        # Fattore di ridimensionamento uniforme per icone e testi
+        scala_ui = min(scala_x, scala_y)
+
+        # Pannello principale
+        pannello_armi = pygame.Rect(
+            round(150 * scala_x),
+            round(100 * scala_y),
+            round(660 * scala_x),
+            round(450 * scala_y)
+        )
+
+        pygame.draw.rect(schermo, (30, 30, 40), pannello_armi)
+        pygame.draw.rect(schermo, (180, 160, 110), pannello_armi, round(3 * scala_ui))
+
+        # Titolo
+        font_titolo_armi = pygame.font.SysFont(
+            "arial",
+            round(32 * scala_ui)
+        )
+
+        testo_titolo = font_titolo_armi.render(
+            "SCEGLI LA TUA ARMA",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_titolo,
+            testo_titolo.get_rect(
+                center=(
+                    round(480 * scala_x),
+                    round(145 * scala_y)
+                )
+            )
+        )
+
+        # Rettangoli ridimensionati dei cinque pulsanti
+        rettangoli_armi_originali = [
+            rettangolo_arma1,
+            rettangolo_arma2,
+            rettangolo_arma3,
+            rettangolo_arma4,
+            rettangolo_arma5
+        ]
+
+        rettangoli_armi_disegno = []
+
+        for rettangolo in rettangoli_armi_originali:
+
+            rettangolo_scalato = pygame.Rect(
+                round(rettangolo.x * scala_x),
+                round(rettangolo.y * scala_y),
+                round(rettangolo.width * scala_ui),
+                round(rettangolo.height * scala_ui)
+            )
+
+            rettangoli_armi_disegno.append(rettangolo_scalato)
+
+        # Disegno dei cinque pulsanti
+        for numero_arma, rettangolo in enumerate(
+            rettangoli_armi_disegno,
+            start=1
+        ):
+
+            # Sfondo del pulsante
+            pygame.draw.rect(schermo, (65, 65, 80), rettangolo)
+
+            # Bordo dorato per l'arma equipaggiata
+            if numero_arma == arma_selezionata:
+                colore_bordo = (255, 215, 0)
+                spessore_bordo = round(5 * scala_ui)
+
+            else:
+                colore_bordo = (180, 160, 110)
+                spessore_bordo = round(3 * scala_ui)
+
+            pygame.draw.rect(
+                schermo,
+                colore_bordo,
+                rettangolo,
+                spessore_bordo
+            )
+
+        # Ridimensionamento delle texture delle cinque armi
+        dimensione_icone = round(96 * scala_ui)
+
+        texture_armi = [
+            texture_arma1_select,
+            texture_arma2_select,
+            texture_arma3_select,
+            texture_arma4_select,
+            texture_arma5_select
+        ]
+
+        for texture, rettangolo in zip(
+            texture_armi,
+            rettangoli_armi_disegno
+        ):
+
+            texture_scalata = pygame.transform.scale(
+                texture,
+                (dimensione_icone, dimensione_icone)
+            )
+
+            schermo.blit(
+                texture_scalata,
+                texture_scalata.get_rect(center=rettangolo.center)
+            )
+
+        # Nomi delle cinque armi
+        nomi_armi = [
+            "Pistola e Coltello",
+            "Arma 2",
+            "Arma 3",
+            "Arma 4",
+            "Arma 5"
+        ]
+
+        font_nomi_armi = pygame.font.SysFont(
+            "arial",
+            round(20 * scala_ui)
+        )
+
+        # Posizione dei nomi sotto le rispettive icone
+        for nome, rettangolo in zip(
+            nomi_armi,
+            rettangoli_armi_disegno
+        ):
+
+            testo_nome = font_nomi_armi.render(
+                nome,
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_nome,
+                testo_nome.get_rect(
+                    center=(
+                        rettangolo.centerx,
+                        rettangolo.bottom + round(12 * scala_y)
+                    )
+                )
+            )
+
+        # Pulsante per chiudere la schermata
+        rettangolo_chiudi_disegno = pygame.Rect(
+            round(rettangolo_chiudi_armi.x * scala_x),
+            round(rettangolo_chiudi_armi.y * scala_y),
+            round(rettangolo_chiudi_armi.width * scala_ui),
+            round(rettangolo_chiudi_armi.height * scala_ui)
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (90, 45, 45),
+            rettangolo_chiudi_disegno
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (220, 220, 220),
+            rettangolo_chiudi_disegno,
+            round(2 * scala_ui)
+        )
+
+        font_x = pygame.font.SysFont(
+            "arial",
+            round(30 * scala_ui)
+        )
+
+        testo_chiudi = font_x.render(
+            "X",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_chiudi,
+            testo_chiudi.get_rect(
+                center=rettangolo_chiudi_disegno.center
+            )
+        )
+
+    # Ripristino della superficie principale
+    schermo = schermo_principale
+
+    # Disegno diretto dell'interfaccia alla risoluzione della finestra
+    schermo.blit(superficie_interfaccia, (0, 0))
+
+    # Disegno diretto della barra HP sulla finestra principale
+
+    # Dimensioni della barra
+    x_hp = round(20 * scala_x)
+    y_hp = round(20 * scala_y)
+    larghezza_hp = round(300 * scala_x)
+    altezza_hp = round(22 * scala_y)
+
+    # Calcolo della salute disponibile
+    percentuale_hp = salute_giocatore / salute_massima
+    percentuale_hp = max(0, min(percentuale_hp, 1))
+
+    # Sfondo della barra HP
+    pygame.draw.rect(
+        schermo,
+        (60, 60, 60),
+        (x_hp, y_hp, larghezza_hp, altezza_hp)
+    )
+
+    # Parte rossa della barra HP
+    pygame.draw.rect(
+        schermo,
+        (200, 40, 40),
+        (
+            x_hp,
+            y_hp,
+            round(larghezza_hp * percentuale_hp),
+            altezza_hp
+        )
+    )
+
+    # Bordo della barra HP
+    pygame.draw.rect(
+        schermo,
+        (20, 20, 20),
+        (x_hp, y_hp, larghezza_hp, altezza_hp),
+        2
+    )
+
+    # Valore numerico della salute
+    testo_hp = pygame.font.SysFont(None, round(24 * scala_y)).render(
+        f"{salute_giocatore}/{salute_massima}",
+        True,
+        (255, 255, 255)
+    )
+
+    schermo.blit(
+        testo_hp,
+        testo_hp.get_rect(
+            center=(x_hp + larghezza_hp // 2, y_hp + altezza_hp // 2)
+        )
+    )
+
+    # Aggiornamento della finestra
+    pygame.display.flip()
+    
+# Chiusura di Pygame
+pygame.quit()
