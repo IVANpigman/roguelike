@@ -66,6 +66,7 @@ texture_arma2_select = pygame.image.load("assets/images/arma2select.png").conver
 texture_arma3_select = pygame.image.load("assets/images/arma3select.png").convert_alpha()
 texture_arma4_select = pygame.image.load("assets/images/arma4select.png").convert_alpha()
 texture_arma5_select = pygame.image.load("assets/images/arma5select.png").convert_alpha()
+texture_fontana_usata = pygame.image.load("assets/images/fontana_usata.png").convert_alpha()
 
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.scale(texture_giocatore, (50, 50))
@@ -92,6 +93,7 @@ texture_arma2_select = pygame.transform.scale(texture_arma2_select, (96, 96))
 texture_arma3_select = pygame.transform.scale(texture_arma3_select, (96, 96))
 texture_arma4_select = pygame.transform.scale(texture_arma4_select, (96, 96))
 texture_arma5_select = pygame.transform.scale(texture_arma5_select, (96, 96))
+texture_fontana_usata = pygame.transform.scale(texture_fontana_usata, (96, 96))
 
 # Varianti della texture del pavimento
 texture_pavimento_varianti = [
@@ -1102,6 +1104,18 @@ posizione_giocatore = pygame.Vector2(385, 305)
 giocatore = pygame.Rect(385, 305, 30, 20)
 velocita = 300
 
+# Fontane già utilizzate
+fontane_utilizzate = set()
+
+# Timer del potenziamento della fontana
+tempo_buff_fontana = 0
+
+# Durata del potenziamento
+durata_buff_fontana = 20
+
+# Moltiplicatore della velocità
+moltiplicatore_velocita_fontana = 1.5
+
 # Dash del giocatore
 velocita_dash = 900
 durata_dash = 0.2
@@ -1401,6 +1415,14 @@ while running:
         if tempo_invulnerabilita < 0:
             tempo_invulnerabilita = 0
 
+    # Aggiornamento del timer del potenziamento della fontana
+    if tempo_buff_fontana > 0:
+
+        tempo_buff_fontana -= dt
+
+        if tempo_buff_fontana < 0:
+            tempo_buff_fontana = 0
+
     # Gestione degli eventi
     for evento in pygame.event.get():
 
@@ -1557,6 +1579,34 @@ while running:
                         # Azzeramento del timer della run
                         tempo_run = 0
 
+                # Interazione con le fontane nel dungeon
+                elif zona_corrente == "dungeon":
+
+                    # Controllo delle fontane vicine
+                    for fontana in fontane_chunk:
+
+                        # Identificativo della fontana
+                        identificativo_fontana = id(fontana)
+
+                        # Le fontane già utilizzate non possono essere riattivate
+                        if identificativo_fontana in fontane_utilizzate:
+                            continue
+
+                        # Area in cui è possibile interagire
+                        area_interazione_fontana = fontana.inflate(100, 100)
+
+                        # Controllo della vicinanza del giocatore
+                        if giocatore.colliderect(area_interazione_fontana):
+
+                            # Segna la fontana come utilizzata
+                            fontane_utilizzate.add(identificativo_fontana)
+
+                            # Attivazione o rinnovo del potenziamento
+                            tempo_buff_fontana = durata_buff_fontana
+
+                            # Una sola fontana per pressione del tasto
+                            break
+
     # Tasti premuti
     tasti = pygame.key.get_pressed()
 
@@ -1626,8 +1676,15 @@ while running:
 
     else:
 
+        # Velocità normale del giocatore
+        velocita_attuale = velocita
+
+        # Applicazione del potenziamento della fontana
+        if tempo_buff_fontana > 0:
+            velocita_attuale *= moltiplicatore_velocita_fontana
+
         # Movimento normale
-        spostamento = movimento * velocita * dt
+        spostamento = movimento * velocita_attuale * dt
 
     # Aggiornamento della mappa in base alla zona
     if zona_corrente == "dungeon":
@@ -2452,13 +2509,19 @@ while running:
 
             for fontana in fontane:
 
+                # Controllo se la fontana è stata utilizzata
+                if id(fontana) in fontane_utilizzate:
+                    texture_fontana_attuale = texture_fontana_usata
+                else:
+                    texture_fontana_attuale = texture_fontana
+
                 # Punto di appoggio della fontana
                 punto_appoggio_fontana = (fontana.centerx, fontana.bottom)
 
                 # Rettangolo grafico della fontana
                 rettangolo_fontana = crea_rettangolo_grafico(
                     punto_appoggio_fontana,
-                    texture_fontana
+                    texture_fontana_attuale
                 )
 
                 # Punto di profondità della fontana
@@ -2466,7 +2529,7 @@ while running:
 
                 # Aggiunta della fontana solo se visibile
                 if rettangolo_fontana.colliderect(schermo_visibile):
-                    elementi_disegno.append((profondita_fontana, texture_fontana, rettangolo_fontana))
+                    elementi_disegno.append((profondita_fontana, texture_fontana_attuale, rettangolo_fontana))
 
             for libreria in librerie:
 
