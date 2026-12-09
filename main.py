@@ -1042,11 +1042,11 @@ def disegna_suggerimento_interazione(testo, posizione):
     schermo.blit(sfondo, rettangolo_sfondo)
     schermo.blit(testo_renderizzato, rettangolo_testo)
 
-# Funzione per disegnare l'area d'impatto del coltello
-def disegna_area_coltello(camera_x, camera_y):
+# Funzione per disegnare l'animazione dell'attacco del coltello
+def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
 
     # Dimensioni dell'area
-    diametro = portata_coltello * 2
+    diametro = portata_coltello * 2 + 4
 
     # Creazione della superficie trasparente
     superficie = pygame.Surface(
@@ -1055,35 +1055,76 @@ def disegna_area_coltello(camera_x, camera_y):
     )
 
     # Centro dell'area
-    centro = (portata_coltello, portata_coltello)
+    centro = (diametro // 2, diametro // 2)
 
-    # Disegno dell'area semitrasparente
-    pygame.draw.circle(
-        superficie,
-        (255, 190, 40, 35),
-        centro,
-        portata_coltello
+    # Calcolo dell'angolo dell'attacco
+    angolo_centrale = math.atan2(
+        direzione.y,
+        direzione.x
     )
 
-    # Disegno del bordo dell'area
-    pygame.draw.circle(
+    # Calcolo della trasparenza durante l'animazione
+    percentuale = tempo_rimanente / durata_animazione_coltello
+    trasparenza = int(180 * percentuale)
+
+    # Creazione dei punti del settore
+    punti = [centro]
+
+    for i in range(13):
+
+        angolo = (
+            angolo_centrale
+            - ampiezza_attacco_coltello / 2
+            + ampiezza_attacco_coltello * i / 12
+        )
+
+        x = centro[0] + math.cos(angolo) * portata_coltello
+        y = centro[1] + math.sin(angolo) * portata_coltello
+
+        punti.append((round(x), round(y)))
+
+    # Disegno del settore semitrasparente
+    pygame.draw.polygon(
         superficie,
-        (255, 190, 40, 170),
+        (255, 55, 55, int(trasparenza * 0.35)),
+        punti
+    )
+
+    # Disegno del bordo curvo
+    pygame.draw.lines(
+        superficie,
+        (255, 65, 65, trasparenza),
+        False,
+        punti[1:],
+        2
+    )
+
+    # Disegno dei due lati del settore
+    pygame.draw.line(
+        superficie,
+        (255, 65, 65, trasparenza),
         centro,
-        portata_coltello,
+        punti[1],
+        2
+    )
+
+    pygame.draw.line(
+        superficie,
+        (255, 65, 65, trasparenza),
+        centro,
+        punti[-1],
         2
     )
 
     # Posizione dell'area sullo schermo
-    posizione_x = giocatore.centerx - camera_x - portata_coltello
-    posizione_y = giocatore.centery - camera_y - portata_coltello
+    posizione_x = giocatore.centerx - camera_x - centro[0]
+    posizione_y = giocatore.centery - camera_y - centro[1]
 
-    # Disegno dell'area
+    # Disegno dell'animazione
     schermo.blit(
         superficie,
         (round(posizione_x), round(posizione_y))
     )
-
 # Generazione del chunk iniziale
 ottieni_chunk(0, 0)
 
@@ -1274,11 +1315,23 @@ velocita_proiettile_pistola = 1000
 # Parametri del coltello del giocatore
 danno_coltello = 20
 intervallo_attacco_coltello = 0.65
-portata_coltello = 75
+portata_coltello = 150
 
 # Timer degli attacchi del giocatore
 timer_attacco_pistola = 0
 timer_attacco_coltello = 0
+
+# Animazione dell'attacco del coltello
+tempo_animazione_coltello = 0
+
+# Durata dell'animazione
+durata_animazione_coltello = 0.16
+
+# Direzione dell'ultimo attacco del coltello
+direzione_attacco_coltello = pygame.Vector2(1, 0)
+
+# Ampiezza dell'attacco del coltello: 55 gradi
+ampiezza_attacco_coltello = math.radians(55)
 
 # Proiettili sparati dal giocatore
 proiettili_giocatore = []
@@ -2002,6 +2055,14 @@ while running:
         if timer_attacco_coltello < 0:
             timer_attacco_coltello = 0
 
+    # Aggiornamento dell'animazione del coltello
+    if tempo_animazione_coltello > 0:
+
+        tempo_animazione_coltello -= dt
+
+        if tempo_animazione_coltello < 0:
+            tempo_animazione_coltello = 0
+
     # Attacco automatico del coltello
     if (zona_corrente == "dungeon"
         and not gioco_terminato
@@ -2017,14 +2078,27 @@ while running:
             # Attacco del bersaglio
             if bersaglio is not None:
 
-                # Infligge il danno
-                infliggi_danno_nemico(
-                    bersaglio,
-                    danno_coltello
+                # Calcolo della direzione dal giocatore al nemico
+                direzione_attacco_coltello = pygame.Vector2(
+                    bersaglio.centerx - giocatore.centerx,
+                    bersaglio.centery - giocatore.centery
                 )
 
-                # Attivazione del cooldown
-                timer_attacco_coltello = intervallo_attacco_coltello
+                # Normalizzazione della direzione
+                if direzione_attacco_coltello.length_squared() > 0:
+                    direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+
+                    # Avvio dell'animazione del coltello
+                    tempo_animazione_coltello = durata_animazione_coltello
+
+                    # Infligge il danno al bersaglio
+                    infliggi_danno_nemico(
+                        bersaglio,
+                        danno_coltello
+                    )
+
+                    # Attivazione del cooldown
+                    timer_attacco_coltello = intervallo_attacco_coltello
 
     # Movimento dei nemici
     if zona_corrente == "dungeon":
@@ -2781,13 +2855,19 @@ while running:
     else:
         texture_giocatore.set_alpha(255)
     
-    # Disegno dell'area d'impatto del coltello
+    # Disegno dell'animazione dell'attacco del coltello
     if (zona_corrente == "dungeon"
         and not gioco_terminato
         and not schermata_selezione_arma
-        and arma_selezionata == 1):
+        and arma_selezionata == 1
+        and tempo_animazione_coltello > 0):
 
-        disegna_area_coltello(camera_x, camera_y)
+        disegna_area_coltello(
+            direzione_attacco_coltello,
+            tempo_animazione_coltello,
+            camera_x,
+            camera_y
+        )
 
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
