@@ -1042,6 +1042,48 @@ def disegna_suggerimento_interazione(testo, posizione):
     schermo.blit(sfondo, rettangolo_sfondo)
     schermo.blit(testo_renderizzato, rettangolo_testo)
 
+# Funzione per disegnare l'area d'impatto del coltello
+def disegna_area_coltello(camera_x, camera_y):
+
+    # Dimensioni dell'area
+    diametro = portata_coltello * 2
+
+    # Creazione della superficie trasparente
+    superficie = pygame.Surface(
+        (diametro, diametro),
+        pygame.SRCALPHA
+    )
+
+    # Centro dell'area
+    centro = (portata_coltello, portata_coltello)
+
+    # Disegno dell'area semitrasparente
+    pygame.draw.circle(
+        superficie,
+        (255, 190, 40, 35),
+        centro,
+        portata_coltello
+    )
+
+    # Disegno del bordo dell'area
+    pygame.draw.circle(
+        superficie,
+        (255, 190, 40, 170),
+        centro,
+        portata_coltello,
+        2
+    )
+
+    # Posizione dell'area sullo schermo
+    posizione_x = giocatore.centerx - camera_x - portata_coltello
+    posizione_y = giocatore.centery - camera_y - portata_coltello
+
+    # Disegno dell'area
+    schermo.blit(
+        superficie,
+        (round(posizione_x), round(posizione_y))
+    )
+
 # Generazione del chunk iniziale
 ottieni_chunk(0, 0)
 
@@ -2739,6 +2781,14 @@ while running:
     else:
         texture_giocatore.set_alpha(255)
     
+    # Disegno dell'area d'impatto del coltello
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 1):
+
+        disegna_area_coltello(camera_x, camera_y)
+
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
 
@@ -2753,7 +2803,7 @@ while running:
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 2
 
-        elif texture == texture_fontana:
+        elif texture == texture_fontana or texture == texture_fontana_usata:
             ombra = ombra_fontana
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 3
@@ -2902,6 +2952,31 @@ while running:
                     cassa_hub.top - camera_y - 25
                 )
             )
+
+    # Suggerimento per interagire con le fontane
+    elif zona_corrente == "dungeon":
+
+        # Controllo delle fontane vicine
+        for fontana in fontane_chunk:
+
+            # Le fontane utilizzate non mostrano suggerimenti
+            if id(fontana) in fontane_utilizzate:
+                continue
+
+            # Area in cui è possibile interagire
+            area_interazione_fontana = fontana.inflate(100, 100)
+
+            # Controllo della vicinanza del giocatore
+            if giocatore.colliderect(area_interazione_fontana):
+
+                # Disegno del suggerimento sopra la fontana
+                disegna_suggerimento_interazione(
+                    "Premi E per utilizzare",
+                    (
+                        fontana.centerx - camera_x,
+                        fontana.top - camera_y - 25
+                    )
+                )
 
     # Ridimensionamento del mondo alla risoluzione del monitor
     mondo_scalato = pygame.transform.scale(
