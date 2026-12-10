@@ -1494,17 +1494,11 @@ for passaggio in range(200, 0, -1):
         raggio
     )
 
-# Creazione dell'alone luminoso del portale
-alone_portale = pygame.Surface((140, 110), pygame.SRCALPHA)
-
-pygame.draw.ellipse(
-    alone_portale,
-    (100, 170, 255, 255),
-    (0, 0, 140, 110)
-)
-
 # Stato della schermata di selezione dell'arma
 schermata_selezione_arma = False
+
+# Stato della schermata di pausa
+schermata_pausa = False
 
 # Arma selezionata per la prossima run
 arma_selezionata = 1
@@ -1524,6 +1518,10 @@ while running:
 
     # Secondi dall'ultimo fotogramma
     dt = clock.tick(60) / 1000
+
+    # Blocco del tempo durante le schermate
+    if schermata_selezione_arma or schermata_pausa:
+        dt = 0
 
     # Blocco del tempo durante la selezione dell'arma
     if schermata_selezione_arma:
@@ -1626,12 +1624,18 @@ while running:
                     texture_giocatore = texture_giocatore5
                     schermata_selezione_arma = False
 
-        # Chiusura della schermata delle armi con ESC
+        # Gestione del tasto ESC
         if evento.type == pygame.KEYDOWN:
 
-            if schermata_selezione_arma and evento.key == pygame.K_ESCAPE:
+            if evento.key == pygame.K_ESCAPE:
 
-                schermata_selezione_arma = False
+                # Chiusura della schermata delle armi
+                if schermata_selezione_arma:
+                    schermata_selezione_arma = False
+
+                # Apertura o chiusura della pausa
+                elif not gioco_terminato:
+                    schermata_pausa = not schermata_pausa
 
         # Click sul pulsante della schermata di sconfitta
         if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
@@ -1702,7 +1706,9 @@ while running:
                 tempo_invulnerabilita = 0
 
         # Interazione con il portale e attivazione del dash
-        if evento.type == pygame.KEYDOWN and not schermata_selezione_arma:
+        if (evento.type == pygame.KEYDOWN
+            and not schermata_selezione_arma
+            and not schermata_pausa):
 
             # Richiesta di attivazione del dash
             if evento.key == pygame.K_SPACE:
@@ -1767,6 +1773,14 @@ while running:
 
                             # Una sola fontana per pressione del tasto
                             break
+
+    # Blocco completo degli aggiornamenti durante la pausa
+    if schermata_pausa:
+
+        dt = 0
+
+        # Annullamento di eventuali richieste di dash
+        richiesta_dash = False
 
     # Tasti premuti
     tasti = pygame.key.get_pressed()
