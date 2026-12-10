@@ -2428,6 +2428,12 @@ while running:
 
         # Rilascio della barra audio
         if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
+
+            # Salvataggio dei volumi modificati
+            if slider_audio_attivo is not None:
+                salva_impostazioni_audio()
+
+            # Fine del trascinamento
             slider_audio_attivo = None
 
         # Gestione del tasto ESC
