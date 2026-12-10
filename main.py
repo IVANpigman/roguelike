@@ -3683,19 +3683,39 @@ while running:
 
             rettangoli_armi_disegno.append(rettangolo_scalato)
 
+
         # Disegno dei cinque pulsanti
+        posizione_mouse = pygame.mouse.get_pos()
+
         for numero_arma, rettangolo in enumerate(
             rettangoli_armi_disegno,
             start=1
         ):
 
-            # Sfondo del pulsante
-            pygame.draw.rect(schermo, (65, 65, 80), rettangolo)
+            # Controllo del passaggio del mouse
+            mouse_sopra = rettangolo.collidepoint(posizione_mouse)
 
-            # Bordo dorato per l'arma equipaggiata
+            # Sfondo del pulsante
+            if mouse_sopra:
+                colore_sfondo_pulsante = (95, 95, 115)
+            else:
+                colore_sfondo_pulsante = (65, 65, 80)
+
+            pygame.draw.rect(
+                schermo,
+                colore_sfondo_pulsante,
+                rettangolo
+            )
+
+            # Bordo dell'arma equipaggiata
             if numero_arma == arma_selezionata:
                 colore_bordo = (255, 215, 0)
                 spessore_bordo = round(5 * scala_ui)
+
+            # Bordo evidenziato al passaggio del mouse
+            elif mouse_sopra:
+                colore_bordo = (255, 215, 120)
+                spessore_bordo = round(4 * scala_ui)
 
             else:
                 colore_bordo = (180, 160, 110)
@@ -3707,6 +3727,7 @@ while running:
                 rettangolo,
                 spessore_bordo
             )
+
 
         # Ridimensionamento delle texture delle cinque armi
         dimensione_icone = round(96 * scala_ui)
