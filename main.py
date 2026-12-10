@@ -131,6 +131,34 @@ texture_originali = {
     "exp_grande": texture_exp_grande
 }
 
+# Cache delle texture ridimensionate per il rendering
+cache_texture_mondo = {}
+
+# Funzione per ottenere una texture alla dimensione corretta
+def ottieni_texture_mondo(nome, dimensione_logica):
+
+    # Calcolo delle dimensioni effettive sullo schermo
+    larghezza = max(1, round(dimensione_logica[0] * scala_mondo))
+    altezza = max(1, round(dimensione_logica[1] * scala_mondo))
+
+    # Identificativo della texture e delle sue dimensioni
+    chiave = (nome, larghezza, altezza)
+
+    # Controllo se la texture è già stata ridimensionata
+    if chiave not in cache_texture_mondo:
+
+        # Recupero della texture originale
+        texture_originale = texture_originali[nome]
+
+        # Ridimensionamento della texture originale
+        cache_texture_mondo[chiave] = pygame.transform.smoothscale(
+            texture_originale,
+            (larghezza, altezza)
+        )
+
+    # Restituzione della texture
+    return cache_texture_mondo[chiave]
+
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.smoothscale(texture_giocatore, (50, 50))
 texture_giocatore_originale = texture_giocatore.copy()
