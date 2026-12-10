@@ -1946,812 +1946,815 @@ while running:
         # Annullamento di eventuali richieste di dash
         richiesta_dash = False
 
-    # Tasti premuti
-    tasti = pygame.key.get_pressed()
+    # Aggiornamenti del gioco disattivati durante la pausa
+    if not schermata_pausa:
 
-    # Movimento del giocatore
-    movimento = pygame.Vector2(0, 0)
+        # Tasti premuti
+        tasti = pygame.key.get_pressed()
 
-    # Rilevamento dei tasti premuti
-    if tasti[pygame.K_w]:
-        movimento.y -= 1
+        # Movimento del giocatore
+        movimento = pygame.Vector2(0, 0)
 
-    if tasti[pygame.K_s]:
-        movimento.y += 1
+        # Rilevamento dei tasti premuti
+        if tasti[pygame.K_w]:
+            movimento.y -= 1
 
-    if tasti[pygame.K_a]:
-        movimento.x -= 1
+        if tasti[pygame.K_s]:
+            movimento.y += 1
 
-    if tasti[pygame.K_d]:
-        movimento.x += 1
+        if tasti[pygame.K_a]:
+            movimento.x -= 1
 
-    # Normalizzazione velocità diagonale
-    if movimento.length() > 0:
-        movimento = movimento.normalize()
+        if tasti[pygame.K_d]:
+            movimento.x += 1
 
-    # Aggiornamento del cooldown del dash
-    if tempo_cooldown_dash > 0:
-        tempo_cooldown_dash -= dt
+        # Normalizzazione velocità diagonale
+        if movimento.length() > 0:
+            movimento = movimento.normalize()
 
-        if tempo_cooldown_dash < 0:
-            tempo_cooldown_dash = 0
+        # Aggiornamento del cooldown del dash
+        if tempo_cooldown_dash > 0:
+            tempo_cooldown_dash -= dt
 
-    # Aggiornamento della durata del dash
-    if tempo_dash > 0:
-        tempo_dash -= dt
+            if tempo_cooldown_dash < 0:
+                tempo_cooldown_dash = 0
 
-        if tempo_dash < 0:
-            tempo_dash = 0
+        # Aggiornamento della durata del dash
+        if tempo_dash > 0:
+            tempo_dash -= dt
 
-    # Controllo della richiesta di attivazione del dash
-    if richiesta_dash:
+            if tempo_dash < 0:
+                tempo_dash = 0
 
-        # Il dash parte solo se il giocatore si sta muovendo
-        if movimento.length() > 0 and tempo_dash <= 0 and tempo_cooldown_dash <= 0:
+        # Controllo della richiesta di attivazione del dash
+        if richiesta_dash:
 
-            # Memorizzazione della direzione di movimento
-            direzione_dash = movimento.copy()
+            # Il dash parte solo se il giocatore si sta muovendo
+            if movimento.length() > 0 and tempo_dash <= 0 and tempo_cooldown_dash <= 0:
 
-            # Attivazione del dash
-            tempo_dash = durata_dash
+                # Memorizzazione della direzione di movimento
+                direzione_dash = movimento.copy()
 
-            # Attivazione del cooldown
-            tempo_cooldown_dash = cooldown_dash
+                # Attivazione del dash
+                tempo_dash = durata_dash
 
-            # Invulnerabilità durante il dash
-            tempo_invulnerabilita = max(
-                tempo_invulnerabilita,
-                durata_dash
-            )
+                # Attivazione del cooldown
+                tempo_cooldown_dash = cooldown_dash
 
-        # Consumo della richiesta
-        richiesta_dash = False
+                # Invulnerabilità durante il dash
+                tempo_invulnerabilita = max(
+                    tempo_invulnerabilita,
+                    durata_dash
+                )
 
-    # Calcolo dello spostamento
-    if tempo_dash > 0:
+            # Consumo della richiesta
+            richiesta_dash = False
 
-        # Movimento alla velocità del dash
-        spostamento = direzione_dash * velocita_dash * dt
+        # Calcolo dello spostamento
+        if tempo_dash > 0:
 
-    else:
+            # Movimento alla velocità del dash
+            spostamento = direzione_dash * velocita_dash * dt
 
-        # Velocità normale del giocatore
-        velocita_attuale = velocita
-
-        # Applicazione del potenziamento della fontana
-        if tempo_buff_fontana > 0:
-            velocita_attuale *= moltiplicatore_velocita_fontana
-
-        # Movimento normale
-        spostamento = movimento * velocita_attuale * dt
-
-    # Aggiornamento della mappa in base alla zona
-    if zona_corrente == "dungeon":
-
-        aggiorna_chunk()
-
-    else:
-
-        # Utilizzo dei muri dell'hub
-        muri_chunk.clear()
-        muri_chunk.extend(muri_hub)
-
-        # Nessun oggetto ambientale nell'hub per ora
-        statue_chunk.clear()
-        fontane_chunk.clear()
-        librerie_chunk.clear()
-
-    # Generazione dei nemici speciali
-    if zona_corrente == "dungeon" and not gioco_terminato:
-
-        # Primo miniboss al minuto 7
-        if tempo_run >= 0.1 * 60 and not miniboss1_generato:
-
-            miniboss1_generato = genera_nemico_speciale(
-                miniboss1,
-                40,
-                28
-            )
-
-        # Secondo miniboss al minuto 14
-        if tempo_run >= 0.2 * 60 and not miniboss2_generato:
-
-            miniboss2_generato = genera_nemico_speciale(
-                miniboss2,
-                40,
-                28
-            )
-
-        # Boss finale al minuto 20
-        if tempo_run >= 0.3 * 60 and not boss_generato:
-
-            boss_generato = genera_nemico_speciale(
-                boss,
-                55,
-                40
-            )
-
-    # Generazione automatica dei nemici nel dungeon
-    if zona_corrente == "dungeon" and len(nemici) < massimo_nemici_attuale:
-
-        timer_generazione_nemici += dt
-
-        if timer_generazione_nemici >= intervallo_generazione_nemici_attuale:
-
-            genera_nemico()
-
-            timer_generazione_nemici = 0
-
-    # Generazione automatica dei nemici ranged nel dungeon
-    if zona_corrente == "dungeon" and len(nemici_ranged) < massimo_nemici_ranged_attuale:
-
-        timer_generazione_ranged += dt
-
-        if timer_generazione_ranged >= intervallo_generazione_ranged_attuale:
-
-            genera_nemico_ranged()
-
-            timer_generazione_ranged = 0
-
-    # Schermata di sconfitta
-    if gioco_terminato:
-
-        schermo.fill((0, 0, 0))
-
-        testo_sconfitta = font_sconfitta.render(
-            "SEI MORTO",
-            True,
-            (200, 40, 40)
-        )
-
-        rettangolo_testo = testo_sconfitta.get_rect(
-            center=(larg // 2, alt // 2 - 40)
-        )
-
-        schermo.blit(testo_sconfitta, rettangolo_testo)
-
-        # Controllo del passaggio del mouse sul pulsante
-        mouse_sopra_pulsante = rettangolo_pulsante_sconfitta.collidepoint(
-            pygame.mouse.get_pos()
-        )
-
-        # Colore del pulsante in base al passaggio del mouse
-        if mouse_sopra_pulsante:
-            colore_pulsante = (90, 90, 90)
         else:
-            colore_pulsante = (50, 50, 50)
 
-        # Disegno del pulsante
-        pygame.draw.rect(
-            schermo,
-            colore_pulsante,
-            rettangolo_pulsante_sconfitta,
-            border_radius=8
-        )
+            # Velocità normale del giocatore
+            velocita_attuale = velocita
 
-        # Bordo del pulsante
-        pygame.draw.rect(
-            schermo,
-            (220, 220, 220),
-            rettangolo_pulsante_sconfitta,
-            2,
-            border_radius=8
-        )
+            # Applicazione del potenziamento della fontana
+            if tempo_buff_fontana > 0:
+                velocita_attuale *= moltiplicatore_velocita_fontana
 
-        # Testo del pulsante
-        testo_pulsante = font_pulsante_sconfitta.render(
-            "CONTINUA",
-            True,
-            (255, 255, 255)
-        )
+            # Movimento normale
+            spostamento = movimento * velocita_attuale * dt
 
-        rettangolo_testo_pulsante = testo_pulsante.get_rect(
-            center=rettangolo_pulsante_sconfitta.center
-        )
+        # Aggiornamento della mappa in base alla zona
+        if zona_corrente == "dungeon":
 
-        schermo.blit(testo_pulsante, rettangolo_testo_pulsante)
+            aggiorna_chunk()
 
-        pygame.display.flip()
+        else:
 
-        continue
+            # Utilizzo dei muri dell'hub
+            muri_chunk.clear()
+            muri_chunk.extend(muri_hub)
 
-    # Movimento orizzontale
-    posizione_giocatore.x += spostamento.x
-    giocatore.x = round(posizione_giocatore.x)
+            # Nessun oggetto ambientale nell'hub per ora
+            statue_chunk.clear()
+            fontane_chunk.clear()
+            librerie_chunk.clear()
 
-    # Controllo collisioni orizzontali
-    for muro in muri_chunk:
-        if giocatore.colliderect(muro):
-            if spostamento.x > 0:
-                giocatore.right = muro.left
-            elif spostamento.x < 0:
-                giocatore.left = muro.right
+        # Generazione dei nemici speciali
+        if zona_corrente == "dungeon" and not gioco_terminato:
 
-            posizione_giocatore.x = giocatore.x
+            # Primo miniboss al minuto 7
+            if tempo_run >= 0.1 * 60 and not miniboss1_generato:
 
-    # Controllo collisioni orizzontali con le statue
-    for statua in statue_chunk:
-        if giocatore.colliderect(statua):
-            if spostamento.x > 0:
-                giocatore.right = statua.left
-            elif spostamento.x < 0:
-                giocatore.left = statua.right
-
-            posizione_giocatore.x = giocatore.x
-
-    # Controllo collisioni orizzontali con le fontane
-    for fontana in fontane_chunk:
-        if giocatore.colliderect(fontana):
-            if spostamento.x > 0:
-                giocatore.right = fontana.left
-            elif spostamento.x < 0:
-                giocatore.left = fontana.right
-
-            posizione_giocatore.x = giocatore.x
-
-    # Controllo collisioni orizzontali con le librerie
-    for libreria in librerie_chunk:
-        if giocatore.colliderect(libreria):
-            if spostamento.x > 0:
-                giocatore.right = libreria.left
-            elif spostamento.x < 0:
-                giocatore.left = libreria.right
-
-            posizione_giocatore.x = giocatore.x
-
-    # Movimento verticale
-    posizione_giocatore.y += spostamento.y
-    giocatore.y = round(posizione_giocatore.y)
-
-    # Controllo collisioni verticali
-    for muro in muri_chunk:
-        if giocatore.colliderect(muro):
-            if spostamento.y > 0:
-                giocatore.bottom = muro.top
-            elif spostamento.y < 0:
-                giocatore.top = muro.bottom
-
-            posizione_giocatore.y = giocatore.y
-
-    # Controllo collisioni verticali con le statue
-    for statua in statue_chunk:
-        if giocatore.colliderect(statua):
-            if spostamento.y > 0:
-                giocatore.bottom = statua.top
-            elif spostamento.y < 0:
-                giocatore.top = statua.bottom
-
-            posizione_giocatore.y = giocatore.y
-
-    # Controllo collisioni verticali con le fontane
-    for fontana in fontane_chunk:
-        if giocatore.colliderect(fontana):
-            if spostamento.y > 0:
-                giocatore.bottom = fontana.top
-            elif spostamento.y < 0:
-                giocatore.top = fontana.bottom
-
-            posizione_giocatore.y = giocatore.y
-
-    # Controllo collisioni verticali con le librerie
-    for libreria in librerie_chunk:
-        if giocatore.colliderect(libreria):
-            if spostamento.y > 0:
-                giocatore.bottom = libreria.top
-            elif spostamento.y < 0:
-                giocatore.top = libreria.bottom
-
-            posizione_giocatore.y = giocatore.y
-
-    # Aggiornamento posizione giocatore
-    posizione_giocatore.update(giocatore.x, giocatore.y)
-
-
-    # Aggiornamento del timer della pistola
-    if timer_attacco_pistola > 0:
-        timer_attacco_pistola -= dt
-
-        if timer_attacco_pistola < 0:
-            timer_attacco_pistola = 0
-
-    # Attacco automatico della pistola
-    if (zona_corrente == "dungeon"
-        and not gioco_terminato
-        and not schermata_selezione_arma
-        and arma_selezionata == 1):
-
-        # Controllo del cooldown
-        if timer_attacco_pistola <= 0:
-
-            # Ricerca del nemico più vicino entro 350 pixel
-            bersaglio = trova_nemico_piu_vicino(portata_pistola)
-
-            # Controllo del bersaglio
-            if bersaglio is not None:
-
-                # Calcolo della direzione del proiettile
-                direzione_proiettile = pygame.Vector2(
-                    bersaglio.centerx - giocatore.centerx,
-                    bersaglio.centery - giocatore.centery
+                miniboss1_generato = genera_nemico_speciale(
+                    miniboss1,
+                    40,
+                    28
                 )
 
-                # Controllo che la direzione sia valida
-                if direzione_proiettile.length_squared() > 0:
+            # Secondo miniboss al minuto 14
+            if tempo_run >= 0.2 * 60 and not miniboss2_generato:
 
-                    direzione_proiettile = direzione_proiettile.normalize()
-
-                    # Creazione del proiettile
-                    proiettili_giocatore.append({
-                        "posizione": pygame.Vector2(giocatore.center),
-                        "direzione": direzione_proiettile,
-                        "danno": danno_pistola,
-                        "distanza": 0
-                    })
-
-                    # Attivazione del cooldown
-                    timer_attacco_pistola = intervallo_attacco_pistola
-
-
-    # Aggiornamento del timer del coltello
-    if timer_attacco_coltello > 0:
-        timer_attacco_coltello -= dt
-
-        if timer_attacco_coltello < 0:
-            timer_attacco_coltello = 0
-
-    # Aggiornamento dell'animazione del coltello
-    if tempo_animazione_coltello > 0:
-
-        tempo_animazione_coltello -= dt
-
-        if tempo_animazione_coltello < 0:
-            tempo_animazione_coltello = 0
-
-    # Attacco automatico del coltello
-    if (zona_corrente == "dungeon"
-        and not gioco_terminato
-        and not schermata_selezione_arma
-        and arma_selezionata == 1):
-
-        # Controllo del cooldown
-        if timer_attacco_coltello <= 0:
-
-            # Ricerca del nemico più vicino
-            bersaglio = trova_nemico_piu_vicino(portata_coltello)
-
-            # Attacco del bersaglio
-            if bersaglio is not None:
-
-                # Calcolo della direzione dal giocatore al nemico
-                direzione_attacco_coltello = pygame.Vector2(
-                    bersaglio.centerx - giocatore.centerx,
-                    bersaglio.centery - giocatore.centery
+                miniboss2_generato = genera_nemico_speciale(
+                    miniboss2,
+                    40,
+                    28
                 )
 
-                # Normalizzazione della direzione
-                if direzione_attacco_coltello.length_squared() > 0:
-                    direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+            # Boss finale al minuto 20
+            if tempo_run >= 0.3 * 60 and not boss_generato:
 
-                    # Avvio dell'animazione del coltello
-                    tempo_animazione_coltello = durata_animazione_coltello
+                boss_generato = genera_nemico_speciale(
+                    boss,
+                    55,
+                    40
+                )
 
-                    # Infligge il danno al bersaglio
-                    infliggi_danno_nemico(
-                        bersaglio,
-                        danno_coltello
+        # Generazione automatica dei nemici nel dungeon
+        if zona_corrente == "dungeon" and len(nemici) < massimo_nemici_attuale:
+
+            timer_generazione_nemici += dt
+
+            if timer_generazione_nemici >= intervallo_generazione_nemici_attuale:
+
+                genera_nemico()
+
+                timer_generazione_nemici = 0
+
+        # Generazione automatica dei nemici ranged nel dungeon
+        if zona_corrente == "dungeon" and len(nemici_ranged) < massimo_nemici_ranged_attuale:
+
+            timer_generazione_ranged += dt
+
+            if timer_generazione_ranged >= intervallo_generazione_ranged_attuale:
+
+                genera_nemico_ranged()
+
+                timer_generazione_ranged = 0
+
+        # Schermata di sconfitta
+        if gioco_terminato:
+
+            schermo.fill((0, 0, 0))
+
+            testo_sconfitta = font_sconfitta.render(
+                "SEI MORTO",
+                True,
+                (200, 40, 40)
+            )
+
+            rettangolo_testo = testo_sconfitta.get_rect(
+                center=(larg // 2, alt // 2 - 40)
+            )
+
+            schermo.blit(testo_sconfitta, rettangolo_testo)
+
+            # Controllo del passaggio del mouse sul pulsante
+            mouse_sopra_pulsante = rettangolo_pulsante_sconfitta.collidepoint(
+                pygame.mouse.get_pos()
+            )
+
+            # Colore del pulsante in base al passaggio del mouse
+            if mouse_sopra_pulsante:
+                colore_pulsante = (90, 90, 90)
+            else:
+                colore_pulsante = (50, 50, 50)
+
+            # Disegno del pulsante
+            pygame.draw.rect(
+                schermo,
+                colore_pulsante,
+                rettangolo_pulsante_sconfitta,
+                border_radius=8
+            )
+
+            # Bordo del pulsante
+            pygame.draw.rect(
+                schermo,
+                (220, 220, 220),
+                rettangolo_pulsante_sconfitta,
+                2,
+                border_radius=8
+            )
+
+            # Testo del pulsante
+            testo_pulsante = font_pulsante_sconfitta.render(
+                "CONTINUA",
+                True,
+                (255, 255, 255)
+            )
+
+            rettangolo_testo_pulsante = testo_pulsante.get_rect(
+                center=rettangolo_pulsante_sconfitta.center
+            )
+
+            schermo.blit(testo_pulsante, rettangolo_testo_pulsante)
+
+            pygame.display.flip()
+
+            continue
+
+        # Movimento orizzontale
+        posizione_giocatore.x += spostamento.x
+        giocatore.x = round(posizione_giocatore.x)
+
+        # Controllo collisioni orizzontali
+        for muro in muri_chunk:
+            if giocatore.colliderect(muro):
+                if spostamento.x > 0:
+                    giocatore.right = muro.left
+                elif spostamento.x < 0:
+                    giocatore.left = muro.right
+
+                posizione_giocatore.x = giocatore.x
+
+        # Controllo collisioni orizzontali con le statue
+        for statua in statue_chunk:
+            if giocatore.colliderect(statua):
+                if spostamento.x > 0:
+                    giocatore.right = statua.left
+                elif spostamento.x < 0:
+                    giocatore.left = statua.right
+
+                posizione_giocatore.x = giocatore.x
+
+        # Controllo collisioni orizzontali con le fontane
+        for fontana in fontane_chunk:
+            if giocatore.colliderect(fontana):
+                if spostamento.x > 0:
+                    giocatore.right = fontana.left
+                elif spostamento.x < 0:
+                    giocatore.left = fontana.right
+
+                posizione_giocatore.x = giocatore.x
+
+        # Controllo collisioni orizzontali con le librerie
+        for libreria in librerie_chunk:
+            if giocatore.colliderect(libreria):
+                if spostamento.x > 0:
+                    giocatore.right = libreria.left
+                elif spostamento.x < 0:
+                    giocatore.left = libreria.right
+
+                posizione_giocatore.x = giocatore.x
+
+        # Movimento verticale
+        posizione_giocatore.y += spostamento.y
+        giocatore.y = round(posizione_giocatore.y)
+
+        # Controllo collisioni verticali
+        for muro in muri_chunk:
+            if giocatore.colliderect(muro):
+                if spostamento.y > 0:
+                    giocatore.bottom = muro.top
+                elif spostamento.y < 0:
+                    giocatore.top = muro.bottom
+
+                posizione_giocatore.y = giocatore.y
+
+        # Controllo collisioni verticali con le statue
+        for statua in statue_chunk:
+            if giocatore.colliderect(statua):
+                if spostamento.y > 0:
+                    giocatore.bottom = statua.top
+                elif spostamento.y < 0:
+                    giocatore.top = statua.bottom
+
+                posizione_giocatore.y = giocatore.y
+
+        # Controllo collisioni verticali con le fontane
+        for fontana in fontane_chunk:
+            if giocatore.colliderect(fontana):
+                if spostamento.y > 0:
+                    giocatore.bottom = fontana.top
+                elif spostamento.y < 0:
+                    giocatore.top = fontana.bottom
+
+                posizione_giocatore.y = giocatore.y
+
+        # Controllo collisioni verticali con le librerie
+        for libreria in librerie_chunk:
+            if giocatore.colliderect(libreria):
+                if spostamento.y > 0:
+                    giocatore.bottom = libreria.top
+                elif spostamento.y < 0:
+                    giocatore.top = libreria.bottom
+
+                posizione_giocatore.y = giocatore.y
+
+        # Aggiornamento posizione giocatore
+        posizione_giocatore.update(giocatore.x, giocatore.y)
+
+
+        # Aggiornamento del timer della pistola
+        if timer_attacco_pistola > 0:
+            timer_attacco_pistola -= dt
+
+            if timer_attacco_pistola < 0:
+                timer_attacco_pistola = 0
+
+        # Attacco automatico della pistola
+        if (zona_corrente == "dungeon"
+            and not gioco_terminato
+            and not schermata_selezione_arma
+            and arma_selezionata == 1):
+
+            # Controllo del cooldown
+            if timer_attacco_pistola <= 0:
+
+                # Ricerca del nemico più vicino entro 350 pixel
+                bersaglio = trova_nemico_piu_vicino(portata_pistola)
+
+                # Controllo del bersaglio
+                if bersaglio is not None:
+
+                    # Calcolo della direzione del proiettile
+                    direzione_proiettile = pygame.Vector2(
+                        bersaglio.centerx - giocatore.centerx,
+                        bersaglio.centery - giocatore.centery
                     )
 
-                    # Attivazione del cooldown
-                    timer_attacco_coltello = intervallo_attacco_coltello
+                    # Controllo che la direzione sia valida
+                    if direzione_proiettile.length_squared() > 0:
 
-    # Movimento dei nemici
-    if zona_corrente == "dungeon":
+                        direzione_proiettile = direzione_proiettile.normalize()
 
-        for nemico in nemici:
+                        # Creazione del proiettile
+                        proiettili_giocatore.append({
+                            "posizione": pygame.Vector2(giocatore.center),
+                            "direzione": direzione_proiettile,
+                            "danno": danno_pistola,
+                            "distanza": 0
+                        })
 
-            # Ostacoli che i nemici non possono attraversare
-            ostacoli_nemici = (
-                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk + [giocatore]
-            )
+                        # Attivazione del cooldown
+                        timer_attacco_pistola = intervallo_attacco_pistola
 
-            # Aggiunta degli altri nemici agli ostacoli
-            ostacoli_nemici += [
-                altro for altro in nemici if altro is not nemico
-            ]
 
-            # Direzione verso il giocatore
-            direzione = pygame.Vector2(
-                giocatore.centerx - nemico.centerx,
-                giocatore.centery - nemico.centery
-            )
+        # Aggiornamento del timer del coltello
+        if timer_attacco_coltello > 0:
+            timer_attacco_coltello -= dt
 
-            # Distanza dal giocatore
-            distanza_giocatore = direzione.length()
+            if timer_attacco_coltello < 0:
+                timer_attacco_coltello = 0
 
-            # Identificativo del nemico
-            identificativo_nemico = id(nemico)
+        # Aggiornamento dell'animazione del coltello
+        if tempo_animazione_coltello > 0:
 
-            # Recupero del timer di attacco
-            timer_attacco = timer_attacchi_nemici.get(identificativo_nemico, 0)
+            tempo_animazione_coltello -= dt
 
-            # Aggiornamento del timer
-            if timer_attacco > 0:
-                timer_attacco -= dt
+            if tempo_animazione_coltello < 0:
+                tempo_animazione_coltello = 0
 
-                if timer_attacco < 0:
-                    timer_attacco = 0
+        # Attacco automatico del coltello
+        if (zona_corrente == "dungeon"
+            and not gioco_terminato
+            and not schermata_selezione_arma
+            and arma_selezionata == 1):
 
-            # Controllo di un eventuale attacco in preparazione
-            preparazione = attacchi_in_preparazione_nemici.get(
-                identificativo_nemico
-            )
+            # Controllo del cooldown
+            if timer_attacco_coltello <= 0:
 
-            if preparazione is not None:
+                # Ricerca del nemico più vicino
+                bersaglio = trova_nemico_piu_vicino(portata_coltello)
 
-                # Aggiornamento del tempo di preparazione
-                preparazione["timer"] -= dt
+                # Attacco del bersaglio
+                if bersaglio is not None:
 
-                # Controllo della fine della preparazione
-                if preparazione["timer"] <= 0:
+                    # Calcolo della direzione dal giocatore al nemico
+                    direzione_attacco_coltello = pygame.Vector2(
+                        bersaglio.centerx - giocatore.centerx,
+                        bersaglio.centery - giocatore.centery
+                    )
 
-                    # Controllo se il giocatore si trova nell'area colpita
-                    if giocatore_nell_area_attacco(
-                        nemico,
-                        preparazione["direzione"]
+                    # Normalizzazione della direzione
+                    if direzione_attacco_coltello.length_squared() > 0:
+                        direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+
+                        # Avvio dell'animazione del coltello
+                        tempo_animazione_coltello = durata_animazione_coltello
+
+                        # Infligge il danno al bersaglio
+                        infliggi_danno_nemico(
+                            bersaglio,
+                            danno_coltello
+                        )
+
+                        # Attivazione del cooldown
+                        timer_attacco_coltello = intervallo_attacco_coltello
+
+        # Movimento dei nemici
+        if zona_corrente == "dungeon":
+
+            for nemico in nemici:
+
+                # Ostacoli che i nemici non possono attraversare
+                ostacoli_nemici = (
+                    muri_chunk + statue_chunk + fontane_chunk + librerie_chunk + [giocatore]
+                )
+
+                # Aggiunta degli altri nemici agli ostacoli
+                ostacoli_nemici += [
+                    altro for altro in nemici if altro is not nemico
+                ]
+
+                # Direzione verso il giocatore
+                direzione = pygame.Vector2(
+                    giocatore.centerx - nemico.centerx,
+                    giocatore.centery - nemico.centery
+                )
+
+                # Distanza dal giocatore
+                distanza_giocatore = direzione.length()
+
+                # Identificativo del nemico
+                identificativo_nemico = id(nemico)
+
+                # Recupero del timer di attacco
+                timer_attacco = timer_attacchi_nemici.get(identificativo_nemico, 0)
+
+                # Aggiornamento del timer
+                if timer_attacco > 0:
+                    timer_attacco -= dt
+
+                    if timer_attacco < 0:
+                        timer_attacco = 0
+
+                # Controllo di un eventuale attacco in preparazione
+                preparazione = attacchi_in_preparazione_nemici.get(
+                    identificativo_nemico
+                )
+
+                if preparazione is not None:
+
+                    # Aggiornamento del tempo di preparazione
+                    preparazione["timer"] -= dt
+
+                    # Controllo della fine della preparazione
+                    if preparazione["timer"] <= 0:
+
+                        # Controllo se il giocatore si trova nell'area colpita
+                        if giocatore_nell_area_attacco(
+                            nemico,
+                            preparazione["direzione"]
+                        ):
+
+                            # Infligge danno al giocatore
+                            subisci_danno(danno_nemico_attuale)
+
+                        # Fine della preparazione
+                        attacchi_in_preparazione_nemici.pop(
+                            identificativo_nemico
+                        )
+
+                        # Attivazione del cooldown
+                        timer_attacco = intervallo_attacco_nemico
+
+                else:
+
+                    # Inizio della preparazione quando il giocatore è vicino
+                    if (
+                        distanza_giocatore <= portata_attacco_nemico
+                        and timer_attacco <= 0
+                        and direzione.length_squared() > 0
                     ):
 
-                        # Infligge danno al giocatore
-                        subisci_danno(danno_nemico_attuale)
+                        # Memorizzazione della direzione dell'attacco
+                        direzione_attacco = direzione.normalize()
 
-                    # Fine della preparazione
-                    attacchi_in_preparazione_nemici.pop(
-                        identificativo_nemico
-                    )
+                        # Avvio della preparazione
+                        attacchi_in_preparazione_nemici[identificativo_nemico] = {
+                            "timer": durata_preparazione_attacco_nemico,
+                            "direzione": direzione_attacco
+                        }
 
-                    # Attivazione del cooldown
-                    timer_attacco = intervallo_attacco_nemico
+                # Salvataggio del timer
+                timer_attacchi_nemici[identificativo_nemico] = timer_attacco
 
-            else:
-
-                # Inizio della preparazione quando il giocatore è vicino
+                # Movimento solo se il giocatore è fuori portata
+                # e il nemico non sta preparando un attacco
                 if (
-                    distanza_giocatore <= portata_attacco_nemico
-                    and timer_attacco <= 0
-                    and direzione.length_squared() > 0
+                    distanza_giocatore > portata_attacco_nemico
+                    and identificativo_nemico not in attacchi_in_preparazione_nemici
                 ):
 
-                    # Memorizzazione della direzione dell'attacco
-                    direzione_attacco = direzione.normalize()
+                    # Normalizzazione della direzione
+                    if direzione.length() > 0:
+                        direzione = direzione.normalize()
 
-                    # Avvio della preparazione
-                    attacchi_in_preparazione_nemici[identificativo_nemico] = {
-                        "timer": durata_preparazione_attacco_nemico,
-                        "direzione": direzione_attacco
-                    }
-
-            # Salvataggio del timer
-            timer_attacchi_nemici[identificativo_nemico] = timer_attacco
-
-            # Movimento solo se il giocatore è fuori portata
-            # e il nemico non sta preparando un attacco
-            if (
-                distanza_giocatore > portata_attacco_nemico
-                and identificativo_nemico not in attacchi_in_preparazione_nemici
-            ):
-
-                # Normalizzazione della direzione
-                if direzione.length() > 0:
-                    direzione = direzione.normalize()
-
-                # Scelta della direzione per aggirare gli ostacoli
-                direzione = scegli_direzione_nemico(
-                    nemico,
-                    direzione,
-                    ostacoli_nemici
-                )
-
-                # Calcolo dello spostamento
-                spostamento_nemico = direzione * velocita_nemico_attuale * dt
-
-            else:
-                spostamento_nemico = pygame.Vector2(0, 0)
-
-            # Movimento orizzontale
-            nemico.x += round(spostamento_nemico.x)
-
-            for ostacolo in ostacoli_nemici:
-                if nemico.colliderect(ostacolo):
-                    nemico.x -= round(spostamento_nemico.x)
-                    break
-
-            # Movimento verticale
-            nemico.y += round(spostamento_nemico.y)
-
-            for ostacolo in ostacoli_nemici:
-                if nemico.colliderect(ostacolo):
-                    nemico.y -= round(spostamento_nemico.y)
-                    break
-
-    # Movimento dei nemici ranged
-    if zona_corrente == "dungeon":
-
-        for nemico in nemici_ranged:
-
-            # Ostacoli che i nemici ranged non possono attraversare
-            ostacoli_ranged = (
-                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
-                + [giocatore] + nemici
-            )
-
-            # Aggiunta degli altri nemici ranged agli ostacoli
-            ostacoli_ranged += [
-                altro for altro in nemici_ranged if altro is not nemico
-            ]
-
-            # Direzione verso il giocatore
-            direzione = pygame.Vector2(
-                giocatore.centerx - nemico.centerx,
-                giocatore.centery - nemico.centery
-            )
-
-            # Distanza dal giocatore
-            distanza_giocatore = direzione.length()
-
-            # Recupero del timer di attacco
-            identificativo_nemico = id(nemico)
-            timer_attacco = timer_attacchi_ranged.get(identificativo_nemico, 0)
-
-            # Aggiornamento del timer
-            if timer_attacco > 0:
-                timer_attacco -= dt
-
-                if timer_attacco < 0:
-                    timer_attacco = 0
-
-            # Controllo di un eventuale attacco ranged in preparazione
-            preparazione = attacchi_ranged_in_preparazione.get(
-                identificativo_nemico
-            )
-
-            if preparazione is not None:
-
-                # Aggiornamento del tempo di preparazione
-                preparazione["timer"] -= dt
-
-                # Controllo della fine della preparazione
-                if preparazione["timer"] <= 0:
-
-                    # Creazione del proiettile nella direzione memorizzata
-                    proiettili_ranged.append({
-                        "posizione": pygame.Vector2(nemico.center),
-                        "direzione": preparazione["direzione"],
-                        "distanza": 0
-                    })
-
-                    # Fine della preparazione
-                    attacchi_ranged_in_preparazione.pop(
-                        identificativo_nemico
-                    )
-
-                    # Attivazione del cooldown
-                    timer_attacco = intervallo_attacco_ranged
-
-            else:
-
-                # Inizio della preparazione quando il giocatore è a portata
-                if (
-                    distanza_giocatore <= portata_proiettile_ranged
-                    and timer_attacco <= 0
-                    and direzione.length_squared() > 0
-                ):
-
-                    # Memorizzazione della direzione del proiettile
-                    direzione_proiettile = direzione.normalize()
-
-                    # Avvio della preparazione
-                    attacchi_ranged_in_preparazione[identificativo_nemico] = {
-                        "timer": durata_preparazione_attacco_ranged,
-                        "direzione": direzione_proiettile
-                    }
-
-            # Salvataggio del timer
-            timer_attacchi_ranged[identificativo_nemico] = timer_attacco
-
-            # Movimento solo se il giocatore è oltre 250 pixel
-            if (
-                distanza_giocatore > 250
-                and identificativo_nemico not in attacchi_ranged_in_preparazione
-            ):
-
-                # Normalizzazione della direzione
-                if direzione.length() > 0:
-                    direzione = direzione.normalize()
-
-                # Scelta della direzione per aggirare gli ostacoli
-                direzione = scegli_direzione_nemico(
-                    nemico,
-                    direzione,
-                    ostacoli_ranged
-                )
-
-                # Calcolo dello spostamento
-                spostamento_nemico = direzione * velocita_nemico_ranged_attuale * dt
-
-            else:
-                spostamento_nemico = pygame.Vector2(0, 0)
-
-            # Movimento orizzontale
-            nemico.x += round(spostamento_nemico.x)
-
-            for ostacolo in ostacoli_ranged:
-                if nemico.colliderect(ostacolo):
-                    nemico.x -= round(spostamento_nemico.x)
-                    break
-
-            # Movimento verticale
-            nemico.y += round(spostamento_nemico.y)
-
-            for ostacolo in ostacoli_ranged:
-                if nemico.colliderect(ostacolo):
-                    nemico.y -= round(spostamento_nemico.y)
-                    break
-
-    # Movimento dei miniboss e del boss
-    if zona_corrente == "dungeon":
-
-        muovi_nemici_speciali(dt)
-
-
-    # Movimento dei proiettili del giocatore
-    proiettili_giocatore_da_rimuovere = []
-
-    for proiettile in proiettili_giocatore:
-
-        # Calcolo dello spostamento
-        spostamento_proiettile = (
-            proiettile["direzione"] * velocita_proiettile_pistola * dt
-        )
-
-        # Aggiornamento della posizione
-        proiettile["posizione"] += spostamento_proiettile
-
-        # Aggiornamento della distanza percorsa
-        proiettile["distanza"] += spostamento_proiettile.length()
-
-        # Rettangolo per il controllo delle collisioni
-        rettangolo_proiettile = pygame.Rect(
-            round(proiettile["posizione"].x) - 6,
-            round(proiettile["posizione"].y) - 6,
-            12,
-            12
-        )
-
-        # Controllo della collisione con muri e oggetti
-        ostacoli_proiettili = (
-            muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
-        )
-
-        if any(
-            rettangolo_proiettile.colliderect(ostacolo)
-            for ostacolo in ostacoli_proiettili
-        ):
-
-            proiettili_giocatore_da_rimuovere.append(proiettile)
-
-        else:
-
-            # Ricerca della collisione con i nemici normali
-            tutti_nemici = (
-                nemici + nemici_ranged + miniboss1 + miniboss2 + boss
-            )
-
-            for nemico in tutti_nemici:
-
-                if rettangolo_proiettile.colliderect(nemico):
-
-                    # Infligge danno al nemico
-                    infliggi_danno_nemico(
+                    # Scelta della direzione per aggirare gli ostacoli
+                    direzione = scegli_direzione_nemico(
                         nemico,
-                        proiettile["danno"]
+                        direzione,
+                        ostacoli_nemici
                     )
 
-                    # Segna il proiettile per la rimozione
-                    proiettili_giocatore_da_rimuovere.append(proiettile)
+                    # Calcolo dello spostamento
+                    spostamento_nemico = direzione * velocita_nemico_attuale * dt
 
-                    break
+                else:
+                    spostamento_nemico = pygame.Vector2(0, 0)
 
-        # Controllo della portata massima
-        if proiettile["distanza"] >= portata_pistola:
-            if proiettile not in proiettili_giocatore_da_rimuovere:
+                # Movimento orizzontale
+                nemico.x += round(spostamento_nemico.x)
+
+                for ostacolo in ostacoli_nemici:
+                    if nemico.colliderect(ostacolo):
+                        nemico.x -= round(spostamento_nemico.x)
+                        break
+
+                # Movimento verticale
+                nemico.y += round(spostamento_nemico.y)
+
+                for ostacolo in ostacoli_nemici:
+                    if nemico.colliderect(ostacolo):
+                        nemico.y -= round(spostamento_nemico.y)
+                        break
+
+        # Movimento dei nemici ranged
+        if zona_corrente == "dungeon":
+
+            for nemico in nemici_ranged:
+
+                # Ostacoli che i nemici ranged non possono attraversare
+                ostacoli_ranged = (
+                    muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+                    + [giocatore] + nemici
+                )
+
+                # Aggiunta degli altri nemici ranged agli ostacoli
+                ostacoli_ranged += [
+                    altro for altro in nemici_ranged if altro is not nemico
+                ]
+
+                # Direzione verso il giocatore
+                direzione = pygame.Vector2(
+                    giocatore.centerx - nemico.centerx,
+                    giocatore.centery - nemico.centery
+                )
+
+                # Distanza dal giocatore
+                distanza_giocatore = direzione.length()
+
+                # Recupero del timer di attacco
+                identificativo_nemico = id(nemico)
+                timer_attacco = timer_attacchi_ranged.get(identificativo_nemico, 0)
+
+                # Aggiornamento del timer
+                if timer_attacco > 0:
+                    timer_attacco -= dt
+
+                    if timer_attacco < 0:
+                        timer_attacco = 0
+
+                # Controllo di un eventuale attacco ranged in preparazione
+                preparazione = attacchi_ranged_in_preparazione.get(
+                    identificativo_nemico
+                )
+
+                if preparazione is not None:
+
+                    # Aggiornamento del tempo di preparazione
+                    preparazione["timer"] -= dt
+
+                    # Controllo della fine della preparazione
+                    if preparazione["timer"] <= 0:
+
+                        # Creazione del proiettile nella direzione memorizzata
+                        proiettili_ranged.append({
+                            "posizione": pygame.Vector2(nemico.center),
+                            "direzione": preparazione["direzione"],
+                            "distanza": 0
+                        })
+
+                        # Fine della preparazione
+                        attacchi_ranged_in_preparazione.pop(
+                            identificativo_nemico
+                        )
+
+                        # Attivazione del cooldown
+                        timer_attacco = intervallo_attacco_ranged
+
+                else:
+
+                    # Inizio della preparazione quando il giocatore è a portata
+                    if (
+                        distanza_giocatore <= portata_proiettile_ranged
+                        and timer_attacco <= 0
+                        and direzione.length_squared() > 0
+                    ):
+
+                        # Memorizzazione della direzione del proiettile
+                        direzione_proiettile = direzione.normalize()
+
+                        # Avvio della preparazione
+                        attacchi_ranged_in_preparazione[identificativo_nemico] = {
+                            "timer": durata_preparazione_attacco_ranged,
+                            "direzione": direzione_proiettile
+                        }
+
+                # Salvataggio del timer
+                timer_attacchi_ranged[identificativo_nemico] = timer_attacco
+
+                # Movimento solo se il giocatore è oltre 250 pixel
+                if (
+                    distanza_giocatore > 250
+                    and identificativo_nemico not in attacchi_ranged_in_preparazione
+                ):
+
+                    # Normalizzazione della direzione
+                    if direzione.length() > 0:
+                        direzione = direzione.normalize()
+
+                    # Scelta della direzione per aggirare gli ostacoli
+                    direzione = scegli_direzione_nemico(
+                        nemico,
+                        direzione,
+                        ostacoli_ranged
+                    )
+
+                    # Calcolo dello spostamento
+                    spostamento_nemico = direzione * velocita_nemico_ranged_attuale * dt
+
+                else:
+                    spostamento_nemico = pygame.Vector2(0, 0)
+
+                # Movimento orizzontale
+                nemico.x += round(spostamento_nemico.x)
+
+                for ostacolo in ostacoli_ranged:
+                    if nemico.colliderect(ostacolo):
+                        nemico.x -= round(spostamento_nemico.x)
+                        break
+
+                # Movimento verticale
+                nemico.y += round(spostamento_nemico.y)
+
+                for ostacolo in ostacoli_ranged:
+                    if nemico.colliderect(ostacolo):
+                        nemico.y -= round(spostamento_nemico.y)
+                        break
+
+        # Movimento dei miniboss e del boss
+        if zona_corrente == "dungeon":
+
+            muovi_nemici_speciali(dt)
+
+
+        # Movimento dei proiettili del giocatore
+        proiettili_giocatore_da_rimuovere = []
+
+        for proiettile in proiettili_giocatore:
+
+            # Calcolo dello spostamento
+            spostamento_proiettile = (
+                proiettile["direzione"] * velocita_proiettile_pistola * dt
+            )
+
+            # Aggiornamento della posizione
+            proiettile["posizione"] += spostamento_proiettile
+
+            # Aggiornamento della distanza percorsa
+            proiettile["distanza"] += spostamento_proiettile.length()
+
+            # Rettangolo per il controllo delle collisioni
+            rettangolo_proiettile = pygame.Rect(
+                round(proiettile["posizione"].x) - 6,
+                round(proiettile["posizione"].y) - 6,
+                12,
+                12
+            )
+
+            # Controllo della collisione con muri e oggetti
+            ostacoli_proiettili = (
+                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+            )
+
+            if any(
+                rettangolo_proiettile.colliderect(ostacolo)
+                for ostacolo in ostacoli_proiettili
+            ):
+
                 proiettili_giocatore_da_rimuovere.append(proiettile)
 
-    # Rimozione dei proiettili terminati
-    for proiettile in proiettili_giocatore_da_rimuovere:
-        proiettili_giocatore.remove(proiettile)
+            else:
+
+                # Ricerca della collisione con i nemici normali
+                tutti_nemici = (
+                    nemici + nemici_ranged + miniboss1 + miniboss2 + boss
+                )
+
+                for nemico in tutti_nemici:
+
+                    if rettangolo_proiettile.colliderect(nemico):
+
+                        # Infligge danno al nemico
+                        infliggi_danno_nemico(
+                            nemico,
+                            proiettile["danno"]
+                        )
+
+                        # Segna il proiettile per la rimozione
+                        proiettili_giocatore_da_rimuovere.append(proiettile)
+
+                        break
+
+            # Controllo della portata massima
+            if proiettile["distanza"] >= portata_pistola:
+                if proiettile not in proiettili_giocatore_da_rimuovere:
+                    proiettili_giocatore_da_rimuovere.append(proiettile)
+
+        # Rimozione dei proiettili terminati
+        for proiettile in proiettili_giocatore_da_rimuovere:
+            proiettili_giocatore.remove(proiettile)
 
 
-    # Movimento dei proiettili ranged
-    proiettili_da_rimuovere = []
+        # Movimento dei proiettili ranged
+        proiettili_da_rimuovere = []
 
-    for proiettile in proiettili_ranged:
+        for proiettile in proiettili_ranged:
 
-        # Calcolo dello spostamento
-        spostamento_proiettile = (
-            proiettile["direzione"] * velocita_proiettile_ranged * dt
-        )
+            # Calcolo dello spostamento
+            spostamento_proiettile = (
+                proiettile["direzione"] * velocita_proiettile_ranged * dt
+            )
 
-        # Aggiornamento della posizione
-        proiettile["posizione"] += spostamento_proiettile
+            # Aggiornamento della posizione
+            proiettile["posizione"] += spostamento_proiettile
 
-        # Aggiornamento della distanza percorsa
-        proiettile["distanza"] += spostamento_proiettile.length()
+            # Aggiornamento della distanza percorsa
+            proiettile["distanza"] += spostamento_proiettile.length()
 
-        # Rettangolo per il controllo delle collisioni
-        rettangolo_proiettile = pygame.Rect(
-            round(proiettile["posizione"].x) - 6,
-            round(proiettile["posizione"].y) - 6,
-            12,
-            12
-        )
+            # Rettangolo per il controllo delle collisioni
+            rettangolo_proiettile = pygame.Rect(
+                round(proiettile["posizione"].x) - 6,
+                round(proiettile["posizione"].y) - 6,
+                12,
+                12
+            )
 
-        # Controllo della collisione con muri e oggetti
-        ostacoli_proiettili = (
-            muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
-        )
+            # Controllo della collisione con muri e oggetti
+            ostacoli_proiettili = (
+                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+            )
 
-        if any(
-            rettangolo_proiettile.colliderect(ostacolo)
-            for ostacolo in ostacoli_proiettili
-        ):
+            if any(
+                rettangolo_proiettile.colliderect(ostacolo)
+                for ostacolo in ostacoli_proiettili
+            ):
 
-            proiettili_da_rimuovere.append(proiettile)
+                proiettili_da_rimuovere.append(proiettile)
 
-        # Controllo della collisione con il giocatore
-        elif rettangolo_proiettile.colliderect(giocatore):
+            # Controllo della collisione con il giocatore
+            elif rettangolo_proiettile.colliderect(giocatore):
 
-            subisci_danno(danno_proiettile_ranged_attuale)
-            proiettili_da_rimuovere.append(proiettile)
+                subisci_danno(danno_proiettile_ranged_attuale)
+                proiettili_da_rimuovere.append(proiettile)
 
-        # Controllo della portata massima
-        elif proiettile["distanza"] >= portata_proiettile_ranged:
+            # Controllo della portata massima
+            elif proiettile["distanza"] >= portata_proiettile_ranged:
 
-            proiettili_da_rimuovere.append(proiettile)
+                proiettili_da_rimuovere.append(proiettile)
 
-    # Rimozione dei proiettili terminati
-    for proiettile in proiettili_da_rimuovere:
-        proiettili_ranged.remove(proiettile)
+        # Rimozione dei proiettili terminati
+        for proiettile in proiettili_da_rimuovere:
+            proiettili_ranged.remove(proiettile)
 
-    # Raccolta delle sfere di esperienza
-    if zona_corrente == "dungeon" and not gioco_terminato:
+        # Raccolta delle sfere di esperienza
+        if zona_corrente == "dungeon" and not gioco_terminato:
 
-        # Controllo di tutte le sfere presenti
-        for sfera in sfere_exp[:]:
+            # Controllo di tutte le sfere presenti
+            for sfera in sfere_exp[:]:
 
-            # Calcolo della distanza dal giocatore
-            distanza_sfera = pygame.Vector2(
-                giocatore.center
-            ).distance_to(sfera["posizione"])
+                # Calcolo della distanza dal giocatore
+                distanza_sfera = pygame.Vector2(
+                    giocatore.center
+                ).distance_to(sfera["posizione"])
 
-            # Controllo della distanza di raccolta
-            if distanza_sfera <= 40:
+                # Controllo della distanza di raccolta
+                if distanza_sfera <= 40:
 
-                # Aggiunta dell'esperienza
-                esperienza_giocatore += sfera["quantita"]
+                    # Aggiunta dell'esperienza
+                    esperienza_giocatore += sfera["quantita"]
 
-                # Rimozione della sfera raccolta
-                sfere_exp.remove(sfera)
+                    # Rimozione della sfera raccolta
+                    sfere_exp.remove(sfera)
 
-                # Controllo dell'aumento di livello
-                while esperienza_giocatore >= esperienza_necessaria:
+                    # Controllo dell'aumento di livello
+                    while esperienza_giocatore >= esperienza_necessaria:
 
-                    # Consumo dell'esperienza necessaria
-                    esperienza_giocatore -= esperienza_necessaria
+                        # Consumo dell'esperienza necessaria
+                        esperienza_giocatore -= esperienza_necessaria
 
-                    # Aumento del livello
-                    livello_giocatore += 1
+                        # Aumento del livello
+                        livello_giocatore += 1
 
-                    # Aumento dell'esperienza richiesta
-                    esperienza_necessaria += 50
+                        # Aumento dell'esperienza richiesta
+                        esperienza_necessaria += 50
 
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
