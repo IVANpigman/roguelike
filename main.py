@@ -2703,7 +2703,8 @@ while running:
                             "posizione": pygame.Vector2(giocatore.center),
                             "direzione": direzione_proiettile,
                             "danno": danno_pistola,
-                            "distanza": 0
+                            "distanza": 0,
+                            "nemici_colpiti": []
                         })
 
                         # Attivazione del cooldown
@@ -3058,14 +3059,21 @@ while running:
 
             else:
 
-                # Ricerca della collisione con i nemici normali
+                # Ricerca della collisione con i nemici
                 tutti_nemici = (
                     nemici + nemici_ranged + miniboss1 + miniboss2 + boss
                 )
 
                 for nemico in tutti_nemici:
 
-                    if rettangolo_proiettile.colliderect(nemico):
+                    # Identificativo del nemico
+                    identificativo = id(nemico)
+
+                    # Controllo della collisione
+                    if (
+                        rettangolo_proiettile.colliderect(nemico)
+                        and identificativo not in proiettile["nemici_colpiti"]
+                    ):
 
                         # Infligge danno al nemico
                         infliggi_danno_nemico(
@@ -3073,10 +3081,19 @@ while running:
                             proiettile["danno"]
                         )
 
-                        # Segna il proiettile per la rimozione
-                        proiettili_giocatore_da_rimuovere.append(proiettile)
+                        # Memorizza il nemico già colpito
+                        proiettile["nemici_colpiti"].append(identificativo)
 
-                        break
+                        # Controllo della penetrazione
+                        if (
+                            len(proiettile["nemici_colpiti"])
+                            > penetrazione_proiettili
+                        ):
+
+                            # Segna il proiettile per la rimozione
+                            proiettili_giocatore_da_rimuovere.append(proiettile)
+
+                            break
 
             # Controllo della portata massima
             if proiettile["distanza"] >= portata_pistola:
