@@ -5,7 +5,11 @@ import math
 pygame.init()
 
 # Attivazione del fullscreen alla risoluzione nativa del monitor
-schermo = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+schermo = pygame.display.set_mode(
+    (0, 0),
+    pygame.FULLSCREEN,
+    vsync=1
+)
 
 # Riferimento alla finestra fullscreen reale
 schermo_finestra = schermo
