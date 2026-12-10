@@ -4332,6 +4332,17 @@ while running:
                             (x, y)
                         )
 
+    # Ridimensionamento del mondo alla risoluzione effettiva
+    mondo_scalato = pygame.transform.smoothscale(
+        superficie_mondo,
+        (larg, alt)
+    )
+
+    # Disegno del mondo sopra il pavimento
+    schermo_finestra.blit(
+        mondo_scalato,
+        (0, 0)
+    )
 
     # Disegno delle texture originali ad alta risoluzione
     for profondita, texture, rettangolo in elementi_disegno:
