@@ -1524,7 +1524,7 @@ running = True
 while running:
 
     # Secondi dall'ultimo fotogramma
-    dt = clock.tick(60) / 1000
+    dt = clock.tick(240) / 1000
 
     # Blocco del tempo durante le schermate
     if schermata_selezione_arma or schermata_pausa:
