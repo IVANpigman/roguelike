@@ -1751,9 +1751,9 @@ while running:
     # Secondi dall'ultimo fotogramma
     dt = clock.tick(240) / 1000
 
-# Blocco del tempo durante le schermate
-if schermata_selezione_arma or schermata_pausa or schermata_level_up:
-    dt = 0
+    # Blocco del tempo durante le schermate
+    if schermata_selezione_arma or schermata_pausa or schermata_level_up:
+        dt = 0
 
     # Blocco del tempo durante la selezione dell'arma
     if schermata_selezione_arma:
