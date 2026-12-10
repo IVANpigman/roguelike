@@ -222,6 +222,29 @@ texture_pavimento_varianti = [
     pygame.transform.flip(texture_pavimento, True, True)
 ]
 
+# Varianti originali del pavimento ad alta risoluzione
+texture_pavimento_varianti_originali = [
+    texture_originali["pavimento"],
+    pygame.transform.flip(texture_originali["pavimento"], True, False),
+    pygame.transform.flip(texture_originali["pavimento"], False, True),
+    pygame.transform.flip(texture_originali["pavimento"], True, True)
+]
+
+# Ridimensionamento delle varianti alla risoluzione effettiva
+texture_pavimento_varianti_alta = []
+
+for variante in texture_pavimento_varianti_originali:
+
+    texture_pavimento_varianti_alta.append(
+        pygame.transform.smoothscale(
+            variante,
+            (
+                round(texture_pavimento.get_width() * scala_mondo),
+                round(texture_pavimento.get_height() * scala_mondo)
+            )
+        )
+    )
+
 # Creazione dell'ombra del giocatore
 ombra_giocatore = pygame.Surface((50, 18), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_giocatore, (0, 0, 0, 100), (0, 0, 50, 18))
@@ -1714,6 +1737,12 @@ for passaggio in range(200, 0, -1):
         centro_luce,
         raggio
     )
+
+# Versione dell'illuminazione alla risoluzione effettiva
+overlay_alta = pygame.transform.smoothscale(
+    overlay,
+    (larg, alt)
+)
 
 # Stato della schermata di selezione dell'arma
 schermata_selezione_arma = False
@@ -4214,8 +4243,7 @@ while running:
                 camera_y
             )
 
-    # Applicazione dell'illuminazione
-    schermo.blit(overlay, (0, 0))
+    # L'illuminazione verrà applicata dopo il rendering ad alta risoluzione
 
     # Suggerimento per interagire con il portale
     if zona_corrente == "hub":
@@ -4285,6 +4313,79 @@ while running:
         (0, 0)
     )
 
+
+    # Disegno del pavimento ad alta risoluzione
+
+    # Pavimento dell'hub
+    if zona_corrente == "hub":
+
+        for riga in range(righe_hub):
+            for colonna in range(colonne_hub):
+
+                # Coordinate nel mondo
+                x_mondo = colonna * tile_size
+                y_mondo = riga * tile_size
+
+                # Scelta della variante
+                variante = (
+                    colonna + riga * 3
+                ) % len(texture_pavimento_varianti_alta)
+
+                # Conversione delle coordinate
+                x = round((x_mondo - camera_x) * scala_mondo)
+                y = round((y_mondo - camera_y) * scala_mondo)
+
+                # Disegno del pavimento
+                schermo_finestra.blit(
+                    texture_pavimento_varianti_alta[variante],
+                    (x, y)
+                )
+
+    # Pavimento del dungeon
+    elif zona_corrente == "dungeon":
+
+        for chunk_x, chunk_y in chunk_attivi:
+
+            for riga in range(dimensione_chunk):
+                for colonna in range(dimensione_chunk):
+
+                    # Coordinate nel mondo
+                    x_mondo = (
+                        chunk_x * dimensione_chunk_pixel
+                        + colonna * tile_size
+                    )
+                    y_mondo = (
+                        chunk_y * dimensione_chunk_pixel
+                        + riga * tile_size
+                    )
+
+                    # Controllo della visibilità
+                    pavimento = pygame.Rect(
+                        x_mondo,
+                        y_mondo,
+                        tile_size,
+                        tile_size
+                    )
+
+                    if pavimento.colliderect(schermo_visibile):
+
+                        # Scelta della variante
+                        variante = (
+                            (x_mondo // tile_size)
+                            + (y_mondo // tile_size) * 3
+                        ) % len(texture_pavimento_varianti_alta)
+
+                        # Conversione delle coordinate
+                        x = round((x_mondo - camera_x) * scala_mondo)
+                        y = round((y_mondo - camera_y) * scala_mondo)
+
+                        # Disegno del pavimento
+                        schermo_finestra.blit(
+                            texture_pavimento_varianti_alta[variante],
+                            (x, y)
+                        )
+
+
     # Disegno delle texture originali ad alta risoluzione
     for profondita, texture, rettangolo in elementi_disegno:
 
@@ -4314,6 +4415,12 @@ while running:
             texture_alta,
             (x, y)
         )
+
+    # Applicazione dell'illuminazione alla risoluzione effettiva
+    schermo_finestra.blit(
+        overlay_alta,
+        (0, 0)
+    )
 
     # Preparazione della superficie dell'interfaccia
     superficie_interfaccia.fill((0, 0, 0, 0))
