@@ -1507,6 +1507,231 @@ schermata_pausa = False
 # Stato della schermata delle impostazioni
 schermata_impostazioni = False
 
+# Stato della schermata di level-up
+schermata_level_up = False
+
+# Carte proposte durante il level-up
+carte_level_up = []
+
+# Rettangoli delle tre carte
+rettangoli_carte = []
+
+# Rarità delle carte
+rarita_carte = {
+    "Comune": {
+        "colore": (180, 180, 180)
+    },
+    "Rara": {
+        "colore": (65, 145, 255)
+    },
+    "Epica": {
+        "colore": (175, 75, 255)
+    },
+    "Leggendaria": {
+        "colore": (255, 195, 45)
+    }
+}
+
+# Catalogo delle carte disponibili
+carte_disponibili = [
+
+    {
+        "id": "velocita",
+        "nome": "Velocità",
+        "descrizione": "Aumenta la velocità di movimento.",
+        "valori": {
+            "Comune": 5,
+            "Rara": 8,
+            "Epica": 12,
+            "Leggendaria": 16
+        }
+    },
+
+    {
+        "id": "velocita_attacco",
+        "nome": "Velocità d'attacco",
+        "descrizione": "Aumenta la frequenza degli attacchi.",
+        "valori": {
+            "Comune": 5,
+            "Rara": 8,
+            "Epica": 12,
+            "Leggendaria": 16
+        }
+    },
+
+    {
+        "id": "raggio_exp",
+        "nome": "Raccolta EXP",
+        "descrizione": "Aumenta il raggio di raccolta dell'esperienza.",
+        "valori": {
+            "Comune": 10,
+            "Rara": 20,
+            "Epica": 30,
+            "Leggendaria": 45
+        }
+    },
+
+    {
+        "id": "quantita_exp",
+        "nome": "Esperienza aumentata",
+        "descrizione": "Aumenta l'EXP rilasciata dai nemici.",
+        "valori": {
+            "Comune": 10,
+            "Rara": 20,
+            "Epica": 30,
+            "Leggendaria": 40
+        }
+    },
+
+    {
+        "id": "danno",
+        "nome": "Danno aumentato",
+        "descrizione": "Aumenta il danno inflitto.",
+        "valori": {
+            "Comune": 5,
+            "Rara": 8,
+            "Epica": 12,
+            "Leggendaria": 16
+        }
+    },
+
+    {
+        "id": "salute_massima",
+        "nome": "Vitalità",
+        "descrizione": "Aumenta gli hp massimi.",
+        "valori": {
+            "Comune": 10,
+            "Rara": 20,
+            "Epica": 30,
+            "Leggendaria": 40
+        }
+    },
+
+    {
+        "id": "rigenerazione",
+        "nome": "Rigenerazione",
+        "descrizione": "Rigenera passivamente gli hp.",
+        "valori": {
+            "Comune": 0.5,
+            "Rara": 1,
+            "Epica": 1.5,
+            "Leggendaria": 2
+        }
+    },
+
+    {
+        "id": "critico",
+        "nome": "Colpo critico",
+        "descrizione": "Aumenta la probabilità di infliggere danni critici.",
+        "valori": {
+            "Comune": 3,
+            "Rara": 5,
+            "Epica": 8,
+            "Leggendaria": 12
+        }
+    },
+
+    {
+        "id": "penetrazione",
+        "nome": "Penetrazione",
+        "descrizione": "Permette agli attacchi di attraversare più nemici.",
+        "valori": {
+            "Comune": 1,
+            "Rara": 1,
+            "Epica": 2,
+            "Leggendaria": 3
+        }
+    },
+
+    {
+        "id": "gittata",
+        "nome": "Gittata aumentata",
+        "descrizione": "Aumenta la gittata degli attacchi.",
+        "valori": {
+            "Comune": 10,
+            "Rara": 15,
+            "Epica": 20,
+            "Leggendaria": 30
+        }
+    },
+
+    {
+        "id": "danno_boss",
+        "nome": "Cacciatore di boss",
+        "descrizione": "Aumenta i danni contro boss e miniboss.",
+        "valori": {
+            "Comune": 10,
+            "Rara": 15,
+            "Epica": 20,
+            "Leggendaria": 30
+        }
+    },
+
+    {
+        "id": "lifesteal",
+        "nome": "Lifesteal",
+        "descrizione": "Converte parte dei danni inflitti in salute.",
+        "valori": {
+            "Comune": 2,
+            "Rara": 3,
+            "Epica": 5,
+            "Leggendaria": 8
+        }
+    },
+
+    {
+        "id": "cooldown_dash",
+        "nome": "Dash rapido",
+        "descrizione": "Riduce il tempo di ricarica del dash.",
+        "valori": {
+            "Comune": 5,
+            "Rara": 8,
+            "Epica": 12,
+            "Leggendaria": 18
+        }
+    }
+]
+
+# Probabilità di comparsa delle rarità
+probabilita_rarita = {
+    "Comune": 60,
+    "Rara": 25,
+    "Epica": 12,
+    "Leggendaria": 3
+}
+
+# Generazione delle tre carte del level-up
+def genera_carte_level_up():
+
+    # Estrazione di tre carte senza doppioni
+    carte_estratte = random.sample(carte_disponibili, 3)
+
+    # Preparazione delle carte con la rispettiva rarità
+    carte_generate = []
+
+    for carta in carte_estratte:
+
+        # Estrazione casuale della rarità
+        rarita = random.choices(
+            list(probabilita_rarita.keys()),
+            weights=list(probabilita_rarita.values()),
+            k=1
+        )[0]
+
+        # Creazione della carta con il valore corrispondente
+        carta_generata = {
+            "id": carta["id"],
+            "nome": carta["nome"],
+            "descrizione": carta["descrizione"],
+            "rarita": rarita,
+            "colore": rarita_carte[rarita]["colore"],
+            "valore": carta["valori"][rarita]
+        }
+
+        carte_generate.append(carta_generata)
+
+    return carte_generate
+
 # Arma selezionata per la prossima run
 arma_selezionata = 1
 
@@ -1526,9 +1751,9 @@ while running:
     # Secondi dall'ultimo fotogramma
     dt = clock.tick(240) / 1000
 
-    # Blocco del tempo durante le schermate
-    if schermata_selezione_arma or schermata_pausa:
-        dt = 0
+# Blocco del tempo durante le schermate
+if schermata_selezione_arma or schermata_pausa or schermata_level_up:
+    dt = 0
 
     # Blocco del tempo durante la selezione dell'arma
     if schermata_selezione_arma:
@@ -1951,7 +2176,7 @@ while running:
         richiesta_dash = False
 
     # Aggiornamenti del gioco disattivati durante la pausa
-    if not schermata_pausa:
+    if not schermata_pausa and not schermata_level_up:
 
         # Tasti premuti
         tasti = pygame.key.get_pressed()
@@ -2749,7 +2974,7 @@ while running:
                     sfere_exp.remove(sfera)
 
                     # Controllo dell'aumento di livello
-                    while esperienza_giocatore >= esperienza_necessaria:
+                    if esperienza_giocatore >= esperienza_necessaria:
 
                         # Consumo dell'esperienza necessaria
                         esperienza_giocatore -= esperienza_necessaria
@@ -2759,6 +2984,15 @@ while running:
 
                         # Aumento dell'esperienza richiesta
                         esperienza_necessaria += 50
+
+                        # Generazione delle tre carte
+                        carte_level_up = genera_carte_level_up()
+
+                        # Apertura della schermata di level-up
+                        schermata_level_up = True
+
+                        # Blocco immediato del tempo
+                        dt = 0
 
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
