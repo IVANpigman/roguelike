@@ -1599,7 +1599,7 @@ while running:
 
         # Posizione iniziale, centrata nel pannello
         inizio_pulsanti_y = round(
-            347 - altezza_totale_pulsanti / 2
+            320 - altezza_totale_pulsanti / 2
         )
 
         # Creazione dei rettangoli
@@ -3977,8 +3977,8 @@ while running:
             rettangolo_disegno = pygame.Rect(
                 round(rettangolo.x * scala_x),
                 round(rettangolo.y * scala_y),
-                round(rettangolo.width * scala_ui),
-                round(rettangolo.height * scala_ui)
+                round(rettangolo.width * scala_x),
+                round(rettangolo.height * scala_y)
             )
 
             # Evidenziazione al passaggio del mouse
@@ -4019,8 +4019,6 @@ while running:
                     center=rettangolo_disegno.center
                 )
             )
-
-
 
     # Aggiornamento della finestra
     pygame.display.flip()
