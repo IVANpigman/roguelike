@@ -4040,6 +4040,47 @@ while running:
                     rettangolo_sfera
                 ))
 
+
+    # Aggiunta dei proiettili agli elementi da disegnare
+    if zona_corrente == "dungeon":
+
+        # Proiettili del giocatore
+        for proiettile in proiettili_giocatore:
+
+            # Creazione del rettangolo grafico
+            rettangolo_proiettile = texture_proiettile_pistola.get_rect(
+                center=(
+                    round(proiettile["posizione"].x),
+                    round(proiettile["posizione"].y)
+                )
+            )
+
+            # Aggiunta agli elementi da disegnare
+            elementi_disegno.append((
+                rettangolo_proiettile.bottom,
+                texture_proiettile_pistola,
+                rettangolo_proiettile
+            ))
+
+        # Proiettili dei nemici ranged
+        for proiettile in proiettili_ranged:
+
+            # Creazione del rettangolo grafico
+            rettangolo_proiettile = texture_proiettile.get_rect(
+                center=(
+                    round(proiettile["posizione"].x),
+                    round(proiettile["posizione"].y)
+                )
+            )
+
+            # Aggiunta agli elementi da disegnare
+            elementi_disegno.append((
+                rettangolo_proiettile.bottom,
+                texture_proiettile,
+                rettangolo_proiettile
+            ))
+
+
     # Ordinamento degli elementi in base alla profondità
     elementi_disegno.sort(key=lambda elemento: elemento[0])
 
@@ -4172,23 +4213,6 @@ while running:
                 camera_x,
                 camera_y
             )
-
-    # I proiettili vengono disegnati alla risoluzione nativa
-    # dopo il ridimensionamento del mondo
-
-    # Disegno dei proiettili del giocatore
-    for proiettile in proiettili_giocatore:
-        # Conversione delle coordinate del mondo in coordinate dello schermo
-        x = round(proiettile["posizione"].x - camera_x)
-        y = round(proiettile["posizione"].y - camera_y)
-
-        # Creazione del rettangolo grafico
-        rettangolo_proiettile = texture_proiettile_pistola.get_rect(
-            center=(x, y)
-        )
-
-        # Disegno del proiettile
-        schermo.blit(texture_proiettile_pistola, rettangolo_proiettile)
 
     # Applicazione dell'illuminazione
     schermo.blit(overlay, (0, 0))
