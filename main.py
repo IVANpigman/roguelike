@@ -1500,6 +1500,9 @@ schermata_selezione_arma = False
 # Stato della schermata di pausa
 schermata_pausa = False
 
+# Stato della schermata delle impostazioni
+schermata_impostazioni = False
+
 # Arma selezionata per la prossima run
 arma_selezionata = 1
 
@@ -1509,15 +1512,6 @@ rettangolo_arma2 = pygame.Rect(415, 190, 130, 130)
 rettangolo_arma3 = pygame.Rect(620, 190, 130, 130)
 rettangolo_arma4 = pygame.Rect(312, 370, 130, 130)
 rettangolo_arma5 = pygame.Rect(517, 370, 130, 130)
-
-# Pulsanti della schermata di pausa
-rettangolo_continua = pygame.Rect(360, 190, 240, 55)
-rettangolo_impostazioni = pygame.Rect(360, 270, 240, 55)
-rettangolo_esci_run = pygame.Rect(360, 350, 240, 55)
-rettangolo_esci_gioco = pygame.Rect(360, 430, 240, 55)
-
-# Pulsante per tornare dalla schermata delle impostazioni
-rettangolo_indietro_impostazioni = pygame.Rect(360, 430, 240, 55)
 
 # Controllo esecuzione
 running = True
@@ -1574,6 +1568,61 @@ while running:
 
         if tempo_buff_fontana < 0:
             tempo_buff_fontana = 0
+
+    # Creazione dinamica dei pulsanti della pausa
+    pulsanti_pausa = []
+
+    # Dimensioni dei pulsanti
+    larghezza_pulsante_pausa = 260
+    altezza_pulsante_pausa = 52
+    spazio_pulsanti_pausa = 16
+
+    # Pulsanti disponibili nella schermata principale
+    if schermata_pausa and not schermata_impostazioni:
+
+        etichette_pausa = [
+            "CONTINUA",
+            "IMPOSTAZIONI"
+        ]
+
+        # Il pulsante per uscire dalla run appare solo nel dungeon
+        if zona_corrente == "dungeon":
+            etichette_pausa.append("ESCI DALLA RUN")
+
+        etichette_pausa.append("ESCI DAL GIOCO")
+
+        # Calcolo dell'altezza complessiva dei pulsanti
+        altezza_totale_pulsanti = (
+            len(etichette_pausa) * altezza_pulsante_pausa
+            + (len(etichette_pausa) - 1) * spazio_pulsanti_pausa
+        )
+
+        # Posizione iniziale, centrata nel pannello
+        inizio_pulsanti_y = round(
+            347 - altezza_totale_pulsanti / 2
+        )
+
+        # Creazione dei rettangoli
+        for indice, etichetta in enumerate(etichette_pausa):
+
+            posizione_y = (
+                inizio_pulsanti_y
+                + indice * (altezza_pulsante_pausa + spazio_pulsanti_pausa)
+            )
+
+            rettangolo = pygame.Rect(
+                350,
+                posizione_y,
+                larghezza_pulsante_pausa,
+                altezza_pulsante_pausa
+            )
+
+            pulsanti_pausa.append((etichetta, rettangolo))
+
+    # Pulsante per tornare dalle impostazioni
+    rettangolo_indietro_impostazioni = pygame.Rect(
+        350, 410, 260, 52
+    )
 
     # Gestione degli eventi
     for evento in pygame.event.get():
@@ -1633,13 +1682,119 @@ while running:
                     texture_giocatore = texture_giocatore5
                     schermata_selezione_arma = False
 
+        # Click sui pulsanti della pausa
+        if (
+            evento.type == pygame.MOUSEBUTTONDOWN
+            and evento.button == 1
+            and schermata_pausa
+        ):
+
+            # Conversione delle coordinate del mouse
+            posizione_mouse_interfaccia = (
+                round(evento.pos[0] * 960 / larg),
+                round(evento.pos[1] * 640 / alt)
+            )
+
+            # Schermata delle impostazioni
+            if schermata_impostazioni:
+
+                if rettangolo_indietro_impostazioni.collidepoint(
+                    posizione_mouse_interfaccia
+                ):
+                    schermata_impostazioni = False
+
+            # Menu principale della pausa
+            else:
+
+                for etichetta, rettangolo in pulsanti_pausa:
+
+                    if rettangolo.collidepoint(posizione_mouse_interfaccia):
+
+                        # Continua la partita
+                        if etichetta == "CONTINUA":
+                            schermata_pausa = False
+
+                        # Apertura delle impostazioni
+                        elif etichetta == "IMPOSTAZIONI":
+                            schermata_impostazioni = True
+
+                        # Uscita dal gioco
+                        elif etichetta == "ESCI DAL GIOCO":
+                            running = False
+
+                        # Uscita dalla run
+                        elif etichetta == "ESCI DALLA RUN":
+
+                            # Ripristino della posizione
+                            posizione_giocatore = pygame.Vector2(385, 305)
+                            giocatore.topleft = (385, 305)
+
+                            # Ripristino della salute
+                            salute_giocatore = salute_massima
+
+                            # Ritorno all'hub
+                            zona_corrente = "hub"
+
+                            # Chiusura della pausa
+                            schermata_pausa = False
+                            schermata_impostazioni = False
+
+                            # Azzeramento del timer e dell'esperienza
+                            tempo_run = 0
+                            livello_giocatore = 1
+                            esperienza_giocatore = 0
+                            esperienza_necessaria = 100
+
+                            # Rimozione delle sfere EXP
+                            sfere_exp.clear()
+
+                            # Rimozione dei nemici
+                            nemici.clear()
+                            nemici_ranged.clear()
+                            miniboss1.clear()
+                            miniboss2.clear()
+                            boss.clear()
+
+                            # Rimozione delle barre della salute dei nemici
+                            salute_nemici.clear()
+                            salute_nemici_speciali.clear()
+
+                            # Rimozione dei proiettili
+                            proiettili_giocatore.clear()
+                            proiettili_ranged.clear()
+
+                            # Azzeramento dei miniboss e del boss
+                            miniboss1_generato = False
+                            miniboss2_generato = False
+                            boss_generato = False
+
+                            # Azzeramento dei timer degli attacchi
+                            timer_attacchi_nemici.clear()
+                            timer_attacchi_ranged.clear()
+                            attacchi_ranged_in_preparazione.clear()
+                            attacchi_in_preparazione_nemici.clear()
+
+                            # Azzeramento dei timer di generazione
+                            timer_generazione_nemici = 0
+                            timer_generazione_ranged = 0
+
+                            # Ripristino dell'invulnerabilità e del dash
+                            tempo_invulnerabilita = 0
+                            tempo_dash = 0
+                            tempo_cooldown_dash = 0
+                            richiesta_dash = False
+
         # Gestione del tasto ESC
         if evento.type == pygame.KEYDOWN:
 
             if evento.key == pygame.K_ESCAPE:
 
+                # Chiusura delle impostazioni
+                if schermata_pausa and schermata_impostazioni:
+                    schermata_impostazioni = False
+
                 # Chiusura della schermata delle armi
-                if schermata_selezione_arma:
+                elif schermata_selezione_arma:
                     schermata_selezione_arma = False
 
                 # Apertura o chiusura della pausa
@@ -3709,6 +3864,163 @@ while running:
             center=(x_hp + larghezza_hp // 2, y_hp + altezza_hp // 2)
         )
     )
+
+
+
+    # Schermata di pausa
+    if schermata_pausa:
+
+        scala_ui = min(scala_x, scala_y)
+
+        # Oscuramento dello schermo
+        overlay_pausa = pygame.Surface(
+            (larg, alt),
+            pygame.SRCALPHA
+        )
+        overlay_pausa.fill((0, 0, 0, 175))
+        schermo.blit(overlay_pausa, (0, 0))
+
+        # Pannello principale
+        pannello_pausa = pygame.Rect(
+            round(300 * scala_x),
+            round(100 * scala_y),
+            round(360 * scala_x),
+            round(440 * scala_y)
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (30, 30, 40),
+            pannello_pausa,
+            border_radius=12
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (180, 160, 110),
+            pannello_pausa,
+            max(1, round(3 * scala_ui)),
+            border_radius=12
+        )
+
+        # Titolo
+        if schermata_impostazioni:
+            titolo_pausa = "IMPOSTAZIONI"
+        else:
+            titolo_pausa = "PAUSA"
+
+        font_titolo_pausa = pygame.font.SysFont(
+            "arial",
+            round(34 * scala_ui),
+            bold=True
+        )
+
+        testo_titolo_pausa = font_titolo_pausa.render(
+            titolo_pausa,
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_titolo_pausa,
+            testo_titolo_pausa.get_rect(
+                center=(larg // 2, round(155 * scala_y))
+            )
+        )
+
+        # Schermata delle impostazioni
+        if schermata_impostazioni:
+
+            font_descrizione = pygame.font.SysFont(
+                "arial",
+                round(19 * scala_ui)
+            )
+
+            testo_descrizione = font_descrizione.render(
+                "Le impostazioni saranno disponibili in seguito.",
+                True,
+                (200, 200, 200)
+            )
+
+            schermo.blit(
+                testo_descrizione,
+                testo_descrizione.get_rect(
+                    center=(larg // 2, round(260 * scala_y))
+                )
+            )
+
+            pulsanti_da_disegnare = [
+                ("INDIETRO", rettangolo_indietro_impostazioni)
+            ]
+
+        else:
+            pulsanti_da_disegnare = pulsanti_pausa
+
+        # Posizione del mouse nelle coordinate dell'interfaccia
+        posizione_mouse = pygame.mouse.get_pos()
+
+        posizione_mouse_interfaccia = (
+            round(posizione_mouse[0] * 960 / larg),
+            round(posizione_mouse[1] * 640 / alt)
+        )
+
+        # Font dei pulsanti
+        font_pulsanti_pausa = pygame.font.SysFont(
+            "arial",
+            round(21 * scala_ui),
+            bold=True
+        )
+
+        # Disegno dei pulsanti
+        for etichetta, rettangolo in pulsanti_da_disegnare:
+
+            rettangolo_disegno = pygame.Rect(
+                round(rettangolo.x * scala_x),
+                round(rettangolo.y * scala_y),
+                round(rettangolo.width * scala_ui),
+                round(rettangolo.height * scala_ui)
+            )
+
+            # Evidenziazione al passaggio del mouse
+            if rettangolo.collidepoint(posizione_mouse_interfaccia):
+                colore_pulsante = (105, 95, 75)
+                colore_bordo = (255, 215, 120)
+            else:
+                colore_pulsante = (55, 55, 70)
+                colore_bordo = (180, 160, 110)
+
+            # Sfondo
+            pygame.draw.rect(
+                schermo,
+                colore_pulsante,
+                rettangolo_disegno,
+                border_radius=8
+            )
+
+            # Bordo
+            pygame.draw.rect(
+                schermo,
+                colore_bordo,
+                rettangolo_disegno,
+                max(1, round(2 * scala_ui)),
+                border_radius=8
+            )
+
+            # Testo
+            testo_pulsante = font_pulsanti_pausa.render(
+                etichetta,
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_pulsante,
+                testo_pulsante.get_rect(
+                    center=rettangolo_disegno.center
+                )
+            )
+
+
 
     # Aggiornamento della finestra
     pygame.display.flip()
