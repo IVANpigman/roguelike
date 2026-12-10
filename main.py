@@ -663,14 +663,44 @@ def crea_sfera_exp(nemico, quantita):
 # Funzione per infliggere danno a un nemico
 def infliggi_danno_nemico(nemico, danno):
 
+    # Permette di modificare la salute del giocatore
+    global salute_giocatore
+
     # Controllo della probabilità di colpo critico
     if random.random() * 100 < probabilita_critico:
 
         # Raddoppio del danno
         danno *= 2
 
+    # Applicazione del bonus contro boss e miniboss
+    if nemico in miniboss1 or nemico in miniboss2 or nemico in boss:
+
+        danno = round(
+            danno * (1 + bonus_carte["danno_boss"] / 100)
+        )
+
     # Identificativo del nemico
     identificativo = id(nemico)
+
+    # Calcolo della salute attuale del nemico
+    if nemico in nemici or nemico in nemici_ranged:
+        salute_rimanente = salute_nemici[identificativo]
+    else:
+        salute_rimanente = salute_nemici_speciali[identificativo]
+
+    # Calcolo dei danni effettivamente inflitti
+    danno_effettivo = min(danno, salute_rimanente)
+
+    # Recupero della salute tramite Lifesteal
+    salute_giocatore += (
+        danno_effettivo * bonus_carte["lifesteal"] / 100
+    )
+
+    # Rispetto degli HP massimi
+    salute_giocatore = min(
+        salute_giocatore,
+        salute_massima
+    )
 
     # Controllo dei nemici normali e ranged
     if nemico in nemici or nemico in nemici_ranged:
@@ -1264,6 +1294,9 @@ velocita_dash = 900
 durata_dash = 0.2
 cooldown_dash = 2
 
+# Cooldown originale del dash
+cooldown_dash_base = cooldown_dash
+
 # Timer del dash e del cooldown
 tempo_dash = 0
 tempo_cooldown_dash = 0
@@ -1395,9 +1428,13 @@ danno_coltello = 20
 intervallo_attacco_coltello = 0.65
 portata_coltello = 150
 
-# Danni originali delle armi
+# Danni e gittate originali delle armi
 danno_pistola_base = danno_pistola
 danno_coltello_base = danno_coltello
+
+# Gittate originali delle armi
+portata_pistola_base = portata_pistola
+portata_coltello_base = portata_coltello
 
 # Numero di nemici attraversabili dai proiettili
 penetrazione_proiettili = 0
@@ -1823,14 +1860,14 @@ while running:
     progresso_run = min(tempo_run / durata_run, 1)
 
     # Parametri dei nemici melee
-    massimo_nemici_attuale = round(8 + 12 * progresso_run)
-    intervallo_generazione_nemici_attuale = 3.5 - 1.7 * progresso_run
+    massimo_nemici_attuale = round(20 + 30 * progresso_run)
+    intervallo_generazione_nemici_attuale = 1.8 - 1.0 * progresso_run
     velocita_nemico_attuale = 120 + 25 * progresso_run
     danno_nemico_attuale = round(10 + 5 * progresso_run)
 
     # Parametri dei nemici ranged
-    massimo_nemici_ranged_attuale = round(1 + 4 * progresso_run)
-    intervallo_generazione_ranged_attuale = 9 - 4 * progresso_run
+    massimo_nemici_ranged_attuale = round(4 + 8 * progresso_run)
+    intervallo_generazione_ranged_attuale = 5 - 2 * progresso_run
     velocita_nemico_ranged_attuale = 100 + 15 * progresso_run
     danno_proiettile_ranged_attuale = round(10 + 5 * progresso_run)
 
@@ -2176,6 +2213,47 @@ while running:
                             bonus_carte["penetrazione"]
                         )
 
+                    # Applicazione del bonus alla gittata
+                    if carta_scelta["id"] == "gittata":
+
+                        # Calcolo del moltiplicatore
+                        moltiplicatore_gittata = (
+                            1 + bonus_carte["gittata"] / 100
+                        )
+
+                        # Aumento della gittata della pistola
+                        portata_pistola = (
+                            portata_pistola_base
+                            * moltiplicatore_gittata
+                        )
+
+                        # Aumento della gittata del coltello
+                        portata_coltello = (
+                            portata_coltello_base
+                            * moltiplicatore_gittata
+                        )
+
+                    # Applicazione della riduzione del cooldown del dash
+                    if carta_scelta["id"] == "cooldown_dash":
+
+                        # Memorizzazione del cooldown precedente
+                        cooldown_dash_precedente = cooldown_dash
+
+                        # Calcolo del nuovo cooldown
+                        cooldown_dash = max(
+                            0.1,
+                            cooldown_dash_base * (
+                                1 - bonus_carte["cooldown_dash"] / 100
+                            )
+                        )
+
+                        # Aggiornamento del tempo di ricarica rimanente
+                        if cooldown_dash_precedente > 0:
+
+                            tempo_cooldown_dash *= (
+                                cooldown_dash / cooldown_dash_precedente
+                            )
+
                     # Chiusura della schermata
                     schermata_level_up = False
 
@@ -2463,7 +2541,7 @@ while running:
         if zona_corrente == "dungeon" and not gioco_terminato:
 
             # Primo miniboss al minuto 7
-            if tempo_run >= 0.1 * 60 and not miniboss1_generato:
+            if tempo_run >= 7 * 60 and not miniboss1_generato:
 
                 miniboss1_generato = genera_nemico_speciale(
                     miniboss1,
@@ -2472,7 +2550,7 @@ while running:
                 )
 
             # Secondo miniboss al minuto 14
-            if tempo_run >= 0.2 * 60 and not miniboss2_generato:
+            if tempo_run >= 14 * 60 and not miniboss2_generato:
 
                 miniboss2_generato = genera_nemico_speciale(
                     miniboss2,
@@ -2481,7 +2559,7 @@ while running:
                 )
 
             # Boss finale al minuto 20
-            if tempo_run >= 0.3 * 60 and not boss_generato:
+            if tempo_run >= 20 * 60 and not boss_generato:
 
                 boss_generato = genera_nemico_speciale(
                     boss,
