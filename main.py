@@ -1947,6 +1947,152 @@ rettangolo_arma3 = pygame.Rect(620, 190, 130, 130)
 rettangolo_arma4 = pygame.Rect(312, 370, 130, 130)
 rettangolo_arma5 = pygame.Rect(517, 370, 130, 130)
 
+
+# Funzione per azzerare completamente i dati della run
+def azzera_stato_run(ritorno_hub=False):
+
+    global posizione_giocatore
+    global velocita
+    global salute_giocatore, salute_massima
+    global rigenerazione_hp
+    global tempo_buff_fontana
+    global cooldown_dash, tempo_dash, tempo_cooldown_dash
+    global direzione_dash, richiesta_dash
+    global gioco_terminato, tempo_run
+    global livello_giocatore, esperienza_giocatore, esperienza_necessaria
+    global raggio_raccolta_exp
+    global miniboss1_generato, miniboss2_generato, boss_generato
+    global danno_pistola, danno_coltello
+    global intervallo_attacco_pistola, intervallo_attacco_coltello
+    global portata_pistola, portata_coltello
+    global probabilita_critico, penetrazione_proiettili
+    global timer_attacco_pistola, timer_attacco_coltello
+    global tempo_animazione_coltello, direzione_attacco_coltello
+    global timer_generazione_nemici, timer_generazione_ranged
+    global tempo_invulnerabilita
+    global schermata_level_up, schermata_pausa, schermata_impostazioni
+    global carte_level_up, reroll_rimanenti, slider_audio_attivo
+
+    # Ripristino della posizione nell'hub, se richiesto
+    if ritorno_hub:
+        posizione_giocatore.update(385, 305)
+        giocatore.topleft = (385, 305)
+
+    # Ripristino delle statistiche del giocatore
+    velocita = velocita_base
+    salute_massima = salute_massima_base
+    salute_giocatore = salute_massima_base
+    rigenerazione_hp = 0.1
+
+    # Ripristino delle armi
+    danno_pistola = danno_pistola_base
+    danno_coltello = danno_coltello_base
+
+    intervallo_attacco_pistola = intervallo_attacco_pistola_base
+    intervallo_attacco_coltello = intervallo_attacco_coltello_base
+
+    portata_pistola = portata_pistola_base
+    portata_coltello = portata_coltello_base
+
+    # Ripristino dei bonus speciali
+    raggio_raccolta_exp = raggio_raccolta_exp_base
+    probabilita_critico = 0
+    penetrazione_proiettili = 0
+
+    # Ripristino del dash
+    cooldown_dash = cooldown_dash_base
+    tempo_dash = 0
+    tempo_cooldown_dash = 0
+    direzione_dash = pygame.Vector2(0, 0)
+    richiesta_dash = False
+
+    # Ripristino dei timer degli attacchi
+    timer_attacco_pistola = 0
+    timer_attacco_coltello = 0
+    tempo_animazione_coltello = 0
+    direzione_attacco_coltello = pygame.Vector2(1, 0)
+
+    # Ripristino dell'invulnerabilità e delle fontane
+    tempo_invulnerabilita = 0
+    tempo_buff_fontana = 0
+    fontane_utilizzate.clear()
+
+    # Azzeramento del timer e dell'esperienza
+    tempo_run = 0
+    livello_giocatore = 1
+    esperienza_giocatore = 0
+    esperienza_necessaria = 100
+
+    # Azzeramento dei bonus delle carte
+    for identificativo in bonus_carte:
+        bonus_carte[identificativo] = 0
+
+    carte_acquisite.clear()
+    carte_level_up.clear()
+    reroll_rimanenti = 5
+
+    # Chiusura delle schermate temporanee
+    schermata_level_up = False
+    schermata_pausa = False
+    schermata_impostazioni = False
+    slider_audio_attivo = None
+
+    # Rimozione delle sfere EXP
+    sfere_exp.clear()
+
+    # Rimozione dei nemici
+    nemici.clear()
+    nemici_ranged.clear()
+    miniboss1.clear()
+    miniboss2.clear()
+    boss.clear()
+
+    # Rimozione delle informazioni sulla salute dei nemici
+    salute_nemici.clear()
+    salute_nemici_speciali.clear()
+
+    # Rimozione dei proiettili
+    proiettili_giocatore.clear()
+    proiettili_ranged.clear()
+
+    # Ripristino dei miniboss e del boss
+    miniboss1_generato = False
+    miniboss2_generato = False
+    boss_generato = False
+
+    # Azzeramento dei timer degli attacchi nemici
+    timer_attacchi_nemici.clear()
+    timer_attacchi_ranged.clear()
+    attacchi_ranged_in_preparazione.clear()
+    attacchi_in_preparazione_nemici.clear()
+
+    # Azzeramento dei timer di generazione
+    timer_generazione_nemici = 0
+    timer_generazione_ranged = 0
+
+    # Ripristino dello stato della partita
+    gioco_terminato = False
+
+# Funzione per generare una nuova mappa casuale
+def genera_nuovo_dungeon():
+
+    global seme_partita
+
+    # Creazione di un nuovo seed
+    seme_partita = random.randrange(0, 2**32)
+
+    # Cancellazione dei chunk precedenti
+    chunk_generati.clear()
+    muri_chunk_cache.clear()
+    oggetti_chunk.clear()
+
+    # Cancellazione delle liste dei chunk attivi
+    chunk_attivi.clear()
+    muri_chunk.clear()
+    statue_chunk.clear()
+    fontane_chunk.clear()
+    librerie_chunk.clear()
+
 # Controllo esecuzione
 running = True
 
