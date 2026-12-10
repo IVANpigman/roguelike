@@ -663,6 +663,39 @@ def trova_nemico_piu_vicino(portata):
     # Restituzione del bersaglio
     return nemico_piu_vicino
 
+# Funzione per controllare se un nemico si trova nell'area del coltello
+def nemico_nell_area_coltello(nemico, direzione):
+
+    # Vettore dal giocatore al nemico
+    direzione_nemico = pygame.Vector2(
+        nemico.centerx - giocatore.centerx,
+        nemico.centery - giocatore.centery
+    )
+
+    # Distanza dal giocatore
+    distanza = direzione_nemico.length()
+
+    # Controllo della gittata
+    if distanza > portata_coltello:
+        return False
+
+    # Il nemico si trova esattamente sul giocatore
+    if distanza == 0:
+        return True
+
+    # Normalizzazione della direzione
+    direzione_nemico = direzione_nemico.normalize()
+
+    # Calcolo dell'angolo tra attacco e nemico
+    prodotto = direzione.dot(direzione_nemico)
+
+    prodotto = max(-1, min(1, prodotto))
+
+    angolo = math.acos(prodotto)
+
+    # Controllo che il nemico sia dentro il settore
+    return angolo <= ampiezza_attacco_coltello / 2
+
 # Funzione per creare una sfera di esperienza
 def crea_sfera_exp(nemico, quantita):
 
@@ -1659,6 +1692,16 @@ rettangoli_carte = [
     pygame.Rect(625, 205, 220, 310)
 ]
 
+# Reroll disponibili durante la run
+reroll_rimanenti = 5
+
+# Rettangoli dei pulsanti REROLL
+rettangoli_reroll = [
+    pygame.Rect(155, 525, 140, 36),
+    pygame.Rect(410, 525, 140, 36),
+    pygame.Rect(665, 525, 140, 36)
+]
+
 # Rarità delle carte
 rarita_carte = {
     "Comune": {
@@ -1849,13 +1892,26 @@ probabilita_rarita = {
     "Leggendaria": 3
 }
 
-# Generazione delle tre carte del level-up
-def genera_carte_level_up():
 
-    # Estrazione di tre carte senza doppioni
-    carte_estratte = random.sample(carte_disponibili, 3)
+# Generazione delle carte del level-up
+def genera_carte_level_up(numero_carte=3, carte_escluse=None):
 
-    # Preparazione delle carte con la rispettiva rarità
+    # Preparazione delle carte da poter estrarre
+    if carte_escluse is None:
+        carte_escluse = []
+
+    carte_disponibili_filtrate = [
+        carta for carta in carte_disponibili
+        if carta["id"] not in carte_escluse
+    ]
+
+    # Estrazione delle carte senza doppioni
+    carte_estratte = random.sample(
+        carte_disponibili_filtrate,
+        numero_carte
+    )
+
+    # Preparazione delle carte generate
     carte_generate = []
 
     for carta in carte_estratte:
@@ -1867,7 +1923,7 @@ def genera_carte_level_up():
             k=1
         )[0]
 
-        # Creazione della carta con il valore corrispondente
+        # Creazione della carta
         carta_generata = {
             "id": carta["id"],
             "nome": carta["nome"],
@@ -2223,7 +2279,6 @@ while running:
                             tempo_cooldown_dash = 0
                             richiesta_dash = False
 
-
         # Click sulle carte del level-up
         if (
             evento.type == pygame.MOUSEBUTTONDOWN
@@ -2236,6 +2291,30 @@ while running:
                 round(evento.pos[0] * 960 / larg),
                 round(evento.pos[1] * 640 / alt)
             )
+
+            # Controllo dei pulsanti REROLL
+            for indice, rettangolo in enumerate(rettangoli_reroll):
+
+                if (
+                    rettangolo.collidepoint(posizione_mouse_interfaccia)
+                    and reroll_rimanenti > 0
+                ):
+
+                    # Identificazione delle carte già presenti
+                    carte_escluse = [
+                        carta["id"] for carta in carte_level_up
+                    ]
+
+                    # Sostituzione della sola carta selezionata
+                    carte_level_up[indice] = genera_carte_level_up(
+                        1,
+                        carte_escluse
+                    )[0]
+
+                    # Consumo di un reroll
+                    reroll_rimanenti -= 1
+
+                    break
 
             # Controllo delle tre carte
             for indice, rettangolo in enumerate(rettangoli_carte):
@@ -2550,6 +2629,9 @@ while running:
                     elif giocatore.colliderect(portale_hub):
 
                         zona_corrente = "dungeon"
+
+                        # Ripristino dei reroll per la nuova run
+                        reroll_rimanenti = 5
 
                         # Azzeramento del timer della run
                         tempo_run = 0
@@ -2991,7 +3073,7 @@ while running:
                 # Ricerca del nemico più vicino
                 bersaglio = trova_nemico_piu_vicino(portata_coltello)
 
-                # Attacco del bersaglio
+                # Controllo del bersaglio
                 if bersaglio is not None:
 
                     # Calcolo della direzione dal giocatore al nemico
@@ -3002,16 +3084,35 @@ while running:
 
                     # Normalizzazione della direzione
                     if direzione_attacco_coltello.length_squared() > 0:
+
                         direzione_attacco_coltello = direzione_attacco_coltello.normalize()
 
-                        # Avvio dell'animazione del coltello
+                        # Avvio dell'animazione
                         tempo_animazione_coltello = durata_animazione_coltello
 
-                        # Infligge il danno al bersaglio
-                        infliggi_danno_nemico(
-                            bersaglio,
-                            danno_coltello
+                        # Unione di tutte le liste dei nemici
+                        tutti_nemici = (
+                            nemici
+                            + nemici_ranged
+                            + miniboss1
+                            + miniboss2
+                            + boss
                         )
+
+                        # Controllo di tutti i nemici nell'area
+                        for nemico in tutti_nemici:
+
+                            # Verifica se il nemico viene raggiunto dal coltello
+                            if nemico_nell_area_coltello(
+                                nemico,
+                                direzione_attacco_coltello
+                            ):
+
+                                # Infligge danno al nemico
+                                infliggi_danno_nemico(
+                                    nemico,
+                                    danno_coltello
+                                )
 
                         # Attivazione del cooldown
                         timer_attacco_coltello = intervallo_attacco_coltello
@@ -5042,6 +5143,76 @@ while running:
                     )
                 )
             )
+
+    # Disegno dei pulsanti REROLL
+    font_reroll = pygame.font.SysFont(
+        "arial",
+        round(16 * scala_ui),
+        bold=True
+    )
+
+    for rettangolo in rettangoli_reroll:
+
+        # Ridimensionamento del pulsante
+        rettangolo_disegno = pygame.Rect(
+            round(rettangolo.x * scala_x),
+            round(rettangolo.y * scala_y),
+            round(rettangolo.width * scala_x),
+            round(rettangolo.height * scala_y)
+        )
+
+        # Colore in base ai reroll disponibili
+        if reroll_rimanenti > 0:
+            colore_pulsante = (100, 75, 35)
+            colore_bordo = (255, 195, 45)
+        else:
+            colore_pulsante = (55, 55, 60)
+            colore_bordo = (100, 100, 100)
+
+        # Sfondo del pulsante
+        pygame.draw.rect(
+            schermo,
+            colore_pulsante,
+            rettangolo_disegno,
+            border_radius=6
+        )
+
+        # Bordo del pulsante
+        pygame.draw.rect(
+            schermo,
+            colore_bordo,
+            rettangolo_disegno,
+            2,
+            border_radius=6
+        )
+
+        # Testo del pulsante
+        testo_reroll = font_reroll.render(
+            "REROLL",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_reroll,
+            testo_reroll.get_rect(
+                center=rettangolo_disegno.center
+            )
+        )
+
+    # Contatore dei reroll disponibili
+    testo_contatore_reroll = font_reroll.render(
+        f"REROLL DISPONIBILI: {reroll_rimanenti}/5",
+        True,
+        (255, 215, 120)
+    )
+
+    schermo.blit(
+        testo_contatore_reroll,
+        testo_contatore_reroll.get_rect(
+            center=(larg // 2, round(180 * scala_y))
+        )
+    )
 
     # Aggiornamento della finestra
     pygame.display.flip()
