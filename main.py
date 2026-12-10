@@ -259,6 +259,10 @@ pygame.draw.ellipse(ombra_fontana, (0, 0, 0, 100), (0, 0, 85, 25))
 ombra_libreria = pygame.Surface((55, 20), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_libreria, (0, 0, 0, 100), (0, 0, 55, 20))
 
+# Creazione dell'ombra della cassa
+ombra_cassa = pygame.Surface((55, 20), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_cassa, (0, 0, 0, 110), (0, 0, 55, 20))
+
 # Creazione dell'ombra del portale
 ombra_portale = pygame.Surface((100, 25), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_portale, (0, 0, 0, 120), (0, 0, 100, 25))
@@ -1279,8 +1283,8 @@ def disegna_suggerimento_interazione(testo, posizione):
     # Sfondo semitrasparente
     sfondo = pygame.Surface(
         (
-            rettangolo_testo.width + 16,
-            rettangolo_testo.height + 10
+            rettangolo_testo.width + round(16 * scala_mondo),
+            rettangolo_testo.height + round(10 * scala_mondo)
         ),
         pygame.SRCALPHA
     )
@@ -1679,7 +1683,11 @@ rettangolo_chiudi_armi = pygame.Rect(760, 110, 35, 35)
 font_chiudi_armi = pygame.font.SysFont("arial", 30)
 
 # Font per i suggerimenti di interazione
-font_suggerimenti = pygame.font.Font(None, 24)
+font_suggerimenti = pygame.font.Font(
+    None,
+    round(24 * scala_mondo)
+)
+
 # Font dei nomi delle armi
 font_nome_arma = pygame.font.SysFont("arial", 20)
 
@@ -4128,6 +4136,11 @@ while running:
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 2
 
+        elif texture == texture_cassa:
+            ombra = ombra_cassa
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
+
         elif texture == texture_portale:
             ombra = ombra_portale
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
@@ -4208,65 +4221,6 @@ while running:
                 camera_x,
                 camera_y
             )
-
-    # L'illuminazione verrà applicata dopo il rendering ad alta risoluzione
-
-    # Suggerimento per interagire con il portale
-    if zona_corrente == "hub":
-
-        # Controllo della vicinanza al portale
-        area_interazione_portale = portale_hub.inflate(100, 100)
-
-        if giocatore.colliderect(area_interazione_portale):
-
-            # Disegno del suggerimento sopra il portale
-            disegna_suggerimento_interazione(
-                "Premi E per interagire",
-                (
-                    portale_hub.centerx - camera_x,
-                    portale_hub.top - camera_y - 25
-                )
-            )
-
-        # Controllo della vicinanza alla cassa
-        area_interazione_cassa = cassa_hub.inflate(100, 100)
-
-        if giocatore.colliderect(area_interazione_cassa):
-
-            # Disegno del suggerimento sopra la cassa
-            disegna_suggerimento_interazione(
-                "Premi E per interagire",
-                (
-                    cassa_hub.centerx - camera_x,
-                    cassa_hub.top - camera_y - 25
-                )
-            )
-
-    # Suggerimento per interagire con le fontane
-    elif zona_corrente == "dungeon":
-
-        # Controllo delle fontane vicine
-        for fontana in fontane_chunk:
-
-            # Le fontane utilizzate non mostrano suggerimenti
-            if id(fontana) in fontane_utilizzate:
-                continue
-
-            # Area in cui è possibile interagire
-            area_interazione_fontana = fontana.inflate(100, 100)
-
-            # Controllo della vicinanza del giocatore
-            if giocatore.colliderect(area_interazione_fontana):
-
-                # Disegno del suggerimento sopra la fontana
-                disegna_suggerimento_interazione(
-                    "Premi E per utilizzare",
-                    (
-                        fontana.centerx - camera_x,
-                        fontana.top - camera_y - 25
-                    )
-                )
-
 
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
@@ -4387,6 +4341,58 @@ while running:
         overlay_alta,
         (0, 0)
     )
+
+    # Disegno dei suggerimenti sopra tutti gli elementi del mondo
+    schermo = schermo_finestra
+
+    # Suggerimento per interagire con gli oggetti dell'hub
+    if zona_corrente == "hub":
+
+        # Controllo della vicinanza al portale
+        area_interazione_portale = portale_hub.inflate(100, 100)
+
+        if giocatore.colliderect(area_interazione_portale):
+
+            disegna_suggerimento_interazione(
+                "Premi E per interagire",
+                (
+                    round((portale_hub.centerx - camera_x) * scala_mondo),
+                    round((portale_hub.top - camera_y - 25) * scala_mondo)
+                )
+            )
+
+        # Controllo della vicinanza alla cassa
+        area_interazione_cassa = cassa_hub.inflate(100, 100)
+
+        if giocatore.colliderect(area_interazione_cassa):
+
+            disegna_suggerimento_interazione(
+                "Premi E per interagire",
+                (
+                    round((cassa_hub.centerx - camera_x) * scala_mondo),
+                    round((cassa_hub.top - camera_y - 25) * scala_mondo)
+                )
+            )
+
+    # Suggerimento per interagire con le fontane
+    elif zona_corrente == "dungeon":
+
+        for fontana in fontane_chunk:
+
+            if id(fontana) in fontane_utilizzate:
+                continue
+
+            area_interazione_fontana = fontana.inflate(100, 100)
+
+            if giocatore.colliderect(area_interazione_fontana):
+
+                disegna_suggerimento_interazione(
+                    "Premi E per utilizzare",
+                    (
+                        round((fontana.centerx - camera_x) * scala_mondo),
+                        round((fontana.top - camera_y - 25) * scala_mondo)
+                    )
+                )
 
     # Preparazione della superficie dell'interfaccia
     superficie_interfaccia.fill((0, 0, 0, 0))
