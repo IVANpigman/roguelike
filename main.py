@@ -1972,9 +1972,14 @@ def azzera_stato_run(ritorno_hub=False):
     global tempo_invulnerabilita
     global schermata_level_up, schermata_pausa, schermata_impostazioni
     global carte_level_up, reroll_rimanenti, slider_audio_attivo
+    global zona_corrente
 
-    # Ripristino della posizione nell'hub, se richiesto
+    # Ritorno all'hub, se richiesto
     if ritorno_hub:
+
+        zona_corrente = "hub"
+
+        # Ripristino della posizione del giocatore
         posizione_giocatore.update(385, 305)
         giocatore.topleft = (385, 305)
 
@@ -2366,64 +2371,11 @@ while running:
                         # Uscita dalla run
                         elif etichetta == "ESCI DALLA RUN":
 
-                            # Ripristino della posizione
-                            posizione_giocatore = pygame.Vector2(385, 305)
-                            giocatore.topleft = (385, 305)
+                            # Reset completo e ritorno all'hub
+                            azzera_stato_run(ritorno_hub=True)
 
-                            # Ripristino della salute
-                            salute_giocatore = salute_massima
-
-                            # Ritorno all'hub
-                            zona_corrente = "hub"
-
-                            # Chiusura della pausa
-                            schermata_pausa = False
-                            schermata_impostazioni = False
-
-                            # Azzeramento del timer e dell'esperienza
-                            tempo_run = 0
-                            livello_giocatore = 1
-                            esperienza_giocatore = 0
-                            esperienza_necessaria = 100
-
-                            # Rimozione delle sfere EXP
-                            sfere_exp.clear()
-
-                            # Rimozione dei nemici
-                            nemici.clear()
-                            nemici_ranged.clear()
-                            miniboss1.clear()
-                            miniboss2.clear()
-                            boss.clear()
-
-                            # Rimozione delle barre della salute dei nemici
-                            salute_nemici.clear()
-                            salute_nemici_speciali.clear()
-
-                            # Rimozione dei proiettili
-                            proiettili_giocatore.clear()
-                            proiettili_ranged.clear()
-
-                            # Azzeramento dei miniboss e del boss
-                            miniboss1_generato = False
-                            miniboss2_generato = False
-                            boss_generato = False
-
-                            # Azzeramento dei timer degli attacchi
-                            timer_attacchi_nemici.clear()
-                            timer_attacchi_ranged.clear()
-                            attacchi_ranged_in_preparazione.clear()
-                            attacchi_in_preparazione_nemici.clear()
-
-                            # Azzeramento dei timer di generazione
-                            timer_generazione_nemici = 0
-                            timer_generazione_ranged = 0
-
-                            # Ripristino dell'invulnerabilità e del dash
-                            tempo_invulnerabilita = 0
-                            tempo_dash = 0
-                            tempo_cooldown_dash = 0
-                            richiesta_dash = False
+                            # Interruzione del controllo dei pulsanti
+                            break
 
         # Click sulle carte del level-up
         if (
@@ -2681,70 +2633,13 @@ while running:
         # Click sul pulsante della schermata di sconfitta
         if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
 
-            if gioco_terminato and rettangolo_pulsante_sconfitta.collidepoint(evento.pos):
+            if (
+                gioco_terminato
+                and rettangolo_pulsante_sconfitta.collidepoint(evento.pos)
+            ):
 
-                # Ripristino della posizione del giocatore
-                posizione_giocatore = pygame.Vector2(385, 305)
-                giocatore.topleft = (385, 305)
-
-                # Ripristino della salute
-                salute_giocatore = salute_massima
-
-                # Ritorno all'hub
-                zona_corrente = "hub"
-                gioco_terminato = False
-
-                # Azzeramento del timer della run
-                tempo_run = 0
-
-                # Azzeramento dell'esperienza
-                livello_giocatore = 1
-                esperienza_giocatore = 0
-                esperienza_necessaria = 100
-
-                # Rimozione delle sfere rimaste
-                sfere_exp.clear()
-
-                # Rimozione dei nemici e dei proiettili
-                nemici.clear()
-                nemici_ranged.clear()
-                proiettili_ranged.clear()
-
-                # Rimozione dei miniboss e del boss
-                miniboss1.clear()
-                miniboss2.clear()
-                boss.clear()
-
-                # Rimozione della salute dei nemici speciali
-                salute_nemici_speciali.clear()
-
-                # Rimozione della salute dei nemici normali
-                salute_nemici.clear()
-
-                # Rimozione dei proiettili del giocatore
-                proiettili_giocatore.clear()
-
-                # Azzeramento dei flag di generazione
-                miniboss1_generato = False
-                miniboss2_generato = False
-                boss_generato = False
-
-                # Azzeramento dei timer degli attacchi
-                timer_attacchi_nemici.clear()
-                timer_attacchi_ranged.clear()
-
-                # Azzeramento degli attacchi ranged in preparazione
-                attacchi_ranged_in_preparazione.clear()
-
-                # Azzeramento degli attacchi in preparazione
-                attacchi_in_preparazione_nemici.clear()
-
-                # Azzeramento dei timer di generazione
-                timer_generazione_nemici = 0
-                timer_generazione_ranged = 0
-
-                # Ripristino dell'invulnerabilità
-                tempo_invulnerabilita = 0
+                # Reset completo e ritorno all'hub
+                azzera_stato_run(ritorno_hub=True)
 
         # Interazione con il portale e attivazione del dash
         if (evento.type == pygame.KEYDOWN
@@ -2774,21 +2669,14 @@ while running:
                     # Controllo della vicinanza al portale
                     elif giocatore.colliderect(portale_hub):
 
+                        # Reset completo dei dati della run precedente
+                        azzera_stato_run()
+
+                        # Generazione di un nuovo dungeon casuale
+                        genera_nuovo_dungeon()
+
+                        # Ingresso nel dungeon
                         zona_corrente = "dungeon"
-
-                        # Ripristino dei reroll per la nuova run
-                        reroll_rimanenti = 5
-
-                        # Azzeramento del timer della run
-                        tempo_run = 0
-
-                        # Azzeramento dell'esperienza
-                        livello_giocatore = 1
-                        esperienza_giocatore = 0
-                        esperienza_necessaria = 100
-
-                        # Rimozione delle sfere rimaste
-                        sfere_exp.clear()
 
                 # Interazione con le fontane nel dungeon
                 elif zona_corrente == "dungeon":
