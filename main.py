@@ -72,6 +72,7 @@ superficie_mondo = pygame.Surface(
 
 # Caricamento delle texture
 texture_giocatore = pygame.image.load("assets/images/giocatore.png").convert_alpha()
+texture_giocatore_originale_alta = texture_giocatore.copy()
 texture_giocatore2 = pygame.image.load("assets/images/giocatore2.png").convert_alpha()
 texture_giocatore3 = pygame.image.load("assets/images/giocatore3.png").convert_alpha()
 texture_giocatore4 = pygame.image.load("assets/images/giocatore4.png").convert_alpha()
@@ -98,6 +99,37 @@ texture_fontana_usata = pygame.image.load("assets/images/fontana_usata.png").con
 texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola.png").convert_alpha()
 texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
 texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
+
+# Conservazione delle texture originali ad alta risoluzione
+texture_originali = {
+    "giocatore": texture_giocatore,
+    "giocatore2": texture_giocatore2,
+    "giocatore3": texture_giocatore3,
+    "giocatore4": texture_giocatore4,
+    "giocatore5": texture_giocatore5,
+    "pavimento": texture_pavimento,
+    "muro": texture_muro,
+    "statua": texture_statua,
+    "fontana": texture_fontana,
+    "libreria": texture_libreria,
+    "portale": texture_portale,
+    "nemico": texture_nemico,
+    "nemico_ranged": texture_nemico_ranged,
+    "proiettile": texture_proiettile,
+    "miniboss1": texture_miniboss1,
+    "miniboss2": texture_miniboss2,
+    "boss": texture_boss,
+    "cassa": texture_cassa,
+    "arma1_select": texture_arma1_select,
+    "arma2_select": texture_arma2_select,
+    "arma3_select": texture_arma3_select,
+    "arma4_select": texture_arma4_select,
+    "arma5_select": texture_arma5_select,
+    "fontana_usata": texture_fontana_usata,
+    "proiettile_pistola": texture_proiettile_pistola,
+    "exp": texture_exp,
+    "exp_grande": texture_exp_grande
+}
 
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.smoothscale(texture_giocatore, (50, 50))
