@@ -66,8 +66,10 @@ larghezza_mondo = round(larg / scala_mondo)
 altezza_mondo = round(alt / scala_mondo)
 
 # Creazione della superficie dedicata al mondo
+# La trasparenza permette di sovrapporla al pavimento ad alta risoluzione
 superficie_mondo = pygame.Surface(
-    (larghezza_mondo, altezza_mondo)
+    (larghezza_mondo, altezza_mondo),
+    pygame.SRCALPHA
 )
 
 # Caricamento delle texture
@@ -3706,25 +3708,14 @@ while running:
     camera_x = giocatore.centerx - larghezza_mondo // 2
     camera_y = giocatore.centery - altezza_mondo // 2
 
-    # Disegno dello sfondo
-    schermo.fill(nero)
+    # Pulizia trasparente della superficie del mondo
+    schermo.fill((0, 0, 0, 0))
     
     # Lista degli elementi da disegnare
     elementi_disegno = []
 
     # Disegno della zona attuale
     if zona_corrente == "hub":
-
-        # Disegno dei pavimenti dell'hub
-        for riga in range(righe_hub):
-            for colonna in range(colonne_hub):
-
-                x = colonna * tile_size - camera_x
-                y = riga * tile_size - camera_y
-
-                variante = (colonna + riga * 3) % len(texture_pavimento_varianti)
-
-                schermo.blit(texture_pavimento_varianti[variante], (x, y))
 
         # Aggiunta dei muri dell'hub
         for muro in muri_hub:
@@ -3755,39 +3746,6 @@ while running:
         elementi_disegno.append((cassa_hub.bottom, texture_cassa, rettangolo_cassa))
 
     else:
-
-        # Disegno dei pavimenti del dungeon
-        schermo_visibile = pygame.Rect(
-            camera_x,
-            camera_y,
-            larghezza_mondo,
-            altezza_mondo
-        )
-
-        for chunk_x, chunk_y in chunk_attivi:
-
-            for riga in range(dimensione_chunk):
-                for colonna in range(dimensione_chunk):
-
-                    x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
-                    y = chunk_y * dimensione_chunk_pixel + riga * tile_size
-
-                    # Rettangolo del pavimento nel mondo
-                    pavimento = pygame.Rect(x, y, tile_size, tile_size)
-
-                    # Disegno solo se visibile
-                    if pavimento.colliderect(schermo_visibile):
-
-                        # Scelta della variante in base alle coordinate del mondo
-                        variante = (
-                            (x // tile_size) + (y // tile_size) * 3
-                        ) % len(texture_pavimento_varianti)
-
-                        # Conversione delle coordinate in coordinate dello schermo
-                        x -= camera_x
-                        y -= camera_y
-
-                        schermo.blit(texture_pavimento_varianti[variante], (x, y))
 
         # Aggiunta dei muri del dungeon
         for chunk_x, chunk_y in chunk_attivi:
@@ -4301,18 +4259,128 @@ while running:
                     )
                 )
 
+
+    # Pulizia della finestra principale
+    schermo_finestra.fill(nero)
+
+    # Disegno del pavimento ad alta risoluzione
+
+    # Pavimento dell'hub
+    if zona_corrente == "hub":
+
+        for riga in range(righe_hub):
+            for colonna in range(colonne_hub):
+
+                # Coordinate nel mondo
+                x_mondo = colonna * tile_size
+                y_mondo = riga * tile_size
+
+                # Scelta della variante
+                variante = (
+                    colonna + riga * 3
+                ) % len(texture_pavimento_varianti_alta)
+
+                # Conversione delle coordinate
+                x = round((x_mondo - camera_x) * scala_mondo)
+                y = round((y_mondo - camera_y) * scala_mondo)
+
+                # Disegno del pavimento
+                schermo_finestra.blit(
+                    texture_pavimento_varianti_alta[variante],
+                    (x, y)
+                )
+
+    # Pavimento del dungeon
+    elif zona_corrente == "dungeon":
+
+        for chunk_x, chunk_y in chunk_attivi:
+
+            for riga in range(dimensione_chunk):
+                for colonna in range(dimensione_chunk):
+
+                    # Coordinate nel mondo
+                    x_mondo = (
+                        chunk_x * dimensione_chunk_pixel
+                        + colonna * tile_size
+                    )
+                    y_mondo = (
+                        chunk_y * dimensione_chunk_pixel
+                        + riga * tile_size
+                    )
+
+                    # Controllo della visibilità
+                    pavimento = pygame.Rect(
+                        x_mondo,
+                        y_mondo,
+                        tile_size,
+                        tile_size
+                    )
+
+                    if pavimento.colliderect(schermo_visibile):
+
+                        # Scelta della variante
+                        variante = (
+                            (x_mondo // tile_size)
+                            + (y_mondo // tile_size) * 3
+                        ) % len(texture_pavimento_varianti_alta)
+
+                        # Conversione delle coordinate
+                        x = round((x_mondo - camera_x) * scala_mondo)
+                        y = round((y_mondo - camera_y) * scala_mondo)
+
+                        # Disegno del pavimento
+                        schermo_finestra.blit(
+                            texture_pavimento_varianti_alta[variante],
+                            (x, y)
+                        )
+
     # Ridimensionamento del mondo alla risoluzione del monitor
     mondo_scalato = pygame.transform.smoothscale(
         superficie_mondo,
         (larg, alt)
     )
 
-    # Disegno del mondo sulla finestra fullscreen
+    # Disegno del mondo sopra il pavimento
     schermo_finestra.blit(
         mondo_scalato,
         (0, 0)
     )
 
+    # Disegno delle texture originali ad alta risoluzione
+    for profondita, texture, rettangolo in elementi_disegno:
+
+        # Recupero del nome della texture originale
+        nome_texture = texture_originali_render.get(id(texture))
+
+        # Salto delle texture senza originale dedicata
+        if nome_texture is None:
+            continue
+
+        # Recupero della texture originale ridimensionata
+        texture_alta = ottieni_texture_mondo(
+            nome_texture,
+            texture.get_size()
+        )
+
+        # Conservazione della trasparenza del giocatore
+        if texture == texture_giocatore:
+            texture_alta.set_alpha(texture.get_alpha())
+
+        # Conversione delle coordinate
+        x = round((rettangolo.x - camera_x) * scala_mondo)
+        y = round((rettangolo.y - camera_y) * scala_mondo)
+
+        # Disegno della texture originale
+        schermo_finestra.blit(
+            texture_alta,
+            (x, y)
+        )
+
+    # Applicazione dell'illuminazione alla risoluzione effettiva
+    schermo_finestra.blit(
+        overlay_alta,
+        (0, 0)
+    )
 
     # Disegno del pavimento ad alta risoluzione
 
