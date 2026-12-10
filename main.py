@@ -1510,6 +1510,15 @@ rettangolo_arma3 = pygame.Rect(620, 190, 130, 130)
 rettangolo_arma4 = pygame.Rect(312, 370, 130, 130)
 rettangolo_arma5 = pygame.Rect(517, 370, 130, 130)
 
+# Pulsanti della schermata di pausa
+rettangolo_continua = pygame.Rect(360, 190, 240, 55)
+rettangolo_impostazioni = pygame.Rect(360, 270, 240, 55)
+rettangolo_esci_run = pygame.Rect(360, 350, 240, 55)
+rettangolo_esci_gioco = pygame.Rect(360, 430, 240, 55)
+
+# Pulsante per tornare dalla schermata delle impostazioni
+rettangolo_indietro_impostazioni = pygame.Rect(360, 430, 240, 55)
+
 # Controllo esecuzione
 running = True
 
