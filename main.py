@@ -642,6 +642,11 @@ def trova_nemico_piu_vicino(portata):
 # Funzione per creare una sfera di esperienza
 def crea_sfera_exp(nemico, quantita):
 
+    # Applicazione del bonus alla quantità di EXP
+    quantita = round(
+        quantita * (1 + bonus_carte["quantita_exp"] / 100)
+    )
+
     # Scelta della texture in base alla quantità di esperienza
     if quantita >= 50:
         texture = texture_exp_grande
@@ -657,6 +662,12 @@ def crea_sfera_exp(nemico, quantita):
 
 # Funzione per infliggere danno a un nemico
 def infliggi_danno_nemico(nemico, danno):
+
+    # Controllo della probabilità di colpo critico
+    if random.random() * 100 < probabilita_critico:
+
+        # Raddoppio del danno
+        danno *= 2
 
     # Identificativo del nemico
     identificativo = id(nemico)
@@ -1233,6 +1244,9 @@ posizione_giocatore = pygame.Vector2(385, 305)
 giocatore = pygame.Rect(385, 305, 30, 20)
 velocita = 300
 
+# Velocità originale del giocatore
+velocita_base = velocita
+
 # Fontane già utilizzate
 fontane_utilizzate = set()
 
@@ -1274,6 +1288,10 @@ livello_giocatore = 1
 esperienza_giocatore = 0
 esperienza_necessaria = 100
 
+# Raggio di raccolta delle sfere EXP
+raggio_raccolta_exp_base = 40
+raggio_raccolta_exp = raggio_raccolta_exp_base
+
 # Sfere di esperienza presenti nel dungeon
 sfere_exp = []
 
@@ -1285,6 +1303,12 @@ boss_generato = False
 # Salute del giocatore
 salute_giocatore = 100
 salute_massima = 100
+
+# HP massimi originali del giocatore
+salute_massima_base = salute_massima
+
+# Rigenerazione passiva degli HP al secondo
+rigenerazione_hp = 0.1
 
 # Tempo di invulnerabilità dopo aver subito un attacco
 tempo_invulnerabilita = 0
@@ -1340,7 +1364,7 @@ massimo_nemici_ranged = 5
 proiettili_ranged = []
 
 # Velocità dei proiettili
-velocita_proiettile_ranged = 250
+velocita_proiettile_ranged = 500
 
 # Danno dei proiettili
 danno_proiettile_ranged = 10
@@ -1370,6 +1394,20 @@ velocita_proiettile_pistola = 1000
 danno_coltello = 20
 intervallo_attacco_coltello = 0.65
 portata_coltello = 150
+
+# Danni originali delle armi
+danno_pistola_base = danno_pistola
+danno_coltello_base = danno_coltello
+
+# Numero di nemici attraversabili dai proiettili
+penetrazione_proiettili = 0
+
+# Probabilità di infliggere un colpo critico
+probabilita_critico = 0
+
+# Intervalli originali degli attacchi
+intervallo_attacco_pistola_base = intervallo_attacco_pistola
+intervallo_attacco_coltello_base = intervallo_attacco_coltello
 
 # Timer degli attacchi del giocatore
 timer_attacco_pistola = 0
@@ -1513,8 +1551,15 @@ schermata_level_up = False
 # Carte proposte durante il level-up
 carte_level_up = []
 
+# Carte acquisite durante la partita
+carte_acquisite = []
+
 # Rettangoli delle tre carte
-rettangoli_carte = []
+rettangoli_carte = [
+    pygame.Rect(115, 205, 220, 310),
+    pygame.Rect(370, 205, 220, 310),
+    pygame.Rect(625, 205, 220, 310)
+]
 
 # Rarità delle carte
 rarita_carte = {
@@ -1691,6 +1736,12 @@ carte_disponibili = [
         }
     }
 ]
+
+# Bonus accumulati dalle carte durante la run
+bonus_carte = {
+    carta["id"]: 0
+    for carta in carte_disponibili
+}
 
 # Probabilità di comparsa delle rarità
 probabilita_rarita = {
@@ -2013,6 +2064,125 @@ while running:
                             tempo_cooldown_dash = 0
                             richiesta_dash = False
 
+
+        # Click sulle carte del level-up
+        if (
+            evento.type == pygame.MOUSEBUTTONDOWN
+            and evento.button == 1
+            and schermata_level_up
+        ):
+
+            # Conversione delle coordinate del mouse
+            posizione_mouse_interfaccia = (
+                round(evento.pos[0] * 960 / larg),
+                round(evento.pos[1] * 640 / alt)
+            )
+
+            # Controllo delle tre carte
+            for indice, rettangolo in enumerate(rettangoli_carte):
+
+                if rettangolo.collidepoint(posizione_mouse_interfaccia):
+
+                    # Memorizzazione della carta scelta
+                    carta_scelta = carte_level_up[indice]
+                    carte_acquisite.append(carta_scelta)
+
+                    # Aggiunta del bonus della carta
+                    bonus_carte[carta_scelta["id"]] += carta_scelta["valore"]
+
+                    # Applicazione del bonus alla velocità d'attacco
+                    if carta_scelta["id"] == "velocita_attacco":
+
+                        moltiplicatore_attacco = (
+                            1 + bonus_carte["velocita_attacco"] / 100
+                        )
+
+                        intervallo_attacco_pistola = (
+                            intervallo_attacco_pistola_base
+                            / moltiplicatore_attacco
+                        )
+
+                        intervallo_attacco_coltello = (
+                            intervallo_attacco_coltello_base
+                            / moltiplicatore_attacco
+                        )
+
+                    # Applicazione del bonus alla velocità
+                    if carta_scelta["id"] == "velocita":
+
+                        velocita = velocita_base * (
+                            1 + bonus_carte["velocita"] / 100
+                        )
+
+                    # Applicazione del bonus al raggio di raccolta EXP
+                    if carta_scelta["id"] == "raggio_exp":
+
+                        raggio_raccolta_exp = (
+                            raggio_raccolta_exp_base
+                            + bonus_carte["raggio_exp"]
+                        )
+
+                    # Applicazione del bonus al danno
+                    if carta_scelta["id"] == "danno":
+
+                        moltiplicatore_danno = (
+                            1 + bonus_carte["danno"] / 100
+                        )
+
+                        danno_pistola = round(
+                            danno_pistola_base * moltiplicatore_danno
+                        )
+
+                        danno_coltello = round(
+                            danno_coltello_base * moltiplicatore_danno
+                        )
+
+                    # Applicazione del bonus agli HP massimi
+                    if carta_scelta["id"] == "salute_massima":
+
+                        # Memorizzazione degli HP massimi precedenti
+                        salute_massima_precedente = salute_massima
+
+                        # Calcolo dei nuovi HP massimi
+                        salute_massima = (
+                            salute_massima_base
+                            + bonus_carte["salute_massima"]
+                        )
+
+                        # Recupero degli HP aggiunti
+                        salute_giocatore += (
+                            salute_massima - salute_massima_precedente
+                        )
+
+                    # Applicazione della rigenerazione passiva
+                    if carta_scelta["id"] == "rigenerazione":
+
+                        rigenerazione_hp = (
+                            0.1 + bonus_carte["rigenerazione"]
+                        )
+
+                    # Applicazione della probabilità di colpo critico
+                    if carta_scelta["id"] == "critico":
+
+                        probabilita_critico = min(
+                            100,
+                            bonus_carte["critico"]
+                        )
+
+                    # Applicazione della penetrazione dei proiettili
+                    if carta_scelta["id"] == "penetrazione":
+
+                        penetrazione_proiettili = (
+                            bonus_carte["penetrazione"]
+                        )
+
+                    # Chiusura della schermata
+                    schermata_level_up = False
+
+                    # Interruzione del controllo delle carte
+                    break
+
+
         # Gestione del tasto ESC
         if evento.type == pygame.KEYDOWN:
 
@@ -2177,6 +2347,22 @@ while running:
 
     # Aggiornamenti del gioco disattivati durante la pausa
     if not schermata_pausa and not schermata_level_up:
+
+        # Rigenerazione passiva della salute
+        if (
+            zona_corrente == "dungeon"
+            and not gioco_terminato
+            and salute_giocatore > 0
+            and rigenerazione_hp > 0
+        ):
+
+            salute_giocatore += rigenerazione_hp * dt
+
+            # Impedisce di superare gli HP massimi
+            salute_giocatore = min(
+                salute_giocatore,
+                salute_massima
+            )
 
         # Tasti premuti
         tasti = pygame.key.get_pressed()
@@ -2965,7 +3151,7 @@ while running:
                 ).distance_to(sfera["posizione"])
 
                 # Controllo della distanza di raccolta
-                if distanza_sfera <= 40:
+                if distanza_sfera <= raggio_raccolta_exp:
 
                     # Aggiunta dell'esperienza
                     esperienza_giocatore += sfera["quantita"]
@@ -4279,6 +4465,222 @@ while running:
                 testo_pulsante,
                 testo_pulsante.get_rect(
                     center=rettangolo_disegno.center
+                )
+            )
+
+
+    # Schermata di level-up
+    if schermata_level_up:
+
+        scala_ui = min(scala_x, scala_y)
+
+        # Oscuramento dello schermo
+        overlay_level_up = pygame.Surface(
+            (larg, alt),
+            pygame.SRCALPHA
+        )
+        overlay_level_up.fill((0, 0, 0, 190))
+        schermo.blit(overlay_level_up, (0, 0))
+
+        # Pannello principale
+        pannello_level_up = pygame.Rect(
+            round(80 * scala_x),
+            round(90 * scala_y),
+            round(800 * scala_x),
+            round(460 * scala_y)
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (30, 30, 40),
+            pannello_level_up,
+            border_radius=12
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (180, 160, 110),
+            pannello_level_up,
+            max(1, round(3 * scala_ui)),
+            border_radius=12
+        )
+
+        # Titolo della schermata
+        font_titolo_level_up = pygame.font.SysFont(
+            "arial",
+            round(34 * scala_ui),
+            bold=True
+        )
+
+        testo_titolo_level_up = font_titolo_level_up.render(
+            "SCEGLI UN POTENZIAMENTO",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_titolo_level_up,
+            testo_titolo_level_up.get_rect(
+                center=(larg // 2, round(150 * scala_y))
+            )
+        )
+
+        # Font dei testi delle carte
+        font_nome_carta = pygame.font.SysFont(
+            "arial",
+            round(23 * scala_ui),
+            bold=True
+        )
+
+        font_rarita_carta = pygame.font.SysFont(
+            "arial",
+            round(19 * scala_ui),
+            bold=True
+        )
+
+        font_descrizione_carta = pygame.font.SysFont(
+            "arial",
+            round(17 * scala_ui)
+        )
+
+        font_valore_carta = pygame.font.SysFont(
+            "arial",
+            round(21 * scala_ui),
+            bold=True
+        )
+
+        # Posizione del mouse
+        posizione_mouse = pygame.mouse.get_pos()
+
+        # Disegno delle tre carte
+        for carta, rettangolo in zip(
+            carte_level_up,
+            rettangoli_carte
+        ):
+
+            # Rettangolo ridimensionato
+            rettangolo_disegno = pygame.Rect(
+                round(rettangolo.x * scala_x),
+                round(rettangolo.y * scala_y),
+                round(rettangolo.width * scala_x),
+                round(rettangolo.height * scala_y)
+            )
+
+            # Controllo del passaggio del mouse
+            mouse_sopra = rettangolo_disegno.collidepoint(
+                posizione_mouse
+            )
+
+            # Sfondo della carta
+            if mouse_sopra:
+                colore_sfondo_carta = (65, 65, 85)
+                colore_bordo_carta = (255, 255, 255)
+            else:
+                colore_sfondo_carta = (40, 40, 55)
+                colore_bordo_carta = carta["colore"]
+
+            pygame.draw.rect(
+                schermo,
+                colore_sfondo_carta,
+                rettangolo_disegno,
+                border_radius=10
+            )
+
+            # Bordo della carta
+            pygame.draw.rect(
+                schermo,
+                colore_bordo_carta,
+                rettangolo_disegno,
+                max(1, round((5 if mouse_sopra else 3) * scala_ui)),
+                border_radius=10
+            )
+
+            # Nome della carta
+            testo_nome_carta = font_nome_carta.render(
+                carta["nome"],
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_nome_carta,
+                testo_nome_carta.get_rect(
+                    center=(
+                        rettangolo_disegno.centerx,
+                        rettangolo_disegno.y + round(55 * scala_y)
+                    )
+                )
+            )
+
+            # Rarità della carta
+            testo_rarita_carta = font_rarita_carta.render(
+                carta["rarita"].upper(),
+                True,
+                carta["colore"]
+            )
+
+            schermo.blit(
+                testo_rarita_carta,
+                testo_rarita_carta.get_rect(
+                    center=(
+                        rettangolo_disegno.centerx,
+                        rettangolo_disegno.y + round(100 * scala_y)
+                    )
+                )
+            )
+
+            # Descrizione della carta
+            parole = carta["descrizione"].split()
+            righe_descrizione = []
+            riga_corrente = ""
+
+            for parola in parole:
+
+                prova = riga_corrente + parola + " "
+
+                if font_descrizione_carta.size(prova)[0] > round(180 * scala_x):
+                    righe_descrizione.append(riga_corrente.strip())
+                    riga_corrente = parola + " "
+                else:
+                    riga_corrente = prova
+
+            if riga_corrente:
+                righe_descrizione.append(riga_corrente.strip())
+
+            # Disegno delle righe della descrizione
+            for indice, riga in enumerate(righe_descrizione):
+
+                testo_descrizione = font_descrizione_carta.render(
+                    riga,
+                    True,
+                    (210, 210, 210)
+                )
+
+                schermo.blit(
+                    testo_descrizione,
+                    testo_descrizione.get_rect(
+                        center=(
+                            rettangolo_disegno.centerx,
+                            rettangolo_disegno.y
+                            + round((155 + indice * 25) * scala_y)
+                        )
+                    )
+                )
+
+            # Valore del potenziamento
+            testo_valore_carta = font_valore_carta.render(
+                f"+{carta['valore']}",
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_valore_carta,
+                testo_valore_carta.get_rect(
+                    center=(
+                        rettangolo_disegno.centerx,
+                        rettangolo_disegno.bottom - round(40 * scala_y)
+                    )
                 )
             )
 
