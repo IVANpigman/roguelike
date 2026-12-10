@@ -189,6 +189,31 @@ texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pis
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
 
+# Associazione tra texture ridimensionate e texture originali
+texture_originali_render = {
+    id(texture_giocatore): "giocatore",
+    id(texture_giocatore2): "giocatore2",
+    id(texture_giocatore3): "giocatore3",
+    id(texture_giocatore4): "giocatore4",
+    id(texture_giocatore5): "giocatore5",
+    id(texture_muro): "muro",
+    id(texture_statua): "statua",
+    id(texture_fontana): "fontana",
+    id(texture_fontana_usata): "fontana_usata",
+    id(texture_libreria): "libreria",
+    id(texture_portale): "portale",
+    id(texture_nemico): "nemico",
+    id(texture_nemico_ranged): "nemico_ranged",
+    id(texture_miniboss1): "miniboss1",
+    id(texture_miniboss2): "miniboss2",
+    id(texture_boss): "boss",
+    id(texture_cassa): "cassa",
+    id(texture_exp): "exp",
+    id(texture_exp_grande): "exp_grande"
+    id(texture_proiettile): "proiettile",
+    id(texture_proiettile_pistola): "proiettile_pistola"
+}
+
 # Varianti della texture del pavimento
 texture_pavimento_varianti = [
     texture_pavimento,
@@ -4109,9 +4134,14 @@ while running:
         if ombra is not None:
             schermo.blit(ombra, (x_ombra - camera_x, y_ombra - camera_y))
 
-        # Disegno della texture
+
+        # Disegno della texture a bassa risoluzione
+        # Solo per le texture che non hanno una versione originale dedicata
         rettangolo_schermo = rettangolo.move(-camera_x, -camera_y)
-        schermo.blit(texture, rettangolo_schermo)
+
+        if id(texture) not in texture_originali_render:
+            schermo.blit(texture, rettangolo_schermo)
+
 
     # Disegno delle barre della salute dei nemici normali danneggiati
     for nemico in nemici:
@@ -4143,20 +4173,8 @@ while running:
                 camera_y
             )
 
-    # Disegno dei proiettili ranged
-    for proiettile in proiettili_ranged:
-
-        # Conversione delle coordinate del mondo in coordinate dello schermo
-        x = round(proiettile["posizione"].x - camera_x)
-        y = round(proiettile["posizione"].y - camera_y)
-
-        # Creazione del rettangolo grafico del proiettile
-        rettangolo_proiettile = texture_proiettile.get_rect(
-            center=(x, y)
-        )
-
-        # Disegno della texture del proiettile
-        schermo.blit(texture_proiettile, rettangolo_proiettile)
+    # I proiettili vengono disegnati alla risoluzione nativa
+    # dopo il ridimensionamento del mondo
 
     # Disegno dei proiettili del giocatore
     for proiettile in proiettili_giocatore:
@@ -4242,6 +4260,38 @@ while running:
         mondo_scalato,
         (0, 0)
     )
+
+
+# Disegno delle texture originali ad alta risoluzione
+for profondita, texture, rettangolo in elementi_disegno:
+
+    # Recupero del nome della texture originale
+    nome_texture = texture_originali_render.get(id(texture))
+
+    # Salto delle texture senza originale dedicata
+    if nome_texture is None:
+        continue
+
+    # Recupero della texture originale ridimensionata
+    texture_alta = ottieni_texture_mondo(
+        nome_texture,
+        texture.get_size()
+    )
+
+    # Conservazione della trasparenza del giocatore
+    if texture == texture_giocatore:
+        texture_alta.set_alpha(texture.get_alpha())
+
+    # Conversione delle coordinate alla risoluzione effettiva
+    x = round((rettangolo.x - camera_x) * scala_mondo)
+    y = round((rettangolo.y - camera_y) * scala_mondo)
+
+    # Disegno della texture originale
+    schermo_finestra.blit(
+        texture_alta,
+        (x, y)
+    )
+
 
     # Preparazione della superficie dell'interfaccia
     superficie_interfaccia.fill((0, 0, 0, 0))
