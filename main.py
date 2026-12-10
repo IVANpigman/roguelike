@@ -1,8 +1,32 @@
 import pygame
 import random
 import math
+import json
+import os
 
 pygame.init()
+
+# Inizializzazione del mixer audio
+pygame.mixer.init()
+
+# Aggiornamento del volume musicale
+def aggiorna_volume_musica():
+    volume_effettivo = (
+        volume_musica / 100
+    ) * (
+        volume_generale / 100
+    )
+
+    pygame.mixer.music.set_volume(volume_effettivo)
+
+# Caricamento della musica dell'hub
+pygame.mixer.music.load("assets/sounds/musica_hub.mp3")
+
+# Avvio della musica dell'hub
+pygame.mixer.music.play(-1)
+
+# Memorizzazione della musica attualmente riprodotta
+musica_corrente = "hub"
 
 # Attivazione del fullscreen alla risoluzione nativa del monitor
 schermo = pygame.display.set_mode(
@@ -1582,6 +1606,43 @@ schermata_pausa = False
 # Stato della schermata delle impostazioni
 schermata_impostazioni = False
 
+# Impostazioni audio predefinite
+volume_musica = 100
+volume_effetti = 100
+volume_generale = 100
+
+# Percorso del file delle impostazioni
+file_impostazioni_audio = "impostazioni_audio.json"
+
+# Caricamento delle impostazioni salvate
+if os.path.exists(file_impostazioni_audio):
+
+    try:
+        with open(file_impostazioni_audio, "r", encoding="utf-8") as file:
+            impostazioni_audio_salvate = json.load(file)
+
+        volume_musica = max(0, min(100, int(impostazioni_audio_salvate.get("volume_musica", 100))))
+        volume_effetti = max(0, min(100, int(impostazioni_audio_salvate.get("volume_effetti", 100))))
+        volume_generale = max(0, min(100, int(impostazioni_audio_salvate.get("volume_generale", 100))))
+
+    except (OSError, json.JSONDecodeError, ValueError, TypeError):
+        pass
+
+# Salvataggio delle impostazioni audio
+def salva_impostazioni_audio():
+
+    impostazioni_audio = {
+        "volume_musica": volume_musica,
+        "volume_effetti": volume_effetti,
+        "volume_generale": volume_generale
+    }
+
+    with open(file_impostazioni_audio, "w", encoding="utf-8") as file:
+        json.dump(impostazioni_audio, file, indent=4)
+
+# Slider audio attualmente trascinato
+slider_audio_attivo = None
+
 # Stato della schermata di level-up
 schermata_level_up = False
 
@@ -1839,6 +1900,24 @@ while running:
     # Secondi dall'ultimo fotogramma
     dt = clock.tick(240) / 1000
 
+    # Aggiornamento del volume della musica
+    aggiorna_volume_musica()
+
+    # Cambio automatico della musica in base alla zona
+    if zona_corrente == "dungeon" and musica_corrente != "dungeon":
+
+        pygame.mixer.music.load("assets/sounds/musica_run1.mp3")
+        pygame.mixer.music.play(-1)
+
+        musica_corrente = "dungeon"
+
+    elif zona_corrente == "hub" and musica_corrente != "hub":
+
+        pygame.mixer.music.load("assets/sounds/musica_hub.mp3")
+        pygame.mixer.music.play(-1)
+
+        musica_corrente = "hub"
+
     # Blocco del tempo durante le schermate
     if schermata_selezione_arma or schermata_pausa or schermata_level_up:
         dt = 0
@@ -1938,8 +2017,13 @@ while running:
 
     # Pulsante per tornare dalle impostazioni
     rettangolo_indietro_impostazioni = pygame.Rect(
-        350, 410, 260, 52
+        350, 443, 260, 52
     )
+
+    # Barre di regolazione del volume
+    rettangolo_slider_generale = pygame.Rect(390, 245, 180, 12)
+    rettangolo_slider_musica = pygame.Rect(390, 315, 180, 12)
+    rettangolo_slider_effetti = pygame.Rect(390, 385, 180, 12)
 
     # Gestione degli eventi
     for evento in pygame.event.get():
@@ -2015,10 +2099,48 @@ while running:
             # Schermata delle impostazioni
             if schermata_impostazioni:
 
+                # Pulsante per tornare indietro
                 if rettangolo_indietro_impostazioni.collidepoint(
                     posizione_mouse_interfaccia
                 ):
                     schermata_impostazioni = False
+                    slider_audio_attivo = None
+
+                else:
+
+                    # Controllo delle tre barre audio
+                    for nome_slider, rettangolo_slider in [
+                        ("musica", rettangolo_slider_musica),
+                        ("effetti", rettangolo_slider_effetti),
+                        ("generale", rettangolo_slider_generale)
+                    ]:
+
+                        # Controllo del click sulla barra
+                        if rettangolo_slider.inflate(0, 30).collidepoint(
+                            posizione_mouse_interfaccia
+                        ):
+
+                            slider_audio_attivo = nome_slider
+
+                            # Calcolo del volume in percentuale
+                            valore_volume = round(
+                                (posizione_mouse_interfaccia[0] - rettangolo_slider.left)
+                                / rettangolo_slider.width * 100
+                            )
+
+                            valore_volume = max(0, min(100, valore_volume))
+
+                            # Aggiornamento del volume selezionato
+                            if nome_slider == "musica":
+                                volume_musica = valore_volume
+                                aggiorna_volume_musica()
+
+                            elif nome_slider == "effetti":
+                                volume_effetti = valore_volume
+
+                            elif nome_slider == "generale":
+                                volume_generale = valore_volume
+                                aggiorna_volume_musica()
 
             # Menu principale della pausa
             else:
@@ -2260,6 +2382,53 @@ while running:
                     # Interruzione del controllo delle carte
                     break
 
+        # Trascinamento delle barre audio
+        if (
+            evento.type == pygame.MOUSEMOTION
+            and slider_audio_attivo is not None
+            and schermata_pausa
+            and schermata_impostazioni
+        ):
+
+            # Conversione delle coordinate del mouse
+            posizione_mouse_interfaccia = (
+                round(evento.pos[0] * 960 / larg),
+                round(evento.pos[1] * 640 / alt)
+            )
+
+            # Individuazione della barra selezionata
+            if slider_audio_attivo == "musica":
+                rettangolo_slider = rettangolo_slider_musica
+
+            elif slider_audio_attivo == "effetti":
+                rettangolo_slider = rettangolo_slider_effetti
+
+            else:
+                rettangolo_slider = rettangolo_slider_generale
+
+            # Calcolo del volume
+            valore_volume = round(
+                (posizione_mouse_interfaccia[0] - rettangolo_slider.left)
+                / rettangolo_slider.width * 100
+            )
+
+            valore_volume = max(0, min(100, valore_volume))
+
+            # Aggiornamento del volume
+            if slider_audio_attivo == "musica":
+                volume_musica = valore_volume
+                aggiorna_volume_musica()
+
+            elif slider_audio_attivo == "effetti":
+                volume_effetti = valore_volume
+
+            elif slider_audio_attivo == "generale":
+                volume_generale = valore_volume
+                aggiorna_volume_musica()
+
+        # Rilascio della barra audio
+        if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
+            slider_audio_attivo = None
 
         # Gestione del tasto ESC
         if evento.type == pygame.KEYDOWN:
@@ -4474,23 +4643,112 @@ while running:
         # Schermata delle impostazioni
         if schermata_impostazioni:
 
+
+            # Impostazioni audio
             font_descrizione = pygame.font.SysFont(
                 "arial",
-                round(19 * scala_ui)
+                round(20 * scala_ui)
             )
 
-            testo_descrizione = font_descrizione.render(
-                "Le impostazioni saranno disponibili in seguito.",
-                True,
-                (200, 200, 200)
+            font_valore_volume = pygame.font.SysFont(
+                "arial",
+                round(19 * scala_ui),
+                bold=True
             )
 
-            schermo.blit(
-                testo_descrizione,
-                testo_descrizione.get_rect(
-                    center=(larg // 2, round(260 * scala_y))
+            # Elenco delle barre audio
+            impostazioni_audio = [
+                ("Volume generale", volume_generale, rettangolo_slider_generale),
+                ("Volume musica", volume_musica, rettangolo_slider_musica),
+                ("Volume effetti", volume_effetti, rettangolo_slider_effetti)
+            ]
+
+            # Disegno delle tre barre
+            for nome, valore, rettangolo in impostazioni_audio:
+
+                # Nome dell'impostazione
+                testo_nome = font_descrizione.render(
+                    nome,
+                    True,
+                    (230, 230, 230)
                 )
-            )
+
+                schermo.blit(
+                    testo_nome,
+                    testo_nome.get_rect(
+                        center=(
+                            round(480 * scala_x),
+                            round((rettangolo.centery - 25) * scala_y)
+                        )
+                    )
+                )
+
+                # Rettangolo della barra ridimensionato
+                rettangolo_disegno = pygame.Rect(
+                    round(rettangolo.x * scala_x),
+                    round(rettangolo.y * scala_y),
+                    round(rettangolo.width * scala_x),
+                    round(rettangolo.height * scala_y)
+                )
+
+                # Sfondo della barra
+                pygame.draw.rect(
+                    schermo,
+                    (65, 65, 75),
+                    rettangolo_disegno,
+                    border_radius=6
+                )
+
+                # Parte riempita in base al volume
+                larghezza_riempimento = round(
+                    rettangolo_disegno.width * valore / 100
+                )
+
+                pygame.draw.rect(
+                    schermo,
+                    (210, 175, 80),
+                    (
+                        rettangolo_disegno.x,
+                        rettangolo_disegno.y,
+                        larghezza_riempimento,
+                        rettangolo_disegno.height
+                    ),
+                    border_radius=6
+                )
+
+                # Posizione della manopola
+                posizione_manopola_x = (
+                    rettangolo_disegno.x + larghezza_riempimento
+                )
+
+                # Disegno della manopola
+                pygame.draw.circle(
+                    schermo,
+                    (255, 255, 255),
+                    (
+                        posizione_manopola_x,
+                        rettangolo_disegno.centery
+                    ),
+                    max(1, round(9 * scala_ui))
+                )
+
+                # Percentuale del volume
+                testo_valore = font_valore_volume.render(
+                    f"{valore}%",
+                    True,
+                    (255, 255, 255)
+                )
+
+                schermo.blit(
+                    testo_valore,
+                    testo_valore.get_rect(
+                        center=(
+                            round(610 * scala_x),
+                            rettangolo_disegno.centery
+                        )
+                    )
+                )
+
 
             pulsanti_da_disegnare = [
                 ("INDIETRO", rettangolo_indietro_impostazioni)
