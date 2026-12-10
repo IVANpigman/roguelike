@@ -3708,6 +3708,14 @@ while running:
     camera_x = giocatore.centerx - larghezza_mondo // 2
     camera_y = giocatore.centery - altezza_mondo // 2
 
+    # Rettangolo che delimita la parte visibile del mondo
+    schermo_visibile = pygame.Rect(
+        camera_x,
+        camera_y,
+        larghezza_mondo,
+        altezza_mondo
+    )
+
     # Pulizia trasparente della superficie del mondo
     schermo.fill((0, 0, 0, 0))
     
