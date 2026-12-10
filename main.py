@@ -3925,7 +3925,7 @@ while running:
         None,
         round(24 * scala_y)
     ).render(
-        f"{salute_giocatore}/{salute_massima}",
+        f"{round(salute_giocatore)}/{round(salute_massima)}",
         True,
         (255, 255, 255)
     )
@@ -3945,7 +3945,7 @@ while running:
     percentuale_stamina = max(0, min(percentuale_stamina, 1))
 
     # Posizione e dimensioni della barra stamina
-    y_stamina = round(65 * scala_y)
+    y_stamina = round(52 * scala_y)
     larghezza_stamina_massima = round(larghezza_barra_stamina * scala_x)
     altezza_stamina = round(altezza_barra_stamina * scala_y)
 
@@ -4396,7 +4396,7 @@ while running:
 
     # Valore numerico della salute
     testo_hp = pygame.font.SysFont(None, round(24 * scala_y)).render(
-        f"{salute_giocatore}/{salute_massima}",
+        f"{round(salute_giocatore)}/{round(salute_massima)}",
         True,
         (255, 255, 255)
     )
