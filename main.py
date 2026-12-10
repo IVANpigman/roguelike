@@ -209,7 +209,7 @@ texture_originali_render = {
     id(texture_boss): "boss",
     id(texture_cassa): "cassa",
     id(texture_exp): "exp",
-    id(texture_exp_grande): "exp_grande"
+    id(texture_exp_grande): "exp_grande",
     id(texture_proiettile): "proiettile",
     id(texture_proiettile_pistola): "proiettile_pistola"
 }
@@ -4261,37 +4261,35 @@ while running:
         (0, 0)
     )
 
+    # Disegno delle texture originali ad alta risoluzione
+    for profondita, texture, rettangolo in elementi_disegno:
 
-# Disegno delle texture originali ad alta risoluzione
-for profondita, texture, rettangolo in elementi_disegno:
+        # Recupero del nome della texture originale
+        nome_texture = texture_originali_render.get(id(texture))
 
-    # Recupero del nome della texture originale
-    nome_texture = texture_originali_render.get(id(texture))
+        # Salto delle texture senza originale dedicata
+        if nome_texture is None:
+            continue
 
-    # Salto delle texture senza originale dedicata
-    if nome_texture is None:
-        continue
+        # Recupero della texture originale ridimensionata
+        texture_alta = ottieni_texture_mondo(
+            nome_texture,
+            texture.get_size()
+        )
 
-    # Recupero della texture originale ridimensionata
-    texture_alta = ottieni_texture_mondo(
-        nome_texture,
-        texture.get_size()
-    )
+        # Conservazione della trasparenza del giocatore
+        if texture == texture_giocatore:
+            texture_alta.set_alpha(texture.get_alpha())
 
-    # Conservazione della trasparenza del giocatore
-    if texture == texture_giocatore:
-        texture_alta.set_alpha(texture.get_alpha())
+        # Conversione delle coordinate alla risoluzione effettiva
+        x = round((rettangolo.x - camera_x) * scala_mondo)
+        y = round((rettangolo.y - camera_y) * scala_mondo)
 
-    # Conversione delle coordinate alla risoluzione effettiva
-    x = round((rettangolo.x - camera_x) * scala_mondo)
-    y = round((rettangolo.y - camera_y) * scala_mondo)
-
-    # Disegno della texture originale
-    schermo_finestra.blit(
-        texture_alta,
-        (x, y)
-    )
-
+        # Disegno della texture originale
+        schermo_finestra.blit(
+            texture_alta,
+            (x, y)
+        )
 
     # Preparazione della superficie dell'interfaccia
     superficie_interfaccia.fill((0, 0, 0, 0))
