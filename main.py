@@ -1541,10 +1541,10 @@ raggio_attacco_nemico = 85
 ampiezza_attacco_nemico = math.radians(55)
 
 # Durata della preparazione prima del colpo
-durata_preparazione_attacco_nemico = 0.65
+durata_preparazione_attacco_nemico = 0.40
 
 # Intervallo tra un attacco e il successivo
-intervallo_attacco_nemico = 1.5
+intervallo_attacco_nemico = 1.0
 
 # Orologio
 clock = pygame.time.Clock()
@@ -5233,20 +5233,6 @@ while running:
                     center=rettangolo_disegno.center
                 )
             )
-
-        # Contatore dei reroll disponibili
-        testo_contatore_reroll = font_reroll.render(
-            f"REROLL DISPONIBILI: {reroll_rimanenti}/5",
-            True,
-            (255, 215, 120)
-        )
-
-        schermo.blit(
-            testo_contatore_reroll,
-            testo_contatore_reroll.get_rect(
-                center=(larg // 2, round(180 * scala_y))
-            )
-        )
 
     # Aggiornamento della finestra
     pygame.display.flip()
