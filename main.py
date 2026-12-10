@@ -5144,75 +5144,75 @@ while running:
                 )
             )
 
-    # Disegno dei pulsanti REROLL
-    font_reroll = pygame.font.SysFont(
-        "arial",
-        round(16 * scala_ui),
-        bold=True
-    )
-
-    for rettangolo in rettangoli_reroll:
-
-        # Ridimensionamento del pulsante
-        rettangolo_disegno = pygame.Rect(
-            round(rettangolo.x * scala_x),
-            round(rettangolo.y * scala_y),
-            round(rettangolo.width * scala_x),
-            round(rettangolo.height * scala_y)
+        # Disegno dei pulsanti REROLL
+        font_reroll = pygame.font.SysFont(
+            "arial",
+            round(16 * scala_ui),
+            bold=True
         )
 
-        # Colore in base ai reroll disponibili
-        if reroll_rimanenti > 0:
-            colore_pulsante = (100, 75, 35)
-            colore_bordo = (255, 195, 45)
-        else:
-            colore_pulsante = (55, 55, 60)
-            colore_bordo = (100, 100, 100)
+        for rettangolo in rettangoli_reroll:
 
-        # Sfondo del pulsante
-        pygame.draw.rect(
-            schermo,
-            colore_pulsante,
-            rettangolo_disegno,
-            border_radius=6
-        )
+            # Ridimensionamento del pulsante
+            rettangolo_disegno = pygame.Rect(
+                round(rettangolo.x * scala_x),
+                round(rettangolo.y * scala_y),
+                round(rettangolo.width * scala_x),
+                round(rettangolo.height * scala_y)
+            )
 
-        # Bordo del pulsante
-        pygame.draw.rect(
-            schermo,
-            colore_bordo,
-            rettangolo_disegno,
-            2,
-            border_radius=6
-        )
+            # Colore in base ai reroll disponibili
+            if reroll_rimanenti > 0:
+                colore_pulsante = (100, 75, 35)
+                colore_bordo = (255, 195, 45)
+            else:
+                colore_pulsante = (55, 55, 60)
+                colore_bordo = (100, 100, 100)
 
-        # Testo del pulsante
-        testo_reroll = font_reroll.render(
-            "REROLL",
+            # Sfondo del pulsante
+            pygame.draw.rect(
+                schermo,
+                colore_pulsante,
+                rettangolo_disegno,
+                border_radius=6
+            )
+
+            # Bordo del pulsante
+            pygame.draw.rect(
+                schermo,
+                colore_bordo,
+                rettangolo_disegno,
+                2,
+                border_radius=6
+            )
+
+            # Testo del pulsante con reroll rimanenti
+            testo_reroll = font_reroll.render(
+                f"REROLL ({reroll_rimanenti})",
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_reroll,
+                testo_reroll.get_rect(
+                    center=rettangolo_disegno.center
+                )
+            )
+
+        # Contatore dei reroll disponibili
+        testo_contatore_reroll = font_reroll.render(
+            f"REROLL DISPONIBILI: {reroll_rimanenti}/5",
             True,
-            (255, 255, 255)
+            (255, 215, 120)
         )
 
         schermo.blit(
-            testo_reroll,
-            testo_reroll.get_rect(
-                center=rettangolo_disegno.center
+            testo_contatore_reroll,
+            testo_contatore_reroll.get_rect(
+                center=(larg // 2, round(180 * scala_y))
             )
         )
-
-    # Contatore dei reroll disponibili
-    testo_contatore_reroll = font_reroll.render(
-        f"REROLL DISPONIBILI: {reroll_rimanenti}/5",
-        True,
-        (255, 215, 120)
-    )
-
-    schermo.blit(
-        testo_contatore_reroll,
-        testo_contatore_reroll.get_rect(
-            center=(larg // 2, round(180 * scala_y))
-        )
-    )
 
     # Aggiornamento della finestra
     pygame.display.flip()
