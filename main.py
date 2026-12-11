@@ -1197,7 +1197,12 @@ def infliggi_danno_nemico(nemico, danno):
     global gioco_terminato, gioco_vinto
 
     # Controllo della probabilità di colpo critico
+    colpo_critico = False
+
     if random.random() * 100 < probabilita_critico:
+
+        # Il colpo è critico
+        colpo_critico = True
 
         # Raddoppio del danno
         danno *= 2
@@ -1229,6 +1234,7 @@ def infliggi_danno_nemico(nemico, danno):
                 nemico.top - 20
             ),
             "valore": round(danno_effettivo),
+            "critico": colpo_critico,
             "timer": 0.8
         })
 
@@ -5795,11 +5801,18 @@ while running:
                 )
             )
 
+            # Scelta del colore in base al tipo di colpo
+            if numero["critico"]:
+                colore_danno = (255, 50, 50)
+
+            else:
+                colore_danno = (255, 255, 255)
+
             # Creazione del testo
             testo_danno = font_danno.render(
                 str(numero["valore"]),
                 True,
-                (255, 255, 255)
+                colore_danno
             )
 
             # Dissolvenza progressiva

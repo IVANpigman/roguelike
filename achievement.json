@@ -3,12 +3,13 @@
         "benvenuto_all_inferno",
         "non_era_giornata",
         "primo_sangue",
+        "sterminatore",
         "una_calamita_tira_laltra"
     ],
     "statistiche": {
-        "uccisioni_totali": 63,
+        "uccisioni_totali": 121,
         "uccisioni_speciali": 0,
-        "sfere_exp_raccolte": 26,
+        "sfere_exp_raccolte": 83,
         "calamite_raccolte": 1,
         "pozioni_raccolte": 0
     }
