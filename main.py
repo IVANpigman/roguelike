@@ -167,6 +167,88 @@ def ottieni_texture_mondo(nome, dimensione_logica):
     # Restituzione della texture
     return cache_texture_mondo[chiave]
 
+# Funzione per disegnare l'ombra proiettata da un muro
+def disegna_ombra_muro(superficie, muro, sorgente_luce, camera_x, camera_y):
+
+    # Centro del muro
+    centro_muro = pygame.Vector2(muro.center)
+
+    # Direzione dalla luce verso il muro
+    direzione = centro_muro - sorgente_luce
+
+    # Evita divisioni per zero
+    if direzione.length_squared() == 0:
+        return
+
+    # Distanza tra giocatore e muro
+    distanza = direzione.length()
+
+    # Ignora i muri troppo lontani
+    if distanza > raggio_luce + 100:
+        return
+
+    # Individuazione del lato del muro opposto alla luce
+    if abs(direzione.x) > abs(direzione.y):
+
+        if direzione.x > 0:
+            angoli = [
+                muro.topright,
+                muro.bottomright
+            ]
+        else:
+            angoli = [
+                muro.topleft,
+                muro.bottomleft
+            ]
+
+    else:
+
+        if direzione.y > 0:
+            angoli = [
+                muro.bottomleft,
+                muro.bottomright
+            ]
+        else:
+            angoli = [
+                muro.topleft,
+                muro.topright
+            ]
+
+    # Calcolo dei punti proiettati
+    punti_ombra = []
+
+    for angolo in angoli:
+
+        punto = pygame.Vector2(angolo)
+
+        # Prolungamento della direzione della luce
+        direzione_ombra = punto - sorgente_luce
+
+        punto_lontano = punto + direzione_ombra * 4
+
+        # Conversione delle coordinate sullo schermo
+        punti_ombra.append((
+            round((punto.x - camera_x) * scala_mondo),
+            round((punto.y - camera_y) * scala_mondo)
+        ))
+
+        punti_ombra.append((
+            round((punto_lontano.x - camera_x) * scala_mondo),
+            round((punto_lontano.y - camera_y) * scala_mondo)
+        ))
+
+    # Disegno del poligono dell'ombra
+    pygame.draw.polygon(
+        superficie,
+        (0, 0, 0, 170),
+        [
+            punti_ombra[0],
+            punti_ombra[2],
+            punti_ombra[3],
+            punti_ombra[1]
+        ]
+    )
+
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.smoothscale(texture_giocatore, (50, 50))
 texture_giocatore_originale = texture_giocatore.copy()
@@ -1929,6 +2011,12 @@ for passaggio in range(250, 0, -1):
 overlay_alta = pygame.transform.smoothscale(
     overlay,
     (larg, alt)
+)
+
+# Superficie dedicata alle ombre proiettate dagli ostacoli
+overlay_ombre = pygame.Surface(
+    (larg, alt),
+    pygame.SRCALPHA
 )
 
 # Stato della schermata di selezione dell'arma
