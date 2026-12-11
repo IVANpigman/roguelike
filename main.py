@@ -1523,6 +1523,12 @@ sfere_exp = []
 # Calamite presenti nel dungeon
 calamite = []
 
+# Stato dell'effetto della calamita
+calamita_attiva = False
+
+# Velocità di attrazione delle sfere EXP
+velocita_attrazione_exp = 900
+
 # Controllo della generazione dei nemici speciali
 miniboss1_generato = False
 miniboss2_generato = False
@@ -2121,6 +2127,7 @@ def azzera_stato_run(ritorno_hub=False):
     global schermata_level_up, schermata_pausa, schermata_impostazioni
     global carte_level_up, reroll_rimanenti, slider_audio_attivo
     global zona_corrente
+    global calamita_attiva
 
     # Ritorno all'hub, se richiesto
     if ritorno_hub:
@@ -2195,6 +2202,9 @@ def azzera_stato_run(ritorno_hub=False):
 
     # Rimozione delle calamite
     calamite.clear()
+
+    # Disattivazione dell'effetto della calamita
+    calamita_attiva = False
 
     # Rimozione dei nemici
     nemici.clear()
@@ -3695,16 +3705,63 @@ while running:
         for proiettile in proiettili_da_rimuovere:
             proiettili_ranged.remove(proiettile)
 
-        # Raccolta delle sfere di esperienza
+        # Raccolta delle calamite e delle sfere di esperienza
         if zona_corrente == "dungeon" and not gioco_terminato:
 
-            # Controllo di tutte le sfere presenti
-            for sfera in sfere_exp[:]:
+            # Posizione centrale del giocatore
+            posizione_centro_giocatore = pygame.Vector2(
+                giocatore.center
+            )
+
+            # Controllo di tutte le calamite presenti
+            for calamita in calamite[:]:
 
                 # Calcolo della distanza dal giocatore
-                distanza_sfera = pygame.Vector2(
-                    giocatore.center
-                ).distance_to(sfera["posizione"])
+                distanza_calamita = posizione_centro_giocatore.distance_to(
+                    calamita["posizione"]
+                )
+
+                # Controllo della raccolta della calamita
+                if distanza_calamita <= 35:
+
+                    # Rimozione della calamita raccolta
+                    calamite.remove(calamita)
+
+                    # Attivazione dell'effetto
+                    calamita_attiva = True
+
+            # Controllo di tutte le sfere EXP presenti
+            for sfera in sfere_exp[:]:
+
+                # Attrazione delle sfere verso il giocatore
+                if calamita_attiva:
+
+                    # Direzione verso il giocatore
+                    direzione_exp = (
+                        posizione_centro_giocatore - sfera["posizione"]
+                    )
+
+                    # Distanza dal giocatore
+                    distanza_exp = direzione_exp.length()
+
+                    # Movimento della sfera
+                    if distanza_exp > 0:
+
+                        # Calcolo dello spostamento
+                        spostamento_exp = min(
+                            velocita_attrazione_exp * dt,
+                            distanza_exp
+                        )
+
+                        # Aggiornamento della posizione
+                        sfera["posizione"] += (
+                            direzione_exp.normalize() * spostamento_exp
+                        )
+
+                # Calcolo della distanza aggiornata
+                distanza_sfera = posizione_centro_giocatore.distance_to(
+                    sfera["posizione"]
+                )
 
                 # Controllo della distanza di raccolta
                 if distanza_sfera <= raggio_raccolta_exp:
@@ -3735,6 +3792,10 @@ while running:
 
                         # Blocco immediato del tempo
                         dt = 0
+
+            # Disattivazione quando tutte le sfere sono state raccolte
+            if not sfere_exp:
+                calamita_attiva = False
 
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
