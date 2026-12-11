@@ -1,10 +1,12 @@
 {
     "sbloccati": [
+        "benvenuto_all_inferno",
+        "non_era_giornata",
         "primo_sangue",
         "una_calamita_tira_laltra"
     ],
     "statistiche": {
-        "uccisioni_totali": 10,
+        "uccisioni_totali": 24,
         "uccisioni_speciali": 0,
         "sfere_exp_raccolte": 3,
         "calamite_raccolte": 1,

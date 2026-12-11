@@ -187,6 +187,21 @@ def disegna_ombra_muro(superficie, muro, sorgente_luce, camera_x, camera_y):
     if distanza > raggio_luce + 100:
         return
 
+    # Ombra sotto l'intera area della texture
+    # Comprende anche le eventuali parti trasparenti
+    rettangolo_ombra = pygame.Rect(
+        round((muro.x - camera_x) * scala_mondo),
+        round((muro.y - camera_y) * scala_mondo),
+        round(muro.width * scala_mondo),
+        round(muro.height * scala_mondo)
+    )
+
+    pygame.draw.rect(
+        superficie,
+        (0, 0, 0, 170),
+        rettangolo_ombra
+    )
+
     # Individuazione del lato del muro opposto alla luce
     if abs(direzione.x) > abs(direzione.y):
 
