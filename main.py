@@ -562,6 +562,10 @@ pygame.draw.ellipse(ombra_libreria, (0, 0, 0, 100), (0, 0, 55, 20))
 ombra_cassa = pygame.Surface((55, 20), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_cassa, (0, 0, 0, 110), (0, 0, 55, 20))
 
+# Creazione dell'ombra della bacheca
+ombra_bacheca = pygame.Surface((55, 20), pygame.SRCALPHA)
+pygame.draw.ellipse(ombra_bacheca, (0, 0, 0, 110), (0, 0, 55, 20))
+
 # Creazione dell'ombra del portale
 ombra_portale = pygame.Surface((100, 25), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_portale, (0, 0, 0, 120), (0, 0, 100, 25))
@@ -5433,6 +5437,11 @@ while running:
 
         elif texture == texture_cassa:
             ombra = ombra_cassa
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
+
+        elif texture == texture_bacheca:
+            ombra = ombra_bacheca
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 2
 
