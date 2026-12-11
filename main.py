@@ -5312,6 +5312,24 @@ while running:
                     camera_y
                 )
 
+            # Ombre delle librerie
+            for libreria in librerie:
+
+                # Rettangolo grafico della libreria
+                rettangolo_libreria = crea_rettangolo_grafico(
+                    (libreria.centerx, libreria.bottom),
+                    texture_libreria
+                )
+
+                # Calcolo dell'ombra
+                disegna_ombra_muro(
+                    overlay_ombre,
+                    rettangolo_libreria,
+                    sorgente_luce,
+                    camera_x,
+                    camera_y
+                )
+
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
 
@@ -5383,6 +5401,14 @@ while running:
                             texture_pavimento_varianti_alta[variante],
                             (x, y)
                         )
+
+    # Disegno delle ombre proiettate dagli ostacoli
+    if zona_corrente == "dungeon":
+
+        schermo_finestra.blit(
+            overlay_ombre,
+            (0, 0)
+        )
 
     # Ridimensionamento del mondo alla risoluzione effettiva
     mondo_scalato = pygame.transform.smoothscale(
