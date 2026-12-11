@@ -858,6 +858,7 @@ def infliggi_danno_nemico(nemico, danno):
 
     # Permette di modificare la salute del giocatore
     global salute_giocatore
+    global uccisioni_totali, uccisioni_speciali, uccisioni_run
 
     # Controllo della probabilità di colpo critico
     if random.random() * 100 < probabilita_critico:
@@ -907,6 +908,23 @@ def infliggi_danno_nemico(nemico, danno):
             # Achievement per la prima eliminazione
             sblocca_achievement("primo_sangue")
 
+            # Aggiornamento dei contatori delle eliminazioni
+            uccisioni_totali += 1
+            uccisioni_run += 1
+
+            # Controllo degli achievement per le eliminazioni
+            if uccisioni_totali >= 100:
+                sblocca_achievement("sterminatore")
+
+            if uccisioni_totali >= 1000:
+                sblocca_achievement("carneficina")
+
+            if uccisioni_totali >= 10000:
+                sblocca_achievement("apocalisse")
+
+            if uccisioni_run >= 500:
+                sblocca_achievement("nemmeno_un_superstite")
+
             # Controllo del drop della calamita
             crea_drop_calamita(nemico)
 
@@ -946,6 +964,27 @@ def infliggi_danno_nemico(nemico, danno):
 
         # Controllo della morte
         if salute_nemici_speciali[identificativo] <= 0:
+
+            # Aggiornamento dei contatori delle eliminazioni
+            uccisioni_totali += 1
+            uccisioni_speciali += 1
+            uccisioni_run += 1
+
+            # Controllo degli achievement per le eliminazioni
+            if uccisioni_totali >= 100:
+                sblocca_achievement("sterminatore")
+
+            if uccisioni_totali >= 1000:
+                sblocca_achievement("carneficina")
+
+            if uccisioni_totali >= 10000:
+                sblocca_achievement("apocalisse")
+
+            if uccisioni_speciali >= 100:
+                sblocca_achievement("cacciatore")
+
+            if uccisioni_run >= 500:
+                sblocca_achievement("nemmeno_un_superstite")
 
             # Controllo del drop della calamita
             crea_drop_calamita(nemico)
@@ -1899,6 +1938,12 @@ def sblocca_achievement(identificativo):
 
     return True
 
+# Contatori permanenti delle eliminazioni
+uccisioni_totali = 0
+uccisioni_speciali = 0
+
+# Contatore delle eliminazioni nella run corrente
+uccisioni_run = 0
 
 # Catalogo completo degli achievement
 achievement_disponibili = [
@@ -2431,6 +2476,7 @@ def azzera_stato_run(ritorno_hub=False):
     global carte_level_up, reroll_rimanenti, slider_audio_attivo
     global zona_corrente
     global calamita_attiva
+    global uccisioni_run
 
     # Ritorno all'hub, se richiesto
     if ritorno_hub:
@@ -2482,6 +2528,10 @@ def azzera_stato_run(ritorno_hub=False):
 
     # Azzeramento del timer e dell'esperienza
     tempo_run = 0
+
+    # Azzeramento delle eliminazioni della run
+    uccisioni_run = 0
+    
     livello_giocatore = 1
     esperienza_giocatore = 0
     esperienza_necessaria = 100
