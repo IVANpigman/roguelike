@@ -2795,6 +2795,25 @@ while running:
     if schermata_selezione_arma:
         dt = 0
 
+    # Aggiornamento delle notifiche degli achievement
+    if zona_corrente == "dungeon":
+
+        # Avvio della prossima notifica
+        if notifica_achievement_corrente is None and notifiche_achievement:
+
+            notifica_achievement_corrente = notifiche_achievement.pop(0)
+            timer_notifica_achievement = 4.0
+
+        # Aggiornamento della durata
+        if notifica_achievement_corrente is not None:
+
+            timer_notifica_achievement -= dt
+
+            # Chiusura della notifica
+            if timer_notifica_achievement <= 0:
+
+                notifica_achievement_corrente = None
+
     # Aggiornamento del timer della run
     if zona_corrente == "dungeon" and not gioco_terminato:
 
@@ -5356,6 +5375,113 @@ while running:
         )
 
         schermo.blit(testo_timer, rettangolo_timer)
+
+    # Notifica dello sblocco di un achievement
+    if zona_corrente == "dungeon" and notifica_achievement_corrente is not None:
+
+        # Fattore di ridimensionamento
+        scala_ui = min(scala_x, scala_y)
+
+        # Dimensioni del pannello
+        larghezza_notifica = round(360 * scala_ui)
+        altezza_notifica = round(64 * scala_ui)
+
+        # Posizione sotto il timer
+        posizione_notifica_y = 55
+
+        # Spostamento verso il basso se è presente il boss
+        if boss:
+            posizione_notifica_y = 108
+
+        # Rettangolo del pannello
+        rettangolo_notifica = pygame.Rect(
+            (larg - larghezza_notifica) // 2,
+            round(posizione_notifica_y * scala_y),
+            larghezza_notifica,
+            altezza_notifica
+        )
+
+        # Sfondo
+        pygame.draw.rect(
+            schermo,
+            (30, 30, 42),
+            rettangolo_notifica,
+            border_radius=8
+        )
+
+        # Bordo dorato
+        pygame.draw.rect(
+            schermo,
+            (210, 175, 80),
+            rettangolo_notifica,
+            max(1, round(2 * scala_ui)),
+            border_radius=8
+        )
+
+        # Recupero dell'icona
+        icona_notifica = icone_achievement[
+            notifica_achievement_corrente["id"]
+        ]
+
+        # Ridimensionamento dell'icona
+        icona_notifica = pygame.transform.smoothscale(
+            icona_notifica,
+            (
+                round(48 * scala_ui),
+                round(48 * scala_ui)
+            )
+        )
+
+        # Disegno dell'icona
+        schermo.blit(
+            icona_notifica,
+            (
+                rettangolo_notifica.x + round(8 * scala_ui),
+                rettangolo_notifica.y + round(8 * scala_ui)
+            )
+        )
+
+        # Titolo della notifica
+        font_notifica = pygame.font.SysFont(
+            "arial",
+            round(15 * scala_ui),
+            bold=True
+        )
+
+        testo_notifica = font_notifica.render(
+            "ACHIEVEMENT SBLOCCATO",
+            True,
+            (220, 185, 95)
+        )
+
+        schermo.blit(
+            testo_notifica,
+            (
+                rettangolo_notifica.x + round(66 * scala_ui),
+                rettangolo_notifica.y + round(10 * scala_ui)
+            )
+        )
+
+        # Nome dell'achievement
+        font_nome_notifica = pygame.font.SysFont(
+            "arial",
+            round(19 * scala_ui),
+            bold=True
+        )
+
+        testo_nome_notifica = font_nome_notifica.render(
+            notifica_achievement_corrente["nome"],
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_nome_notifica,
+            (
+                rettangolo_notifica.x + round(66 * scala_ui),
+                rettangolo_notifica.y + round(32 * scala_ui)
+            )
+        )
 
     # Barra della salute del boss
     if zona_corrente == "dungeon" and boss:
