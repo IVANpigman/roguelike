@@ -2297,6 +2297,19 @@ achievement_disponibili = [
     }
 ]
 
+# Caricamento delle icone degli achievement
+icone_achievement = {}
+
+for achievement in achievement_disponibili:
+
+    # Caricamento della texture originale
+    icona = pygame.image.load(
+        achievement["icona"]
+    ).convert_alpha()
+
+    # Salvataggio della texture
+    icone_achievement[achievement["id"]] = icona
+
 # Slider audio attualmente trascinato
 slider_audio_attivo = None
 
@@ -5824,35 +5837,27 @@ while running:
                 border_radius=6
             )
 
-            # Icona provvisoria
-            rettangolo_icona = pygame.Rect(
-                round(108 * scala_x),
-                round((posizione_y + 5) * scala_y),
-                round(34 * scala_ui),
-                round(34 * scala_ui)
-            )
+            # Icona dell'achievement
+            icona_achievement = icone_achievement[achievement["id"]]
 
-            pygame.draw.rect(
-                schermo,
-                colore_bordo,
-                rettangolo_icona,
-                border_radius=5
-            )
-
-            # Simbolo dello stato
-            simbolo = "V" if completato else "?"
-
-            testo_simbolo = font_nome_achievement.render(
-                simbolo,
-                True,
-                (255, 255, 255)
-            )
-
-            schermo.blit(
-                testo_simbolo,
-                testo_simbolo.get_rect(
-                    center=rettangolo_icona.center
+            # Ridimensionamento dell'icona
+            icona_scalata = pygame.transform.smoothscale(
+                icona_achievement,
+                (
+                    round(34 * scala_ui),
+                    round(34 * scala_ui)
                 )
+            )
+
+            # Oscuramento delle icone ancora bloccate
+            if not completato:
+                icona_scalata = icona_scalata.copy()
+                icona_scalata.set_alpha(90)
+
+            # Disegno dell'icona
+            schermo.blit(
+                icona_scalata,
+                rettangolo_icona
             )
 
             # Nome dell'achievement
