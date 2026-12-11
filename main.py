@@ -904,6 +904,9 @@ def infliggi_danno_nemico(nemico, danno):
         # Controllo della morte
         if salute_nemici[identificativo] <= 0:
 
+            # Achievement per la prima eliminazione
+            sblocca_achievement("primo_sangue")
+
             # Controllo del drop della calamita
             crea_drop_calamita(nemico)
 
@@ -4139,6 +4142,25 @@ while running:
 
                         # Aumento del livello
                         livello_giocatore += 1
+
+                        # Controllo degli achievement di progressione
+                        if livello_giocatore >= 5:
+                            sblocca_achievement("principiante")
+
+                        if livello_giocatore >= 10:
+                            sblocca_achievement("in_crescita")
+
+                        if livello_giocatore >= 20:
+                            sblocca_achievement("veterano")
+
+                        if livello_giocatore >= 30:
+                            sblocca_achievement("leggenda")
+
+                        if livello_giocatore >= 40:
+                            sblocca_achievement("inarrestabile")
+
+                        if livello_giocatore >= 50:
+                            sblocca_achievement("oltre_ogni_limite")
 
                         # Aumento dell'esperienza richiesta
                         esperienza_necessaria += 50
