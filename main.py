@@ -5838,6 +5838,13 @@ while running:
             )
 
             # Icona dell'achievement
+            # Rettangolo dell'icona
+            rettangolo_icona = pygame.Rect(
+                round(108 * scala_x),
+                round((posizione_y + 5) * scala_y),
+                round(34 * scala_ui),
+                round(34 * scala_ui)
+            )
             icona_achievement = icone_achievement[achievement["id"]]
 
             # Ridimensionamento dell'icona
