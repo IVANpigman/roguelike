@@ -5376,7 +5376,8 @@ while running:
                             muro,
                             sorgente_luce,
                             camera_x,
-                            camera_y
+                            camera_y,
+                            texture_muro
                         )
 
         # Controllo degli oggetti ambientali
@@ -5400,7 +5401,8 @@ while running:
                     rettangolo_statua,
                     sorgente_luce,
                     camera_x,
-                    camera_y
+                    camera_y,
+                    texture_statua
                 )
 
             # Ombre delle fontane
@@ -5416,7 +5418,8 @@ while running:
                     rettangolo_fontana,
                     sorgente_luce,
                     camera_x,
-                    camera_y
+                    camera_y,
+                    texture_fontana
                 )
 
             # Ombre delle librerie
@@ -5434,7 +5437,8 @@ while running:
                     rettangolo_libreria,
                     sorgente_luce,
                     camera_x,
-                    camera_y
+                    camera_y,
+                    texture_libreria
                 )
 
     # Pulizia della finestra principale
