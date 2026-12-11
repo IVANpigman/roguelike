@@ -301,6 +301,30 @@ pygame.draw.ellipse(ombra_miniboss2, (0, 0, 0, 110), (0, 0, 55, 18))
 ombra_boss = pygame.Surface((75, 25), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_boss, (0, 0, 0, 120), (0, 0, 75, 25))
 
+# Creazione dell'ombra delle sfere EXP piccole
+ombra_exp = pygame.Surface((28, 8), pygame.SRCALPHA)
+pygame.draw.ellipse(
+    ombra_exp,
+    (0, 0, 0, 100),
+    (0, 0, 28, 8)
+)
+
+# Creazione dell'ombra delle sfere EXP grandi
+ombra_exp_grande = pygame.Surface((44, 12), pygame.SRCALPHA)
+pygame.draw.ellipse(
+    ombra_exp_grande,
+    (0, 0, 0, 110),
+    (0, 0, 44, 12)
+)
+
+# Creazione dell'ombra delle calamite e delle pozioni
+ombra_drop = pygame.Surface((38, 12), pygame.SRCALPHA)
+pygame.draw.ellipse(
+    ombra_drop,
+    (0, 0, 0, 110),
+    (0, 0, 38, 12)
+)
+
 # Colori
 nero = (0, 0, 0)
 bianco = (255, 255, 255)
@@ -1877,7 +1901,7 @@ overlay = pygame.Surface(
 overlay.fill((0, 0, 0, 190))
 
 # Raggio della luce intorno al giocatore
-raggio_luce = 200
+raggio_luce = 250
 
 # Zona illuminata intorno al giocatore
 centro_luce = (
@@ -1886,13 +1910,13 @@ centro_luce = (
 )
 
 # Creazione del gradiente luminoso
-for passaggio in range(200, 0, -1):
+for passaggio in range(250, 0, -1):
 
     # Raggio del cerchio corrente
-    raggio = round(raggio_luce * passaggio / 200)
+    raggio = round(raggio_luce * passaggio / 250)
 
     # Trasparenza del cerchio corrente
-    trasparenza = int(190 * passaggio / 200)
+    trasparenza = int(190 * passaggio / 250)
 
     pygame.draw.circle(
         overlay,
@@ -5057,6 +5081,24 @@ while running:
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 12
 
+        # Ombra delle sfere EXP piccole
+        elif texture == texture_exp:
+            ombra = ombra_exp
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 3
+
+        # Ombra delle sfere EXP grandi
+        elif texture == texture_exp_grande:
+            ombra = ombra_exp_grande
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 4
+
+        # Ombra delle calamite e delle pozioni
+        elif texture == texture_calamita or texture == texture_pozione:
+            ombra = ombra_drop
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 4
+
         else:
             ombra = None
 
@@ -5217,11 +5259,13 @@ while running:
             (x, y)
         )
 
-    # Applicazione dell'illuminazione alla risoluzione effettiva
-    schermo_finestra.blit(
-        overlay_alta,
-        (0, 0)
-    )
+    # Applicazione dell'illuminazione soltanto nel dungeon
+    if zona_corrente == "dungeon":
+
+        schermo_finestra.blit(
+            overlay_alta,
+            (0, 0)
+        )
 
     # Disegno dei suggerimenti sopra tutti gli elementi del mondo
     schermo = schermo_finestra
