@@ -753,6 +753,14 @@ def subisci_danno(danno):
 
     # Controllo della morte del giocatore
     if salute_giocatore == 0:
+
+        # Achievement per la prima morte
+        sblocca_achievement("benvenuto_all_inferno")
+
+        # Achievement per la morte entro il primo minuto
+        if tempo_run <= 60:
+            sblocca_achievement("non_era_giornata")
+
         gioco_terminato = True
 
 # Funzione per trovare il nemico più vicino
@@ -859,6 +867,8 @@ def infliggi_danno_nemico(nemico, danno):
     # Permette di modificare la salute del giocatore
     global salute_giocatore
     global uccisioni_totali, uccisioni_speciali, uccisioni_run
+    global miniboss1_sconfitto_run, miniboss2_sconfitto_run
+    global gioco_terminato, gioco_vinto
 
     # Controllo della probabilità di colpo critico
     if random.random() * 100 < probabilita_critico:
@@ -992,6 +1002,16 @@ def infliggi_danno_nemico(nemico, danno):
             # Rimozione dalla lista corretta
             if nemico in miniboss1:
 
+                # Achievement per la sconfitta del primo miniboss
+                sblocca_achievement("prima_grande_minaccia")
+
+                # Registrazione della sconfitta nella run
+                miniboss1_sconfitto_run = True
+
+                # Controllo se entrambi i miniboss sono stati sconfitti
+                if miniboss2_sconfitto_run:
+                    sblocca_achievement("cacciatore_di_taglie")
+
                 # Creazione della sfera di esperienza
                 crea_sfera_exp(nemico, 50)
 
@@ -999,12 +1019,35 @@ def infliggi_danno_nemico(nemico, danno):
 
             elif nemico in miniboss2:
 
+                # Achievement per la prima sconfitta di un miniboss
+                sblocca_achievement("prima_grande_minaccia")
+
+                # Registrazione della sconfitta nella run
+                miniboss2_sconfitto_run = True
+
+                # Controllo se entrambi i miniboss sono stati sconfitti
+                if miniboss1_sconfitto_run:
+                    sblocca_achievement("cacciatore_di_taglie")
+
                 # Creazione della sfera di esperienza
                 crea_sfera_exp(nemico, 75)
 
                 miniboss2.remove(nemico)
 
             elif nemico in boss:
+
+                # Achievement per la sconfitta del boss finale
+                sblocca_achievement("fine_dei_giochi")
+
+                # Achievement per il completamento della prima run
+                sblocca_achievement("sopravvissuto")
+
+                # Achievement per una run completata senza morire
+                sblocca_achievement("vittoria_perfetta")
+
+                # Registrazione della vittoria
+                gioco_vinto = True
+                gioco_terminato = True
 
                 # Creazione della sfera di esperienza
                 crea_sfera_exp(nemico, 150)
@@ -1551,6 +1594,9 @@ richiesta_dash = False
 # Stato della partita
 gioco_terminato = False
 
+# Stato della vittoria
+gioco_vinto = False
+
 # Timer della run
 tempo_run = 0
 
@@ -1582,6 +1628,10 @@ velocita_attrazione_exp = 900
 miniboss1_generato = False
 miniboss2_generato = False
 boss_generato = False
+
+# Miniboss sconfitti nella run corrente
+miniboss1_sconfitto_run = False
+miniboss2_sconfitto_run = False
 
 # Salute del giocatore
 salute_giocatore = 100
@@ -1894,7 +1944,9 @@ achievement_sbloccati = set()
 # Statistiche permanenti utilizzate dagli achievement
 statistiche_achievement = {
     "uccisioni_totali": 0,
-    "uccisioni_speciali": 0
+    "uccisioni_speciali": 0,
+    "sfere_exp_raccolte": 0,
+    "calamite_raccolte": 0
 }
 
 # Caricamento dei dati salvati
@@ -2526,6 +2578,8 @@ def azzera_stato_run(ritorno_hub=False):
     global zona_corrente
     global calamita_attiva
     global uccisioni_run
+    global gioco_vinto
+    global miniboss1_sconfitto_run, miniboss2_sconfitto_run
 
     # Ritorno all'hub, se richiesto
     if ritorno_hub:
@@ -2628,6 +2682,10 @@ def azzera_stato_run(ritorno_hub=False):
     miniboss2_generato = False
     boss_generato = False
 
+    # Azzeramento delle sconfitte dei miniboss nella run
+    miniboss1_sconfitto_run = False
+    miniboss2_sconfitto_run = False
+
     # Azzeramento dei timer degli attacchi nemici
     timer_attacchi_nemici.clear()
     timer_attacchi_ranged.clear()
@@ -2640,6 +2698,7 @@ def azzera_stato_run(ritorno_hub=False):
 
     # Ripristino dello stato della partita
     gioco_terminato = False
+    gioco_vinto = False
 
 # Funzione per generare una nuova mappa casuale
 def genera_nuovo_dungeon():
@@ -2710,6 +2769,18 @@ while running:
         # Limite massimo di 20 minuti
         if tempo_run > durata_run:
             tempo_run = durata_run
+
+    # Controllo degli achievement di sopravvivenza
+    if zona_corrente == "dungeon":
+
+        if tempo_run >= 5 * 60:
+            sblocca_achievement("ancora_in_piedi")
+
+        if tempo_run >= 10 * 60:
+            sblocca_achievement("resistenza")
+
+        if tempo_run >= 20 * 60:
+            sblocca_achievement("ultimo_respiro")
 
     # Progressione della difficoltà in base al tempo della run
     progresso_run = min(tempo_run / durata_run, 1)
@@ -3487,11 +3558,20 @@ while running:
 
             schermo.fill((0, 0, 0))
 
-            testo_sconfitta = font_sconfitta.render(
-                "SEI MORTO",
-                True,
-                (200, 40, 40)
-            )
+            # Testo e colore in base all'esito della run
+            if gioco_vinto:
+                testo_sconfitta = font_sconfitta.render(
+                    "VITTORIA",
+                    True,
+                    (80, 220, 100)
+                )
+
+            else:
+                testo_sconfitta = font_sconfitta.render(
+                    "SEI MORTO",
+                    True,
+                    (200, 40, 40)
+                )
 
             rettangolo_testo = testo_sconfitta.get_rect(
                 center=(larg // 2, alt // 2 - 40)
@@ -4188,6 +4268,21 @@ while running:
                     # Rimozione della calamita raccolta
                     calamite.remove(calamita)
 
+                    # Conteggio permanente delle calamite raccolte
+                    calamite_raccolte = incrementa_statistica(
+                        "calamite_raccolte"
+                    )
+
+                    # Controllo degli achievement
+                    if calamite_raccolte >= 1:
+                        sblocca_achievement("una_calamita_tira_laltra")
+
+                    if calamite_raccolte >= 10:
+                        sblocca_achievement("magnetismo")
+
+                    if calamite_raccolte >= 50:
+                        sblocca_achievement("attrazione_fatale")
+
                     # Attivazione dell'effetto
                     calamita_attiva = True
 
@@ -4229,6 +4324,18 @@ while running:
 
                     # Aggiunta dell'esperienza
                     esperienza_giocatore += sfera["quantita"]
+
+                    # Conteggio permanente delle sfere EXP raccolte
+                    sfere_raccolte = incrementa_statistica(
+                        "sfere_exp_raccolte"
+                    )
+
+                    # Controllo degli achievement
+                    if sfere_raccolte >= 100:
+                        sblocca_achievement("collezionista")
+
+                    if sfere_raccolte >= 1000:
+                        sblocca_achievement("accumulatore")
 
                     # Rimozione della sfera raccolta
                     sfere_exp.remove(sfera)
