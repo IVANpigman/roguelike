@@ -1221,6 +1221,17 @@ def infliggi_danno_nemico(nemico, danno):
     # Calcolo dei danni effettivamente inflitti
     danno_effettivo = min(danno, salute_rimanente)
 
+    # Creazione del numero del danno
+    if mostra_numeri_danno:
+        numeri_danno.append({
+            "posizione": pygame.Vector2(
+                nemico.centerx,
+                nemico.top - 20
+            ),
+            "valore": round(danno_effettivo),
+            "timer": 0.8
+        })
+
     # Recupero della salute tramite Lifesteal
     salute_giocatore += (
         danno_effettivo * bonus_carte["lifesteal"] / 100
@@ -2010,6 +2021,9 @@ salute_massima_nemico_ranged = 30
 # Salute attuale dei nemici normali e ranged
 salute_nemici = {}
 
+# Numeri dei danni visualizzati sopra i nemici
+numeri_danno = []
+
 # Timer per la generazione dei nemici
 timer_generazione_nemici = 0
 
@@ -2275,6 +2289,7 @@ schermata_impostazioni = False
 volume_musica = 100
 volume_effetti = 100
 volume_generale = 100
+mostra_numeri_danno = True
 
 # Percorso del file delle impostazioni
 file_impostazioni_audio = "impostazioni_audio.json"
@@ -2289,6 +2304,15 @@ if os.path.exists(file_impostazioni_audio):
         volume_musica = max(0, min(100, int(impostazioni_audio_salvate.get("volume_musica", 100))))
         volume_effetti = max(0, min(100, int(impostazioni_audio_salvate.get("volume_effetti", 100))))
         volume_generale = max(0, min(100, int(impostazioni_audio_salvate.get("volume_generale", 100))))
+ 
+        # Caricamento della visualizzazione dei numeri dei danni
+        valore_numeri_danno = impostazioni_audio_salvate.get(
+            "mostra_numeri_danno",
+            True
+        )
+
+        if isinstance(valore_numeri_danno, bool):
+            mostra_numeri_danno = valore_numeri_danno
 
     except (OSError, json.JSONDecodeError, ValueError, TypeError):
         pass
@@ -2299,7 +2323,8 @@ def salva_impostazioni_audio():
     impostazioni_audio = {
         "volume_musica": volume_musica,
         "volume_effetti": volume_effetti,
-        "volume_generale": volume_generale
+        "volume_generale": volume_generale,
+        "mostra_numeri_danno": mostra_numeri_danno
     }
 
     with open(file_impostazioni_audio, "w", encoding="utf-8") as file:
@@ -3107,6 +3132,9 @@ def azzera_stato_run(ritorno_hub=False):
     salute_nemici.clear()
     salute_nemici_speciali.clear()
 
+    # Rimozione dei numeri dei danni
+    numeri_danno.clear()
+
     # Rimozione dei proiettili
     proiettili_giocatore.clear()
     proiettili_ranged.clear()
@@ -3194,6 +3222,23 @@ while running:
     # Blocco del tempo durante la selezione dell'arma
     if schermata_selezione_arma:
         dt = 0
+
+    # Aggiornamento dei numeri dei danni
+    for numero in numeri_danno[:]:
+
+        # Riduzione del tempo di visualizzazione
+        numero["timer"] -= dt
+
+        # Movimento verso l'alto
+        numero["posizione"].y -= 35 * dt
+
+        # Rimozione dei numeri scaduti
+        if numero["timer"] <= 0:
+            numeri_danno.remove(numero)
+
+    # Rimozione dei numeri se la visualizzazione è disattivata
+    if not mostra_numeri_danno:
+        numeri_danno.clear()
 
     # Aggiornamento delle notifiche degli achievement
     if zona_corrente == "dungeon":
@@ -3317,7 +3362,12 @@ while running:
 
     # Pulsante per tornare dalle impostazioni
     rettangolo_indietro_impostazioni = pygame.Rect(
-        350, 443, 260, 52
+        350, 478, 260, 52
+    )
+
+    # Pulsante per attivare o disattivare i numeri dei danni
+    rettangolo_toggle_numeri_danno = pygame.Rect(
+        390, 438, 180, 34
     )
 
     # Barre di regolazione del volume
@@ -3421,8 +3471,20 @@ while running:
                     schermata_impostazioni = False
                     slider_audio_attivo = None
 
-                else:
+                # Attivazione o disattivazione dei numeri dei danni
+                elif rettangolo_toggle_numeri_danno.collidepoint(
+                    posizione_mouse_interfaccia
+                ):
+                    mostra_numeri_danno = not mostra_numeri_danno
 
+                    # Salvataggio della nuova impostazione
+                    salva_impostazioni_audio()
+
+                    # Rimozione dei numeri già presenti
+                    if not mostra_numeri_danno:
+                        numeri_danno.clear()
+
+                else:
                     # Controllo delle tre barre audio
                     for nome_slider, rettangolo_slider in [
                         ("musica", rettangolo_slider_musica),
@@ -5709,6 +5771,53 @@ while running:
     # Disegno dei suggerimenti sopra tutti gli elementi del mondo
     schermo = schermo_finestra
 
+    # Disegno dei numeri dei danni
+    if mostra_numeri_danno and zona_corrente == "dungeon":
+
+        # Creazione del carattere
+        font_danno = pygame.font.SysFont(
+            "arial",
+            round(22 * scala_mondo),
+            bold=True
+        )
+
+        for numero in numeri_danno:
+
+            # Conversione delle coordinate del mondo sullo schermo
+            posizione_schermo = (
+                round(
+                    (numero["posizione"].x - camera_x)
+                    * scala_mondo
+                ),
+                round(
+                    (numero["posizione"].y - camera_y)
+                    * scala_mondo
+                )
+            )
+
+            # Creazione del testo
+            testo_danno = font_danno.render(
+                str(numero["valore"]),
+                True,
+                (255, 255, 255)
+            )
+
+            # Dissolvenza progressiva
+            opacita = round(
+                255 * numero["timer"] / 0.8
+            )
+            testo_danno.set_alpha(opacita)
+
+            # Disegno centrato sulla posizione
+            rettangolo_danno = testo_danno.get_rect(
+                center=posizione_schermo
+            )
+
+            schermo.blit(
+                testo_danno,
+                rettangolo_danno
+            )
+
     # Suggerimento per interagire con gli oggetti dell'hub
     if zona_corrente == "hub":
 
@@ -6930,6 +7039,68 @@ while running:
                     )
                 )
 
+            # Nome dell'impostazione dei numeri dei danni
+            testo_numeri_danno = font_descrizione.render(
+                "Mostra numeri dei danni",
+                True,
+                (230, 230, 230)
+            )
+
+            schermo.blit(
+                testo_numeri_danno,
+                testo_numeri_danno.get_rect(
+                    center=(
+                        round(480 * scala_x),
+                        round(425 * scala_y)
+                    )
+                )
+            )
+
+            # Rettangolo del pulsante ridimensionato
+            rettangolo_toggle_disegno = pygame.Rect(
+                round(
+                    rettangolo_toggle_numeri_danno.x * scala_x
+                ),
+                round(
+                    rettangolo_toggle_numeri_danno.y * scala_y
+                ),
+                round(
+                    rettangolo_toggle_numeri_danno.width * scala_x
+                ),
+                round(
+                    rettangolo_toggle_numeri_danno.height * scala_y
+                )
+            )
+
+            # Colore in base allo stato
+            if mostra_numeri_danno:
+                colore_toggle = (65, 130, 75)
+                testo_toggle = "ON"
+            else:
+                colore_toggle = (100, 65, 65)
+                testo_toggle = "OFF"
+
+            # Disegno del pulsante
+            pygame.draw.rect(
+                schermo,
+                colore_toggle,
+                rettangolo_toggle_disegno,
+                border_radius=6
+            )
+
+            # Testo del pulsante
+            testo_toggle_render = font_valore_volume.render(
+                testo_toggle,
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_toggle_render,
+                testo_toggle_render.get_rect(
+                    center=rettangolo_toggle_disegno.center
+                )
+            )
 
             pulsanti_da_disegnare = [
                 ("INDIETRO", rettangolo_indietro_impostazioni)

@@ -1,5 +1,6 @@
 {
     "volume_musica": 0,
     "volume_effetti": 67,
-    "volume_generale": 50
+    "volume_generale": 50,
+    "mostra_numeri_danno": true
 }
