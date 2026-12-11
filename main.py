@@ -5233,6 +5233,85 @@ while running:
                 camera_y
             )
 
+    # Calcolo delle ombre proiettate dagli ostacoli
+    if zona_corrente == "dungeon":
+
+        # Pulizia della superficie delle ombre
+        overlay_ombre.fill((0, 0, 0, 0))
+
+        # Posizione della sorgente luminosa
+        sorgente_luce = pygame.Vector2(giocatore.center)
+
+        # Controllo dei muri dei chunk attivi
+        for chunk_x, chunk_y in chunk_attivi:
+
+            # Recupero della mappa del chunk
+            chunk = chunk_generati[(chunk_x, chunk_y)]
+
+            # Controllo di tutte le caselle
+            for riga in range(dimensione_chunk):
+                for colonna in range(dimensione_chunk):
+
+                    # Controllo della presenza di un muro
+                    if chunk[riga][colonna] == 1:
+
+                        # Rettangolo del muro
+                        muro = pygame.Rect(
+                            chunk_x * dimensione_chunk_pixel + colonna * tile_size,
+                            chunk_y * dimensione_chunk_pixel + riga * tile_size,
+                            tile_size,
+                            tile_size
+                        )
+
+                        # Calcolo dell'ombra del muro
+                        disegna_ombra_muro(
+                            overlay_ombre,
+                            muro,
+                            sorgente_luce,
+                            camera_x,
+                            camera_y
+                        )
+
+        # Controllo degli oggetti ambientali
+        for coordinate in chunk_attivi:
+
+            # Recupero degli oggetti del chunk
+            statue, fontane, librerie = oggetti_chunk[coordinate]
+
+            # Ombre delle statue
+            for statua in statue:
+
+                # Rettangolo grafico della statua
+                rettangolo_statua = crea_rettangolo_grafico(
+                    (statua.centerx, statua.bottom),
+                    texture_statua
+                )
+
+                # Calcolo dell'ombra
+                disegna_ombra_muro(
+                    overlay_ombre,
+                    rettangolo_statua,
+                    sorgente_luce,
+                    camera_x,
+                    camera_y
+                )
+
+            # Ombre delle fontane
+            for fontana in fontane:
+
+                rettangolo_fontana = crea_rettangolo_grafico(
+                    (fontana.centerx, fontana.bottom),
+                    texture_fontana
+                )
+
+                disegna_ombra_muro(
+                    overlay_ombre,
+                    rettangolo_fontana,
+                    sorgente_luce,
+                    camera_x,
+                    camera_y
+                )
+
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
 
