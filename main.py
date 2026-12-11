@@ -1837,6 +1837,290 @@ def salva_impostazioni_audio():
     with open(file_impostazioni_audio, "w", encoding="utf-8") as file:
         json.dump(impostazioni_audio, file, indent=4)
 
+
+# Percorso del file degli achievement
+file_achievement = "achievement.json"
+
+# Achievement già sbloccati
+achievement_sbloccati = set()
+
+# Caricamento degli achievement salvati
+if os.path.exists(file_achievement):
+
+    try:
+        with open(file_achievement, "r", encoding="utf-8") as file:
+            dati_achievement = json.load(file)
+
+        # Controllo del formato dei dati
+        if isinstance(dati_achievement, list):
+            achievement_sbloccati = {
+                identificativo
+                for identificativo in dati_achievement
+                if isinstance(identificativo, str)
+            }
+
+    except (OSError, json.JSONDecodeError):
+        achievement_sbloccati = set()
+
+
+# Funzione per salvare gli achievement
+def salva_achievement():
+
+    with open(file_achievement, "w", encoding="utf-8") as file:
+        json.dump(
+            sorted(achievement_sbloccati),
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
+
+
+# Funzione per sbloccare un achievement
+def sblocca_achievement(identificativo):
+
+    # Controllo che non sia già stato sbloccato
+    if identificativo in achievement_sbloccati:
+        return False
+
+    # Aggiunta dell'achievement
+    achievement_sbloccati.add(identificativo)
+
+    # Salvataggio immediato
+    salva_achievement()
+
+    return True
+
+
+# Catalogo completo degli achievement
+achievement_disponibili = [
+
+    # PROGRESSIONE
+    {
+        "id": "principiante",
+        "nome": "Principiante",
+        "categoria": "Progressione",
+        "descrizione": "Raggiungi il livello 5.",
+        "obiettivo": 5,
+        "icona": "assets/images/achievements/principiante.png"
+    },
+    {
+        "id": "in_crescita",
+        "nome": "In crescita",
+        "categoria": "Progressione",
+        "descrizione": "Raggiungi il livello 10.",
+        "obiettivo": 10,
+        "icona": "assets/images/achievements/in_crescita.png"
+    },
+    {
+        "id": "veterano",
+        "nome": "Veterano",
+        "categoria": "Progressione",
+        "descrizione": "Raggiungi il livello 20.",
+        "obiettivo": 20,
+        "icona": "assets/images/achievements/veterano.png"
+    },
+    {
+        "id": "leggenda",
+        "nome": "Leggenda",
+        "categoria": "Progressione",
+        "descrizione": "Raggiungi il livello 30.",
+        "obiettivo": 30,
+        "icona": "assets/images/achievements/leggenda.png"
+    },
+    {
+        "id": "inarrestabile",
+        "nome": "Inarrestabile",
+        "categoria": "Progressione",
+        "descrizione": "Raggiungi il livello 40.",
+        "obiettivo": 40,
+        "icona": "assets/images/achievements/inarrestabile.png"
+    },
+    {
+        "id": "oltre_ogni_limite",
+        "nome": "Oltre ogni limite",
+        "categoria": "Progressione",
+        "descrizione": "Raggiungi il livello 50.",
+        "obiettivo": 50,
+        "icona": "assets/images/achievements/oltre_ogni_limite.png"
+    },
+
+    # COMBATTIMENTO
+    {
+        "id": "primo_sangue",
+        "nome": "Primo sangue",
+        "categoria": "Combattimento",
+        "descrizione": "Uccidi il tuo primo nemico.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/primo_sangue.png"
+    },
+    {
+        "id": "sterminatore",
+        "nome": "Sterminatore",
+        "categoria": "Combattimento",
+        "descrizione": "Uccidi 100 nemici.",
+        "obiettivo": 100,
+        "icona": "assets/images/achievements/sterminatore.png"
+    },
+    {
+        "id": "carneficina",
+        "nome": "Carneficina",
+        "categoria": "Combattimento",
+        "descrizione": "Uccidi 1.000 nemici.",
+        "obiettivo": 1000,
+        "icona": "assets/images/achievements/carneficina.png"
+    },
+    {
+        "id": "apocalisse",
+        "nome": "Apocalisse",
+        "categoria": "Combattimento",
+        "descrizione": "Uccidi 10.000 nemici.",
+        "obiettivo": 10000,
+        "icona": "assets/images/achievements/apocalisse.png"
+    },
+    {
+        "id": "cacciatore",
+        "nome": "Cacciatore",
+        "categoria": "Combattimento",
+        "descrizione": "Uccidi 100 nemici speciali.",
+        "obiettivo": 100,
+        "icona": "assets/images/achievements/cacciatore.png"
+    },
+    {
+        "id": "nemmeno_un_superstite",
+        "nome": "Nemmeno un superstite",
+        "categoria": "Combattimento",
+        "descrizione": "Uccidi 500 nemici in una singola run.",
+        "obiettivo": 500,
+        "icona": "assets/images/achievements/nemmeno_un_superstite.png"
+    },
+
+    # SOPRAVVIVENZA
+    {
+        "id": "sopravvissuto",
+        "nome": "Sopravvissuto",
+        "categoria": "Sopravvivenza",
+        "descrizione": "Completa la tua prima run.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/sopravvissuto.png"
+    },
+    {
+        "id": "ancora_in_piedi",
+        "nome": "Ancora in piedi",
+        "categoria": "Sopravvivenza",
+        "descrizione": "Sopravvivi per 5 minuti.",
+        "obiettivo": 300,
+        "icona": "assets/images/achievements/ancora_in_piedi.png"
+    },
+    {
+        "id": "resistenza",
+        "nome": "Resistenza",
+        "categoria": "Sopravvivenza",
+        "descrizione": "Sopravvivi per 10 minuti.",
+        "obiettivo": 600,
+        "icona": "assets/images/achievements/resistenza.png"
+    },
+    {
+        "id": "ultimo_respiro",
+        "nome": "Ultimo respiro",
+        "categoria": "Sopravvivenza",
+        "descrizione": "Raggiungi il minuto 20.",
+        "obiettivo": 1200,
+        "icona": "assets/images/achievements/ultimo_respiro.png"
+    },
+    {
+        "id": "vittoria_perfetta",
+        "nome": "Vittoria perfetta",
+        "categoria": "Sopravvivenza",
+        "descrizione": "Completa una run senza morire.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/vittoria_perfetta.png"
+    },
+
+    # OGGETTI E RACCOLTA
+    {
+        "id": "collezionista",
+        "nome": "Collezionista",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli 100 sfere EXP.",
+        "obiettivo": 100,
+        "icona": "assets/images/achievements/collezionista.png"
+    },
+    {
+        "id": "accumulatore",
+        "nome": "Accumulatore",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli 1.000 sfere EXP.",
+        "obiettivo": 1000,
+        "icona": "assets/images/achievements/accumulatore.png"
+    },
+    {
+        "id": "una_calamita_tira_laltra",
+        "nome": "Una calamita tira l'altra",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli la tua prima calamita.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/una_calamita_tira_laltra.png"
+    },
+    {
+        "id": "magnetismo",
+        "nome": "Magnetismo",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli 10 calamite.",
+        "obiettivo": 10,
+        "icona": "assets/images/achievements/magnetismo.png"
+    },
+    {
+        "id": "attrazione_fatale",
+        "nome": "Attrazione fatale",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli 50 calamite.",
+        "obiettivo": 50,
+        "icona": "assets/images/achievements/attrazione_fatale.png"
+    },
+
+    # ACHIEVEMENT PARTICOLARI
+    {
+        "id": "benvenuto_all_inferno",
+        "nome": "Benvenuto all'inferno",
+        "categoria": "Particolari",
+        "descrizione": "Muori per la prima volta.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/benvenuto_all_inferno.png"
+    },
+    {
+        "id": "non_era_giornata",
+        "nome": "Non era giornata",
+        "categoria": "Particolari",
+        "descrizione": "Muori entro il primo minuto di una run.",
+        "obiettivo": 60,
+        "icona": "assets/images/achievements/non_era_giornata.png"
+    },
+    {
+        "id": "prima_grande_minaccia",
+        "nome": "La prima grande minaccia",
+        "categoria": "Particolari",
+        "descrizione": "Sconfiggi il primo miniboss.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/prima_grande_minaccia.png"
+    },
+    {
+        "id": "cacciatore_di_taglie",
+        "nome": "Cacciatore di taglie",
+        "categoria": "Particolari",
+        "descrizione": "Sconfiggi entrambi i miniboss.",
+        "obiettivo": 2,
+        "icona": "assets/images/achievements/cacciatore_di_taglie.png"
+    },
+    {
+        "id": "fine_dei_giochi",
+        "nome": "Fine dei giochi",
+        "categoria": "Particolari",
+        "descrizione": "Sconfiggi il boss finale.",
+        "obiettivo": 1,
+        "icona": "assets/images/achievements/fine_dei_giochi.png"
+    }
+]
+
 # Slider audio attualmente trascinato
 slider_audio_attivo = None
 
