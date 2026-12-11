@@ -1979,7 +1979,8 @@ statistiche_achievement = {
     "uccisioni_totali": 0,
     "uccisioni_speciali": 0,
     "sfere_exp_raccolte": 0,
-    "calamite_raccolte": 0
+    "calamite_raccolte": 0,
+    "pozioni_raccolte": 0
 }
 
 # Caricamento dei dati salvati
@@ -2716,6 +2717,9 @@ def azzera_stato_run(ritorno_hub=False):
 
     # Rimozione delle calamite
     calamite.clear()
+
+    # Rimozione delle pozioni
+    pozioni.clear()
 
     # Disattivazione dell'effetto della calamita
     calamita_attiva = False
@@ -4363,6 +4367,31 @@ while running:
                     # Attivazione dell'effetto
                     calamita_attiva = True
 
+            # Controllo di tutte le pozioni presenti
+            for pozione in pozioni[:]:
+
+                # Calcolo della distanza dal giocatore
+                distanza_pozione = posizione_centro_giocatore.distance_to(
+                    pozione["posizione"]
+                )
+
+                # Controllo della raccolta della pozione
+                if distanza_pozione <= raggio_raccolta_exp:
+
+                    # Rimozione della pozione raccolta
+                    pozioni.remove(pozione)
+
+                    # Cura di 30 HP
+                    salute_giocatore = min(
+                        salute_giocatore + 30,
+                        salute_massima
+                    )
+
+                    # Conteggio permanente delle pozioni raccolte
+                    pozioni_raccolte = incrementa_statistica(
+                        "pozioni_raccolte"
+                    )
+
             # Controllo di tutte le sfere EXP presenti
             for sfera in sfere_exp[:]:
 
@@ -4835,6 +4864,29 @@ while running:
                     rettangolo_calamita.bottom,
                     texture_calamita,
                     rettangolo_calamita
+                ))
+
+    # Aggiunta delle pozioni agli elementi da disegnare
+    if zona_corrente == "dungeon":
+
+        for pozione in pozioni:
+
+            # Creazione del rettangolo grafico
+            rettangolo_pozione = texture_pozione.get_rect(
+                center=(
+                    round(pozione["posizione"].x),
+                    round(pozione["posizione"].y)
+                )
+            )
+
+            # Disegno soltanto delle pozioni visibili
+            if rettangolo_pozione.colliderect(schermo_visibile):
+
+                # Aggiunta alla lista degli elementi da disegnare
+                elementi_disegno.append((
+                    rettangolo_pozione.bottom,
+                    texture_pozione,
+                    rettangolo_pozione
                 ))
 
     # Aggiunta dei proiettili agli elementi da disegnare
