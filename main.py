@@ -1941,6 +1941,15 @@ file_achievement = "achievement.json"
 # Achievement già sbloccati
 achievement_sbloccati = set()
 
+# Coda delle notifiche degli achievement
+notifiche_achievement = []
+
+# Achievement attualmente mostrato
+notifica_achievement_corrente = None
+
+# Tempo rimanente della notifica
+timer_notifica_achievement = 0
+
 # Statistiche permanenti utilizzate dagli achievement
 statistiche_achievement = {
     "uccisioni_totali": 0,
@@ -2022,7 +2031,6 @@ def incrementa_statistica(nome, quantita=1):
 
     return statistiche_achievement[nome]
 
-
 # Funzione per sbloccare un achievement
 def sblocca_achievement(identificativo):
 
@@ -2036,8 +2044,21 @@ def sblocca_achievement(identificativo):
     # Salvataggio immediato
     salva_achievement()
 
-    return True
+    # Recupero dei dati dell'achievement
+    achievement = next(
+        (
+            elemento
+            for elemento in achievement_disponibili
+            if elemento["id"] == identificativo
+        ),
+        None
+    )
 
+    # Aggiunta della notifica alla coda
+    if achievement is not None:
+        notifiche_achievement.append(achievement)
+
+    return True
 
 # Recupero dei contatori permanenti
 uccisioni_totali = statistiche_achievement["uccisioni_totali"]
