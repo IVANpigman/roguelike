@@ -1794,6 +1794,9 @@ overlay_alta = pygame.transform.smoothscale(
 # Stato della schermata di selezione dell'arma
 schermata_selezione_arma = False
 
+# Stato della schermata degli achievement
+schermata_achievement = False
+
 # Stato della schermata di pausa
 schermata_pausa = False
 
@@ -2294,7 +2297,13 @@ while running:
         musica_corrente = "hub"
 
     # Blocco del tempo durante le schermate
-    if schermata_selezione_arma or schermata_pausa or schermata_level_up:
+    if (
+        schermata_selezione_arma
+        or schermata_pausa
+        or schermata_level_up
+        or schermata_achievement
+    ):
+
         dt = 0
 
     # Blocco del tempo durante la selezione dell'arma
@@ -2794,6 +2803,10 @@ while running:
                 elif schermata_selezione_arma:
                     schermata_selezione_arma = False
 
+                # Chiusura della schermata degli achievement
+                elif schermata_achievement:
+                    schermata_achievement = False
+
                 # Apertura o chiusura della pausa
                 elif not gioco_terminato:
                     schermata_pausa = not schermata_pausa
@@ -2809,10 +2822,11 @@ while running:
                 # Reset completo e ritorno all'hub
                 azzera_stato_run(ritorno_hub=True)
 
-        # Interazione con il portale e attivazione del dash
+        # Interazione con gli oggetti e attivazione del dash
         if (evento.type == pygame.KEYDOWN
             and not schermata_selezione_arma
-            and not schermata_pausa):
+            and not schermata_pausa
+            and not schermata_achievement):
 
             # Richiesta di attivazione del dash
             if evento.key == pygame.K_SPACE:
@@ -2830,6 +2844,15 @@ while running:
 
                         # Apertura della schermata di selezione dell'arma
                         schermata_selezione_arma = True
+
+                        # Blocco immediato del tempo
+                        dt = 0
+
+                    # Controllo della vicinanza alla bacheca
+                    elif giocatore.colliderect(bacheca_hub.inflate(100, 100)):
+
+                        # Apertura della schermata degli achievement
+                        schermata_achievement = True
 
                         # Blocco immediato del tempo
                         dt = 0
@@ -2882,8 +2905,12 @@ while running:
         # Annullamento di eventuali richieste di dash
         richiesta_dash = False
 
-    # Aggiornamenti del gioco disattivati durante la pausa
-    if not schermata_pausa and not schermata_level_up:
+    # Aggiornamenti del gioco disattivati durante le schermate
+    if (
+        not schermata_pausa
+        and not schermata_level_up
+        and not schermata_achievement
+    ):
 
         # Rigenerazione passiva della salute
         if (
@@ -4520,6 +4547,9 @@ while running:
         # Controllo della vicinanza alla cassa
         area_interazione_cassa = cassa_hub.inflate(100, 100)
 
+        # Controllo della vicinanza alla bacheca
+        area_interazione_bacheca = bacheca_hub.inflate(100, 100)
+
         if giocatore.colliderect(area_interazione_cassa):
 
             disegna_suggerimento_interazione(
@@ -4527,6 +4557,16 @@ while running:
                 (
                     round((cassa_hub.centerx - camera_x) * scala_mondo),
                     round((cassa_hub.top - camera_y - 25) * scala_mondo)
+                )
+            )
+
+        elif giocatore.colliderect(area_interazione_bacheca):
+
+            disegna_suggerimento_interazione(
+                "Premi E per consultare",
+                (
+                    round((bacheca_hub.centerx - camera_x) * scala_mondo),
+                    round((bacheca_hub.top - camera_y - 25) * scala_mondo)
                 )
             )
 
@@ -5023,6 +5063,112 @@ while running:
             testo_chiudi,
             testo_chiudi.get_rect(
                 center=rettangolo_chiudi_disegno.center
+            )
+        )
+
+    # Schermata degli achievement
+    if schermata_achievement:
+
+        # Fattore di ridimensionamento dell'interfaccia
+        scala_ui = min(scala_x, scala_y)
+
+        # Oscuramento dello schermo
+        overlay_achievement = pygame.Surface(
+            (larg, alt),
+            pygame.SRCALPHA
+        )
+
+        overlay_achievement.fill((0, 0, 0, 190))
+        schermo.blit(overlay_achievement, (0, 0))
+
+        # Pannello principale
+        pannello_achievement = pygame.Rect(
+            round(80 * scala_x),
+            round(60 * scala_y),
+            round(800 * scala_x),
+            round(520 * scala_y)
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (30, 30, 40),
+            pannello_achievement,
+            border_radius=12
+        )
+
+        # Bordo del pannello
+        pygame.draw.rect(
+            schermo,
+            (180, 160, 110),
+            pannello_achievement,
+            max(1, round(3 * scala_ui)),
+            border_radius=12
+        )
+
+        # Titolo della schermata
+        font_titolo_achievement = pygame.font.SysFont(
+            "arial",
+            round(36 * scala_ui),
+            bold=True
+        )
+
+        testo_titolo_achievement = font_titolo_achievement.render(
+            "BACHECA DEGLI ACHIEVEMENT",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_titolo_achievement,
+            testo_titolo_achievement.get_rect(
+                center=(
+                    larg // 2,
+                    round(115 * scala_y)
+                )
+            )
+        )
+
+        # Testo introduttivo
+        font_testo_achievement = pygame.font.SysFont(
+            "arial",
+            round(23 * scala_ui)
+        )
+
+        testo_introduttivo = font_testo_achievement.render(
+            "Consulta i tuoi obiettivi e scopri come completarli.",
+            True,
+            (210, 210, 210)
+        )
+
+        schermo.blit(
+            testo_introduttivo,
+            testo_introduttivo.get_rect(
+                center=(
+                    larg // 2,
+                    round(170 * scala_y)
+                )
+            )
+        )
+
+        # Indicazione per chiudere la schermata
+        font_chiusura_achievement = pygame.font.SysFont(
+            "arial",
+            round(20 * scala_ui)
+        )
+
+        testo_chiusura_achievement = font_chiusura_achievement.render(
+            "Premi ESC per tornare all'hub",
+            True,
+            (180, 180, 180)
+        )
+
+        schermo.blit(
+            testo_chiusura_achievement,
+            testo_chiusura_achievement.get_rect(
+                center=(
+                    larg // 2,
+                    round(545 * scala_y)
+                )
             )
         )
 
