@@ -2279,6 +2279,32 @@ achievement_disponibili = [
         "icona": "assets/images/achievements/attrazione_fatale.png"
     },
 
+    # ACHIEVEMENT DELLE POZIONI
+    {
+        "id": "prima_pozione",
+        "nome": "Prima pozione",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli la tua prima pozione.",
+        "obiettivo": 1,
+        "icona": "assets/images/pozione.png"
+    },
+    {
+        "id": "scorta_medica",
+        "nome": "Scorta medica",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli 10 pozioni.",
+        "obiettivo": 10,
+        "icona": "assets/images/pozione.png"
+    },
+    {
+        "id": "alchimista",
+        "nome": "Alchimista",
+        "categoria": "Oggetti e raccolta",
+        "descrizione": "Raccogli 50 pozioni.",
+        "obiettivo": 50,
+        "icona": "assets/images/pozione.png"
+    },
+
     # ACHIEVEMENT PARTICOLARI
     {
         "id": "benvenuto_all_inferno",
@@ -4391,6 +4417,16 @@ while running:
                     pozioni_raccolte = incrementa_statistica(
                         "pozioni_raccolte"
                     )
+
+                    # Controllo degli achievement delle pozioni
+                    if pozioni_raccolte >= 1:
+                        sblocca_achievement("prima_pozione")
+
+                    if pozioni_raccolte >= 10:
+                        sblocca_achievement("scorta_medica")
+
+                    if pozioni_raccolte >= 50:
+                        sblocca_achievement("alchimista")
 
             # Controllo di tutte le sfere EXP presenti
             for sfera in sfere_exp[:]:
