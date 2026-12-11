@@ -411,6 +411,13 @@ def disegna_ombra_muro(
                 muro.y + y
             )
 
+            # Individuazione della posizione rispetto al centro
+            posizione_relativa = punto - centro_muro
+
+            # Controllo se il punto si trova sul lato opposto alla luce
+            if posizione_relativa.dot(direzione) < 0:
+                continue
+
             # Aggiunta del punto originale
             punti_ombra.append((punto.x, punto.y))
 
