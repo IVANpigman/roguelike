@@ -2019,6 +2019,35 @@ overlay_ombre = pygame.Surface(
     pygame.SRCALPHA
 )
 
+# Maschera per limitare le ombre alla zona illuminata
+maschera_ombre = pygame.Surface(
+    (larg, alt),
+    pygame.SRCALPHA
+)
+
+# Inizializzazione della maschera
+maschera_ombre.fill((255, 255, 255, 0))
+
+# Creazione del gradiente circolare
+for passaggio in range(250, 0, -1):
+
+    # Raggio del cerchio corrente
+    raggio = round(
+        raggio_luce * scala_mondo * passaggio / 250
+    )
+
+    # Intensità dell'ombra
+    trasparenza = int(
+        255 * (250 - passaggio) / 249
+    )
+
+    pygame.draw.circle(
+        maschera_ombre,
+        (255, 255, 255, trasparenza),
+        (larg // 2, alt // 2),
+        raggio
+    )
+
 # Stato della schermata di selezione dell'arma
 schermata_selezione_arma = False
 
@@ -5405,6 +5434,14 @@ while running:
     # Disegno delle ombre proiettate dagli ostacoli
     if zona_corrente == "dungeon":
 
+        # Limitazione delle ombre alla zona illuminata
+        overlay_ombre.blit(
+            maschera_ombre,
+            (0, 0),
+            special_flags=pygame.BLEND_RGBA_MULT
+        )
+
+        # Disegno delle ombre
         schermo_finestra.blit(
             overlay_ombre,
             (0, 0)
