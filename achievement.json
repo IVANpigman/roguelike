@@ -1,4 +1,10 @@
-[
-    "primo_sangue",
-    "principiante"
-]
+{
+    "sbloccati": [
+        "primo_sangue",
+        "principiante"
+    ],
+    "statistiche": {
+        "uccisioni_totali": 1,
+        "uccisioni_speciali": 0
+    }
+}

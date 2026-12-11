@@ -909,7 +909,7 @@ def infliggi_danno_nemico(nemico, danno):
             sblocca_achievement("primo_sangue")
 
             # Aggiornamento dei contatori delle eliminazioni
-            uccisioni_totali += 1
+            uccisioni_totali = incrementa_statistica("uccisioni_totali")
             uccisioni_run += 1
 
             # Controllo degli achievement per le eliminazioni
@@ -966,8 +966,8 @@ def infliggi_danno_nemico(nemico, danno):
         if salute_nemici_speciali[identificativo] <= 0:
 
             # Aggiornamento dei contatori delle eliminazioni
-            uccisioni_totali += 1
-            uccisioni_speciali += 1
+            uccisioni_totali = incrementa_statistica("uccisioni_totali")
+            uccisioni_speciali = incrementa_statistica("uccisioni_speciali")
             uccisioni_run += 1
 
             # Controllo degli achievement per le eliminazioni
@@ -1885,42 +1885,90 @@ def salva_impostazioni_audio():
     with open(file_impostazioni_audio, "w", encoding="utf-8") as file:
         json.dump(impostazioni_audio, file, indent=4)
 
-
 # Percorso del file degli achievement
 file_achievement = "achievement.json"
 
 # Achievement già sbloccati
 achievement_sbloccati = set()
 
-# Caricamento degli achievement salvati
+# Statistiche permanenti utilizzate dagli achievement
+statistiche_achievement = {
+    "uccisioni_totali": 0,
+    "uccisioni_speciali": 0
+}
+
+# Caricamento dei dati salvati
 if os.path.exists(file_achievement):
 
     try:
         with open(file_achievement, "r", encoding="utf-8") as file:
             dati_achievement = json.load(file)
 
-        # Controllo del formato dei dati
+        # Compatibilità con il vecchio formato del salvataggio
         if isinstance(dati_achievement, list):
+
             achievement_sbloccati = {
                 identificativo
                 for identificativo in dati_achievement
                 if isinstance(identificativo, str)
             }
 
+        # Caricamento del nuovo formato
+        elif isinstance(dati_achievement, dict):
+
+            elenco_sbloccati = dati_achievement.get("sbloccati", [])
+
+            if isinstance(elenco_sbloccati, list):
+                achievement_sbloccati = {
+                    identificativo
+                    for identificativo in elenco_sbloccati
+                    if isinstance(identificativo, str)
+                }
+
+            statistiche_salvate = dati_achievement.get("statistiche", {})
+
+            if isinstance(statistiche_salvate, dict):
+
+                for nome in statistiche_achievement:
+
+                    valore = statistiche_salvate.get(nome, 0)
+
+                    if isinstance(valore, int) and not isinstance(valore, bool) and valore >= 0:
+                        statistiche_achievement[nome] = valore
+
     except (OSError, json.JSONDecodeError):
         achievement_sbloccati = set()
 
-
-# Funzione per salvare gli achievement
+# Funzione per salvare gli achievement e le statistiche
 def salva_achievement():
+
+    dati_achievement = {
+        "sbloccati": sorted(achievement_sbloccati),
+        "statistiche": statistiche_achievement
+    }
 
     with open(file_achievement, "w", encoding="utf-8") as file:
         json.dump(
-            sorted(achievement_sbloccati),
+            dati_achievement,
             file,
             indent=4,
             ensure_ascii=False
         )
+
+# Funzione per registrare una statistica
+def incrementa_statistica(nome, quantita=1):
+
+    # Creazione della statistica, se non esiste
+    if nome not in statistiche_achievement:
+        statistiche_achievement[nome] = 0
+
+    # Aggiornamento del valore
+    statistiche_achievement[nome] += quantita
+
+    # Salvataggio immediato
+    salva_achievement()
+
+    return statistiche_achievement[nome]
 
 
 # Funzione per sbloccare un achievement
@@ -1938,9 +1986,10 @@ def sblocca_achievement(identificativo):
 
     return True
 
-# Contatori permanenti delle eliminazioni
-uccisioni_totali = 0
-uccisioni_speciali = 0
+
+# Recupero dei contatori permanenti
+uccisioni_totali = statistiche_achievement["uccisioni_totali"]
+uccisioni_speciali = statistiche_achievement["uccisioni_speciali"]
 
 # Contatore delle eliminazioni nella run corrente
 uccisioni_run = 0
@@ -2531,7 +2580,7 @@ def azzera_stato_run(ritorno_hub=False):
 
     # Azzeramento delle eliminazioni della run
     uccisioni_run = 0
-    
+
     livello_giocatore = 1
     esperienza_giocatore = 0
     esperienza_necessaria = 100
