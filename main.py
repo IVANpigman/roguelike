@@ -101,6 +101,7 @@ texture_fontana_usata = pygame.image.load("assets/images/fontana_usata.png").con
 texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola.png").convert_alpha()
 texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
 texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
+texture_calamita = pygame.image.load("assets/images/calamita.png").convert_alpha()
 
 # Conservazione delle texture originali ad alta risoluzione
 texture_originali = {
@@ -130,7 +131,8 @@ texture_originali = {
     "fontana_usata": texture_fontana_usata,
     "proiettile_pistola": texture_proiettile_pistola,
     "exp": texture_exp,
-    "exp_grande": texture_exp_grande
+    "exp_grande": texture_exp_grande,
+    "calamita": texture_calamita
 }
 
 # Cache delle texture ridimensionate per il rendering
@@ -190,6 +192,7 @@ texture_fontana_usata = pygame.transform.smoothscale(texture_fontana_usata, (96,
 texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pistola, (20, 20))
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
+texture_calamita = pygame.transform.smoothscale(texture_calamita, (32, 32))
 
 # Associazione tra texture ridimensionate e texture originali
 texture_originali_render = {
@@ -213,7 +216,8 @@ texture_originali_render = {
     id(texture_exp): "exp",
     id(texture_exp_grande): "exp_grande",
     id(texture_proiettile): "proiettile",
-    id(texture_proiettile_pistola): "proiettile_pistola"
+    id(texture_proiettile_pistola): "proiettile_pistola",
+    id(texture_calamita): "calamita"
 }
 
 # Varianti della texture del pavimento
@@ -831,6 +835,17 @@ def crea_sfera_exp(nemico, quantita):
         "texture": texture
     })
 
+# Funzione per generare il drop della calamita
+def crea_drop_calamita(nemico):
+
+    # Probabilità di drop dell'1%
+    if random.random() < 0.01:
+
+        # Creazione della calamita nella posizione del nemico
+        calamite.append({
+            "posizione": pygame.Vector2(nemico.center)
+        })
+
 # Funzione per infliggere danno a un nemico
 def infliggi_danno_nemico(nemico, danno):
 
@@ -882,6 +897,9 @@ def infliggi_danno_nemico(nemico, danno):
         # Controllo della morte
         if salute_nemici[identificativo] <= 0:
 
+            # Controllo del drop della calamita
+            crea_drop_calamita(nemico)
+
             # Rimozione del nemico dalla lista corretta
             if nemico in nemici:
 
@@ -918,6 +936,9 @@ def infliggi_danno_nemico(nemico, danno):
 
         # Controllo della morte
         if salute_nemici_speciali[identificativo] <= 0:
+
+            # Controllo del drop della calamita
+            crea_drop_calamita(nemico)
 
             # Rimozione dalla lista corretta
             if nemico in miniboss1:
@@ -1498,6 +1519,9 @@ raggio_raccolta_exp = raggio_raccolta_exp_base
 
 # Sfere di esperienza presenti nel dungeon
 sfere_exp = []
+
+# Calamite presenti nel dungeon
+calamite = []
 
 # Controllo della generazione dei nemici speciali
 miniboss1_generato = False
@@ -2168,6 +2192,9 @@ def azzera_stato_run(ritorno_hub=False):
 
     # Rimozione delle sfere EXP
     sfere_exp.clear()
+
+    # Rimozione delle calamite
+    calamite.clear()
 
     # Rimozione dei nemici
     nemici.clear()
@@ -4043,6 +4070,28 @@ while running:
                     rettangolo_sfera
                 ))
 
+    # Aggiunta delle calamite agli elementi da disegnare
+    if zona_corrente == "dungeon":
+
+        for calamita in calamite:
+
+            # Creazione del rettangolo grafico
+            rettangolo_calamita = texture_calamita.get_rect(
+                center=(
+                    round(calamita["posizione"].x),
+                    round(calamita["posizione"].y)
+                )
+            )
+
+            # Disegno soltanto delle calamite visibili
+            if rettangolo_calamita.colliderect(schermo_visibile):
+
+                # Aggiunta alla lista degli elementi da disegnare
+                elementi_disegno.append((
+                    rettangolo_calamita.bottom,
+                    texture_calamita,
+                    rettangolo_calamita
+                ))
 
     # Aggiunta dei proiettili agli elementi da disegnare
     if zona_corrente == "dungeon":
