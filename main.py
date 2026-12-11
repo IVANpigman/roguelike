@@ -1902,7 +1902,7 @@ carte_disponibili = [
     {
         "id": "raggio_exp",
         "nome": "Raccolta EXP",
-        "descrizione": "Aumenta il raggio di raccolta dell'esperienza.",
+        "descrizione": "Aumenta il raggio di raccolta di EXP e calamite.",
         "valori": {
             "Comune": 10,
             "Rara": 20,
@@ -3722,7 +3722,7 @@ while running:
                 )
 
                 # Controllo della raccolta della calamita
-                if distanza_calamita <= 35:
+                if distanza_calamita <= raggio_raccolta_exp:
 
                     # Rimozione della calamita raccolta
                     calamite.remove(calamita)
