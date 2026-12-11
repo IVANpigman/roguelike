@@ -2286,7 +2286,7 @@ achievement_disponibili = [
         "categoria": "Oggetti e raccolta",
         "descrizione": "Raccogli la tua prima pozione.",
         "obiettivo": 1,
-        "icona": "assets/images/pozione.png"
+        "icona": "assets/images/achievements/prima_pozione.png"
     },
     {
         "id": "scorta_medica",
@@ -2294,7 +2294,7 @@ achievement_disponibili = [
         "categoria": "Oggetti e raccolta",
         "descrizione": "Raccogli 10 pozioni.",
         "obiettivo": 10,
-        "icona": "assets/images/pozione.png"
+        "icona": "assets/images/achievements/scorta_medica.png"
     },
     {
         "id": "alchimista",
@@ -2302,7 +2302,7 @@ achievement_disponibili = [
         "categoria": "Oggetti e raccolta",
         "descrizione": "Raccogli 50 pozioni.",
         "obiettivo": 50,
-        "icona": "assets/images/pozione.png"
+        "icona": "assets/images/achievements/alchimista.png"
     },
 
     # ACHIEVEMENT PARTICOLARI
