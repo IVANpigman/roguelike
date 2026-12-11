@@ -1797,6 +1797,12 @@ schermata_selezione_arma = False
 # Stato della schermata degli achievement
 schermata_achievement = False
 
+# Prima posizione visualizzata nella lista degli achievement
+indice_scroll_achievement = 0
+
+# Numero di achievement visibili contemporaneamente
+achievement_visibili = 6
+
 # Stato della schermata di pausa
 schermata_pausa = False
 
@@ -2695,6 +2701,21 @@ while running:
 
     # Gestione degli eventi
     for evento in pygame.event.get():
+
+        # Scorrimento della lista degli achievement
+        if evento.type == pygame.MOUSEWHEEL and schermata_achievement:
+
+            # Calcolo della nuova posizione
+            indice_scroll_achievement -= evento.y
+
+            # Limiti dello scorrimento
+            indice_scroll_achievement = max(
+                0,
+                min(
+                    len(achievement_disponibili) - achievement_visibili,
+                    indice_scroll_achievement
+                )
+            )
 
         if evento.type == pygame.QUIT:
             running = False
@@ -5433,6 +5454,246 @@ while running:
                 )
             )
         )
+
+        # Conteggio degli achievement completati
+        numero_achievement_completati = len(achievement_sbloccati)
+
+        # Testo del conteggio
+        font_conteggio_achievement = pygame.font.SysFont(
+            "arial",
+            round(19 * scala_ui),
+            bold=True
+        )
+
+        testo_conteggio_achievement = font_conteggio_achievement.render(
+            f"Completati: {numero_achievement_completati}/{len(achievement_disponibili)}",
+            True,
+            (230, 195, 110)
+        )
+
+        schermo.blit(
+            testo_conteggio_achievement,
+            testo_conteggio_achievement.get_rect(
+                center=(
+                    larg // 2,
+                    round(198 * scala_y)
+                )
+            )
+        )
+
+
+        # Area dedicata alla lista degli achievement
+        area_lista_achievement = pygame.Rect(
+            round(100 * scala_x),
+            round(220 * scala_y),
+            round(760 * scala_x),
+            round(288 * scala_y)
+        )
+
+        # Conservazione dell'area di disegno precedente
+        clip_precedente = schermo.get_clip()
+
+        # Limitazione del disegno all'area della lista
+        schermo.set_clip(area_lista_achievement)
+
+        # Font dei nomi
+        font_nome_achievement = pygame.font.SysFont(
+            "arial",
+            round(17 * scala_ui),
+            bold=True
+        )
+
+        # Font delle descrizioni
+        font_descrizione_achievement = pygame.font.SysFont(
+            "arial",
+            round(14 * scala_ui)
+        )
+
+        # Font delle categorie e degli stati
+        font_stato_achievement = pygame.font.SysFont(
+            "arial",
+            round(13 * scala_ui),
+            bold=True
+        )
+
+        # Disegno degli achievement visibili
+        for indice in range(
+            indice_scroll_achievement,
+            min(
+                indice_scroll_achievement + achievement_visibili,
+                len(achievement_disponibili)
+            )
+        ):
+
+            # Recupero dell'achievement
+            achievement = achievement_disponibili[indice]
+
+            # Controllo dello stato
+            completato = achievement["id"] in achievement_sbloccati
+
+            # Posizione della riga
+            posizione_y = (
+                220
+                + (indice - indice_scroll_achievement) * 48
+            )
+
+            # Rettangolo della riga
+            rettangolo_achievement = pygame.Rect(
+                round(100 * scala_x),
+                round(posizione_y * scala_y),
+                round(760 * scala_x),
+                round(44 * scala_y)
+            )
+
+            # Colore della riga
+            if completato:
+                colore_sfondo = (45, 75, 55)
+                colore_bordo = (115, 180, 110)
+                colore_testo = (255, 255, 255)
+                colore_stato = (145, 220, 135)
+
+            else:
+                colore_sfondo = (45, 45, 58)
+                colore_bordo = (85, 85, 100)
+                colore_testo = (220, 220, 220)
+                colore_stato = (175, 175, 185)
+
+            # Sfondo della riga
+            pygame.draw.rect(
+                schermo,
+                colore_sfondo,
+                rettangolo_achievement,
+                border_radius=6
+            )
+
+            # Bordo della riga
+            pygame.draw.rect(
+                schermo,
+                colore_bordo,
+                rettangolo_achievement,
+                max(1, round(2 * scala_ui)),
+                border_radius=6
+            )
+
+            # Icona provvisoria
+            rettangolo_icona = pygame.Rect(
+                round(108 * scala_x),
+                round((posizione_y + 5) * scala_y),
+                round(34 * scala_ui),
+                round(34 * scala_ui)
+            )
+
+            pygame.draw.rect(
+                schermo,
+                colore_bordo,
+                rettangolo_icona,
+                border_radius=5
+            )
+
+            # Simbolo dello stato
+            simbolo = "V" if completato else "?"
+
+            testo_simbolo = font_nome_achievement.render(
+                simbolo,
+                True,
+                (255, 255, 255)
+            )
+
+            schermo.blit(
+                testo_simbolo,
+                testo_simbolo.get_rect(
+                    center=rettangolo_icona.center
+                )
+            )
+
+            # Nome dell'achievement
+            testo_nome = font_nome_achievement.render(
+                achievement["nome"],
+                True,
+                colore_testo
+            )
+
+            schermo.blit(
+                testo_nome,
+                (
+                    round(153 * scala_x),
+                    round((posizione_y + 4) * scala_y)
+                )
+            )
+
+            # Descrizione dell'achievement
+            testo_descrizione = font_descrizione_achievement.render(
+                achievement["descrizione"],
+                True,
+                (195, 195, 205)
+            )
+
+            schermo.blit(
+                testo_descrizione,
+                (
+                    round(153 * scala_x),
+                    round((posizione_y + 24) * scala_y)
+                )
+            )
+
+            # Categoria dell'achievement
+            testo_categoria = font_stato_achievement.render(
+                achievement["categoria"],
+                True,
+                (200, 190, 160)
+            )
+
+            schermo.blit(
+                testo_categoria,
+                testo_categoria.get_rect(
+                    topright=(
+                        round(850 * scala_x),
+                        round((posizione_y + 5) * scala_y)
+                    )
+                )
+            )
+
+            # Stato dell'achievement
+            stato = "COMPLETATO" if completato else "BLOCCATO"
+
+            testo_stato = font_stato_achievement.render(
+                stato,
+                True,
+                colore_stato
+            )
+
+            schermo.blit(
+                testo_stato,
+                testo_stato.get_rect(
+                    topright=(
+                        round(850 * scala_x),
+                        round((posizione_y + 24) * scala_y)
+                    )
+                )
+            )
+
+        # Ripristino dell'area di disegno
+        schermo.set_clip(clip_precedente)
+
+        # Indicatore dello scorrimento
+        if len(achievement_disponibili) > achievement_visibili:
+
+            testo_scorrimento = font_stato_achievement.render(
+                "Usa la rotellina del mouse per scorrere",
+                True,
+                (165, 165, 175)
+            )
+
+            schermo.blit(
+                testo_scorrimento,
+                testo_scorrimento.get_rect(
+                    center=(
+                        larg // 2,
+                        round(525 * scala_y)
+                    )
+                )
+            )
+
 
         # Indicazione per chiudere la schermata
         font_chiusura_achievement = pygame.font.SysFont(
