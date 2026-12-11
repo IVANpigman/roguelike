@@ -167,103 +167,166 @@ def ottieni_texture_mondo(nome, dimensione_logica):
     # Restituzione della texture
     return cache_texture_mondo[chiave]
 
-# Funzione per disegnare l'ombra proiettata da un muro
-def disegna_ombra_muro(superficie, muro, sorgente_luce, camera_x, camera_y):
+# Cache dei contorni delle texture
+cache_contorni_texture = {}
 
-    # Centro del muro
+
+# Funzione per calcolare il contorno convesso
+def calcola_inviluppo_convesso(punti):
+
+    punti = sorted(set(punti))
+
+    if len(punti) <= 2:
+        return punti
+
+    # Calcolo del prodotto vettoriale
+    def prodotto_vettoriale(o, a, b):
+        return (
+            (a[0] - o[0]) * (b[1] - o[1])
+            - (a[1] - o[1]) * (b[0] - o[0])
+        )
+
+    # Parte inferiore del contorno
+    parte_inferiore = []
+
+    for punto in punti:
+
+        while (
+            len(parte_inferiore) >= 2
+            and prodotto_vettoriale(
+                parte_inferiore[-2],
+                parte_inferiore[-1],
+                punto
+            ) <= 0
+        ):
+            parte_inferiore.pop()
+
+        parte_inferiore.append(punto)
+
+    # Parte superiore del contorno
+    parte_superiore = []
+
+    for punto in reversed(punti):
+
+        while (
+            len(parte_superiore) >= 2
+            and prodotto_vettoriale(
+                parte_superiore[-2],
+                parte_superiore[-1],
+                punto
+            ) <= 0
+        ):
+            parte_superiore.pop()
+
+        parte_superiore.append(punto)
+
+    return parte_inferiore[:-1] + parte_superiore[:-1]
+
+
+# Funzione per ottenere il contorno opaco di una texture
+def ottieni_contorno_texture(texture):
+
+    identificativo = id(texture)
+
+    if identificativo not in cache_contorni_texture:
+
+        # Creazione della maschera della texture
+        maschera = pygame.mask.from_surface(texture, 127)
+
+        # Raccolta dei pixel opachi
+        punti = []
+
+        for y in range(texture.get_height()):
+            for x in range(texture.get_width()):
+
+                if maschera.get_at((x, y)):
+                    punti.append((x, y))
+
+        # Calcolo del contorno convesso
+        contorno = calcola_inviluppo_convesso(punti)
+
+        # Memorizzazione del risultato
+        cache_contorni_texture[identificativo] = contorno
+
+    return cache_contorni_texture[identificativo]
+
+# Funzione per disegnare l'ombra proiettata da un muro o un oggetto
+def disegna_ombra_muro(
+    superficie,
+    muro,
+    sorgente_luce,
+    camera_x,
+    camera_y,
+    texture
+):
+
+    # Centro dell'oggetto
     centro_muro = pygame.Vector2(muro.center)
 
-    # Direzione dalla luce verso il muro
+    # Direzione dalla luce verso l'oggetto
     direzione = centro_muro - sorgente_luce
 
     # Evita divisioni per zero
     if direzione.length_squared() == 0:
         return
 
-    # Distanza tra giocatore e muro
+    # Distanza tra giocatore e oggetto
     distanza = direzione.length()
 
-    # Ignora i muri troppo lontani
+    # Ignora gli oggetti troppo lontani
     if distanza > raggio_luce + 100:
         return
 
-    # Ombra sotto l'intera area della texture
-    # Comprende anche le eventuali parti trasparenti
-    rettangolo_ombra = pygame.Rect(
-        round((muro.x - camera_x) * scala_mondo),
-        round((muro.y - camera_y) * scala_mondo),
-        round(muro.width * scala_mondo),
-        round(muro.height * scala_mondo)
-    )
+    # Recupero del contorno della texture
+    contorno = ottieni_contorno_texture(texture)
 
-    pygame.draw.rect(
-        superficie,
-        (0, 0, 0, 170),
-        rettangolo_ombra
-    )
+    # Controllo della validità del contorno
+    if len(contorno) < 3:
+        return
 
-    # Individuazione del lato del muro opposto alla luce
-    if abs(direzione.x) > abs(direzione.y):
-
-        if direzione.x > 0:
-            angoli = [
-                muro.topright,
-                muro.bottomright
-            ]
-        else:
-            angoli = [
-                muro.topleft,
-                muro.bottomleft
-            ]
-
-    else:
-
-        if direzione.y > 0:
-            angoli = [
-                muro.bottomleft,
-                muro.bottomright
-            ]
-        else:
-            angoli = [
-                muro.topleft,
-                muro.topright
-            ]
-
-    # Calcolo dei punti proiettati
+    # Raccolta dei punti dell'ombra
     punti_ombra = []
 
-    for angolo in angoli:
+    for x, y in contorno:
 
-        punto = pygame.Vector2(angolo)
+        # Conversione delle coordinate nel mondo
+        punto = pygame.Vector2(
+            muro.x + x,
+            muro.y + y
+        )
 
-        # Prolungamento della direzione della luce
+        # Aggiunta del punto originale
+        punti_ombra.append((punto.x, punto.y))
+
+        # Prolungamento dell'ombra dalla sorgente luminosa
         direzione_ombra = punto - sorgente_luce
-
         punto_lontano = punto + direzione_ombra * 4
 
-        # Conversione delle coordinate sullo schermo
         punti_ombra.append((
-            round((punto.x - camera_x) * scala_mondo),
-            round((punto.y - camera_y) * scala_mondo)
+            punto_lontano.x,
+            punto_lontano.y
         ))
 
-        punti_ombra.append((
-            round((punto_lontano.x - camera_x) * scala_mondo),
-            round((punto_lontano.y - camera_y) * scala_mondo)
+    # Calcolo del contorno complessivo dell'ombra
+    punti_ombra = calcola_inviluppo_convesso(punti_ombra)
+
+    # Conversione delle coordinate sullo schermo
+    punti_schermo = []
+
+    for x, y in punti_ombra:
+
+        punti_schermo.append((
+            round((x - camera_x) * scala_mondo),
+            round((y - camera_y) * scala_mondo)
         ))
 
-    # Disegno del poligono dell'ombra
+    # Disegno dell'ombra
     pygame.draw.polygon(
         superficie,
         (0, 0, 0, 170),
-        [
-            punti_ombra[0],
-            punti_ombra[2],
-            punti_ombra[3],
-            punti_ombra[1]
-        ]
+        punti_schermo
     )
-
+    
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.smoothscale(texture_giocatore, (50, 50))
 texture_giocatore_originale = texture_giocatore.copy()
