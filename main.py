@@ -102,6 +102,7 @@ texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola
 texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
 texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
 texture_calamita = pygame.image.load("assets/images/calamita.png").convert_alpha()
+texture_bacheca = pygame.image.load("assets/images/bacheca.png").convert_alpha()
 
 # Conservazione delle texture originali ad alta risoluzione
 texture_originali = {
@@ -132,7 +133,8 @@ texture_originali = {
     "proiettile_pistola": texture_proiettile_pistola,
     "exp": texture_exp,
     "exp_grande": texture_exp_grande,
-    "calamita": texture_calamita
+    "calamita": texture_calamita,
+    "bacheca": texture_bacheca
 }
 
 # Cache delle texture ridimensionate per il rendering
@@ -193,6 +195,7 @@ texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pis
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
 texture_calamita = pygame.transform.smoothscale(texture_calamita, (32, 32))
+texture_bacheca = pygame.transform.smoothscale(texture_bacheca, (96, 96))
 
 # Associazione tra texture ridimensionate e texture originali
 texture_originali_render = {
@@ -217,7 +220,8 @@ texture_originali_render = {
     id(texture_exp_grande): "exp_grande",
     id(texture_proiettile): "proiettile",
     id(texture_proiettile_pistola): "proiettile_pistola",
-    id(texture_calamita): "calamita"
+    id(texture_calamita): "calamita",
+    id(texture_bacheca): "bacheca"
 }
 
 # Varianti della texture del pavimento
@@ -344,6 +348,9 @@ portale_hub = pygame.Rect(592, 432, 96, 96)
 
 # Creazione della cassa dell'hub
 cassa_hub = pygame.Rect(256, 576, 30, 20)
+
+# Creazione della bacheca dell'hub
+bacheca_hub = pygame.Rect(160, 576, 30, 20)
 
 # Dimensioni dei chunk
 dimensione_chunk = 10
@@ -3147,6 +3154,16 @@ while running:
 
                 posizione_giocatore.x = giocatore.x
 
+        # Controllo collisioni orizzontali con la bacheca
+        if zona_corrente == "hub" and giocatore.colliderect(bacheca_hub):
+
+            if spostamento.x > 0:
+                giocatore.right = bacheca_hub.left
+            elif spostamento.x < 0:
+                giocatore.left = bacheca_hub.right
+
+            posizione_giocatore.x = giocatore.x
+
         # Movimento verticale
         posizione_giocatore.y += spostamento.y
         giocatore.y = round(posizione_giocatore.y)
@@ -3190,6 +3207,16 @@ while running:
                     giocatore.top = libreria.bottom
 
                 posizione_giocatore.y = giocatore.y
+
+        # Controllo collisioni verticali con la bacheca
+        if zona_corrente == "hub" and giocatore.colliderect(bacheca_hub):
+
+            if spostamento.y > 0:
+                giocatore.bottom = bacheca_hub.top
+            elif spostamento.y < 0:
+                giocatore.top = bacheca_hub.bottom
+
+            posizione_giocatore.y = giocatore.y
 
         # Aggiornamento posizione giocatore
         posizione_giocatore.update(giocatore.x, giocatore.y)
@@ -3848,6 +3875,25 @@ while running:
 
         # Aggiunta della cassa
         elementi_disegno.append((cassa_hub.bottom, texture_cassa, rettangolo_cassa))
+
+        # Punto di appoggio della bacheca
+        punto_appoggio_bacheca = (
+            bacheca_hub.centerx,
+            bacheca_hub.bottom
+        )
+
+        # Rettangolo grafico della bacheca
+        rettangolo_bacheca = crea_rettangolo_grafico(
+            punto_appoggio_bacheca,
+            texture_bacheca
+        )
+
+        # Aggiunta della bacheca
+        elementi_disegno.append((
+            bacheca_hub.bottom,
+            texture_bacheca,
+            rettangolo_bacheca
+        ))
 
     else:
 
