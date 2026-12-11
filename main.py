@@ -102,6 +102,7 @@ texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola
 texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
 texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
 texture_calamita = pygame.image.load("assets/images/calamita.png").convert_alpha()
+texture_pozione = pygame.image.load("assets/images/pozione.png").convert_alpha()
 texture_bacheca = pygame.image.load("assets/images/bacheca.png").convert_alpha()
 
 # Conservazione delle texture originali ad alta risoluzione
@@ -134,6 +135,7 @@ texture_originali = {
     "exp": texture_exp,
     "exp_grande": texture_exp_grande,
     "calamita": texture_calamita,
+    "pozione": texture_pozione,
     "bacheca": texture_bacheca
 }
 
@@ -195,6 +197,7 @@ texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pis
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
 texture_calamita = pygame.transform.smoothscale(texture_calamita, (32, 32))
+texture_pozione = pygame.transform.smoothscale(texture_pozione, (32, 32))
 texture_bacheca = pygame.transform.smoothscale(texture_bacheca, (96, 96))
 
 # Associazione tra texture ridimensionate e texture originali
@@ -221,6 +224,7 @@ texture_originali_render = {
     id(texture_proiettile): "proiettile",
     id(texture_proiettile_pistola): "proiettile_pistola",
     id(texture_calamita): "calamita",
+    id(texture_pozione): "pozione",
     id(texture_bacheca): "bacheca"
 }
 
@@ -861,6 +865,17 @@ def crea_drop_calamita(nemico):
             "posizione": pygame.Vector2(nemico.center)
         })
 
+# Funzione per generare il drop della pozione
+def crea_drop_pozione(nemico):
+
+    # Probabilità di drop dell'1%
+    if random.random() < 0.01:
+
+        # Creazione della pozione nella posizione del nemico
+        pozioni.append({
+            "posizione": pygame.Vector2(nemico.center)
+        })
+
 # Funzione per infliggere danno a un nemico
 def infliggi_danno_nemico(nemico, danno):
 
@@ -938,6 +953,9 @@ def infliggi_danno_nemico(nemico, danno):
             # Controllo del drop della calamita
             crea_drop_calamita(nemico)
 
+            # Controllo del drop della pozione
+            crea_drop_pozione(nemico)
+
             # Rimozione del nemico dalla lista corretta
             if nemico in nemici:
 
@@ -998,6 +1016,9 @@ def infliggi_danno_nemico(nemico, danno):
 
             # Controllo del drop della calamita
             crea_drop_calamita(nemico)
+
+            # Controllo del drop della pozione
+            crea_drop_pozione(nemico)
 
             # Rimozione dalla lista corretta
             if nemico in miniboss1:
@@ -1617,6 +1638,9 @@ sfere_exp = []
 
 # Calamite presenti nel dungeon
 calamite = []
+
+# Pozioni presenti nel dungeon
+pozioni = []
 
 # Stato dell'effetto della calamita
 calamita_attiva = False
