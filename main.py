@@ -104,6 +104,7 @@ texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_a
 texture_calamita = pygame.image.load("assets/images/calamita.png").convert_alpha()
 texture_pozione = pygame.image.load("assets/images/pozione.png").convert_alpha()
 texture_bacheca = pygame.image.load("assets/images/bacheca.png").convert_alpha()
+texture_pc = pygame.image.load("assets/images/pc.png").convert_alpha()
 
 # Conservazione delle texture originali ad alta risoluzione
 texture_originali = {
@@ -136,7 +137,9 @@ texture_originali = {
     "exp_grande": texture_exp_grande,
     "calamita": texture_calamita,
     "pozione": texture_pozione,
-    "bacheca": texture_bacheca
+    "bacheca": texture_bacheca,
+    "pc": texture_pc
+}
 }
 
 # Cache delle texture ridimensionate per il rendering
@@ -486,6 +489,7 @@ texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
 texture_calamita = pygame.transform.smoothscale(texture_calamita, (32, 32))
 texture_pozione = pygame.transform.smoothscale(texture_pozione, (32, 32))
 texture_bacheca = pygame.transform.smoothscale(texture_bacheca, (96, 96))
+texture_pc = pygame.transform.smoothscale(texture_pc, (96, 96))
 
 # Associazione tra texture ridimensionate e texture originali
 texture_originali_render = {
@@ -512,7 +516,9 @@ texture_originali_render = {
     id(texture_proiettile_pistola): "proiettile_pistola",
     id(texture_calamita): "calamita",
     id(texture_pozione): "pozione",
-    id(texture_bacheca): "bacheca"
+    id(texture_bacheca): "bacheca",
+    id(texture_pc): "pc"
+}
 }
 
 # Varianti della texture del pavimento
@@ -670,6 +676,9 @@ cassa_hub = pygame.Rect(256, 576, 30, 20)
 
 # Creazione della bacheca dell'hub
 bacheca_hub = pygame.Rect(160, 576, 30, 20)
+
+# Creazione del computer dell'hub
+pc_hub = pygame.Rect(384, 576, 30, 20)
 
 # Dimensioni dei chunk
 dimensione_chunk = 10
@@ -3860,6 +3869,15 @@ while running:
                         # Blocco immediato del tempo
                         dt = 0
 
+                    # Controllo della vicinanza al computer
+                    elif giocatore.colliderect(pc_hub.inflate(100, 100)):
+
+                        # Apertura della schermata delle statistiche
+                        schermata_statistiche = True
+
+                        # Blocco immediato del tempo
+                        dt = 0
+
                     # Controllo della vicinanza al portale
                     elif giocatore.colliderect(portale_hub):
 
@@ -4203,6 +4221,16 @@ while running:
 
             posizione_giocatore.x = giocatore.x
 
+        # Controllo collisioni orizzontali con il computer
+        if zona_corrente == "hub" and giocatore.colliderect(pc_hub):
+
+            if spostamento.x > 0:
+                giocatore.right = pc_hub.left
+            elif spostamento.x < 0:
+                giocatore.left = pc_hub.right
+
+            posizione_giocatore.x = giocatore.x
+
         # Movimento verticale
         posizione_giocatore.y += spostamento.y
         giocatore.y = round(posizione_giocatore.y)
@@ -4257,9 +4285,18 @@ while running:
 
             posizione_giocatore.y = giocatore.y
 
+        # Controllo collisioni verticali con il computer
+        if zona_corrente == "hub" and giocatore.colliderect(pc_hub):
+
+            if spostamento.y > 0:
+                giocatore.bottom = pc_hub.top
+            elif spostamento.y < 0:
+                giocatore.top = pc_hub.bottom
+
+            posizione_giocatore.y = giocatore.y
+
         # Aggiornamento posizione giocatore
         posizione_giocatore.update(giocatore.x, giocatore.y)
-
 
         # Aggiornamento del timer della pistola
         if timer_attacco_pistola > 0:
@@ -5015,6 +5052,25 @@ while running:
             rettangolo_bacheca
         ))
 
+        # Punto di appoggio del computer
+        punto_appoggio_pc = (
+            pc_hub.centerx,
+            pc_hub.bottom
+        )
+
+        # Rettangolo grafico del computer
+        rettangolo_pc = crea_rettangolo_grafico(
+            punto_appoggio_pc,
+            texture_pc
+        )
+
+        # Aggiunta del computer
+        elementi_disegno.append((
+            pc_hub.bottom,
+            texture_pc,
+            rettangolo_pc
+        ))
+
     else:
 
         # Aggiunta dei muri del dungeon
@@ -5441,6 +5497,11 @@ while running:
             y_ombra = rettangolo.bottom - ombra.get_height() + 2
 
         elif texture == texture_bacheca:
+            ombra = ombra_bacheca
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
+
+        elif texture == texture_pc:
             ombra = ombra_bacheca
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 2
@@ -5879,6 +5940,16 @@ while running:
                 (
                     round((bacheca_hub.centerx - camera_x) * scala_mondo),
                     round((bacheca_hub.top - camera_y - 25) * scala_mondo)
+                )
+            )
+
+        elif giocatore.colliderect(pc_hub.inflate(100, 100)):
+
+            disegna_suggerimento_interazione(
+                "Premi E per consultare",
+                (
+                    round((pc_hub.centerx - camera_x) * scala_mondo),
+                    round((pc_hub.top - camera_y - 25) * scala_mondo)
                 )
             )
 
