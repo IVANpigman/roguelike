@@ -140,7 +140,6 @@ texture_originali = {
     "bacheca": texture_bacheca,
     "pc": texture_pc
 }
-}
 
 # Cache delle texture ridimensionate per il rendering
 cache_texture_mondo = {}
@@ -518,7 +517,6 @@ texture_originali_render = {
     id(texture_pozione): "pozione",
     id(texture_bacheca): "bacheca",
     id(texture_pc): "pc"
-}
 }
 
 # Varianti della texture del pavimento
