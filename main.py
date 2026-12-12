@@ -6911,6 +6911,187 @@ while running:
             )
         )
 
+    # Schermata delle statistiche
+    if schermata_statistiche:
+
+        # Fattore di ridimensionamento dell'interfaccia
+        scala_ui = min(scala_x, scala_y)
+
+        # Oscuramento dello schermo
+        overlay_statistiche = pygame.Surface(
+            (larg, alt),
+            pygame.SRCALPHA
+        )
+
+        overlay_statistiche.fill((0, 0, 0, 190))
+        schermo.blit(overlay_statistiche, (0, 0))
+
+        # Pannello principale
+        pannello_statistiche = pygame.Rect(
+            round(80 * scala_x),
+            round(60 * scala_y),
+            round(800 * scala_x),
+            round(520 * scala_y)
+        )
+
+        pygame.draw.rect(
+            schermo,
+            (30, 30, 40),
+            pannello_statistiche,
+            border_radius=12
+        )
+
+        # Bordo del pannello
+        pygame.draw.rect(
+            schermo,
+            (100, 160, 190),
+            pannello_statistiche,
+            max(1, round(3 * scala_ui)),
+            border_radius=12
+        )
+
+        # Titolo della schermata
+        font_titolo_statistiche = pygame.font.SysFont(
+            "arial",
+            round(36 * scala_ui),
+            bold=True
+        )
+
+        testo_titolo_statistiche = font_titolo_statistiche.render(
+            "STATISTICHE GENERALI",
+            True,
+            (255, 255, 255)
+        )
+
+        schermo.blit(
+            testo_titolo_statistiche,
+            testo_titolo_statistiche.get_rect(
+                center=(
+                    larg // 2,
+                    round(115 * scala_y)
+                )
+            )
+        )
+
+        # Testo introduttivo
+        font_descrizione_statistiche = pygame.font.SysFont(
+            "arial",
+            round(21 * scala_ui)
+        )
+
+        testo_descrizione_statistiche = font_descrizione_statistiche.render(
+            "I tuoi risultati complessivi nel corso delle partite.",
+            True,
+            (190, 195, 205)
+        )
+
+        schermo.blit(
+            testo_descrizione_statistiche,
+            testo_descrizione_statistiche.get_rect(
+                center=(
+                    larg // 2,
+                    round(155 * scala_y)
+                )
+            )
+        )
+
+        # Elenco delle statistiche
+        elenco_statistiche = [
+            ("Eliminazioni totali", statistiche_achievement["uccisioni_totali"]),
+            ("Nemici speciali eliminati", statistiche_achievement["uccisioni_speciali"]),
+            ("Sfere EXP raccolte", statistiche_achievement["sfere_exp_raccolte"]),
+            ("Calamite raccolte", statistiche_achievement["calamite_raccolte"]),
+            ("Pozioni raccolte", statistiche_achievement["pozioni_raccolte"])
+        ]
+
+        # Font delle statistiche
+        font_nome_statistica = pygame.font.SysFont(
+            "arial",
+            round(23 * scala_ui)
+        )
+
+        font_valore_statistica = pygame.font.SysFont(
+            "arial",
+            round(25 * scala_ui),
+            bold=True
+        )
+
+        # Disegno delle singole statistiche
+        for indice, (nome, valore) in enumerate(elenco_statistiche):
+
+            posizione_y = 195 + indice * 62
+
+            rettangolo_statistica = pygame.Rect(
+                round(130 * scala_x),
+                round(posizione_y * scala_y),
+                round(700 * scala_x),
+                round(48 * scala_y)
+            )
+
+            # Sfondo della statistica
+            pygame.draw.rect(
+                schermo,
+                (45, 48, 60),
+                rettangolo_statistica,
+                border_radius=6
+            )
+
+            # Nome della statistica
+            testo_nome_statistica = font_nome_statistica.render(
+                nome,
+                True,
+                (225, 225, 230)
+            )
+
+            schermo.blit(
+                testo_nome_statistica,
+                testo_nome_statistica.get_rect(
+                    midleft=(
+                        round(150 * scala_x),
+                        rettangolo_statistica.centery
+                    )
+                )
+            )
+
+            # Valore della statistica
+            testo_valore_statistica = font_valore_statistica.render(
+                f"{valore:,}".replace(",", "."),
+                True,
+                (120, 200, 230)
+            )
+
+            schermo.blit(
+                testo_valore_statistica,
+                testo_valore_statistica.get_rect(
+                    midright=(
+                        round(810 * scala_x),
+                        rettangolo_statistica.centery
+                    )
+                )
+            )
+
+        # Indicazione per chiudere la schermata
+        font_chiusura_statistiche = pygame.font.SysFont(
+            "arial",
+            round(20 * scala_ui)
+        )
+
+        testo_chiusura_statistiche = font_chiusura_statistiche.render(
+            "Premi ESC per tornare all'hub",
+            True,
+            (180, 180, 180)
+        )
+
+        schermo.blit(
+            testo_chiusura_statistiche,
+            testo_chiusura_statistiche.get_rect(
+                center=(
+                    larg // 2,
+                    round(545 * scala_y)
+                )
+            )
+        )
+
     # Ripristino della superficie principale
     schermo = schermo_principale
 
