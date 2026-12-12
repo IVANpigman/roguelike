@@ -2290,6 +2290,9 @@ schermata_selezione_arma = False
 # Stato della schermata degli achievement
 schermata_achievement = False
 
+# Stato della schermata delle statistiche
+schermata_statistiche = False
+
 # Prima posizione visualizzata nella lista degli achievement
 indice_scroll_achievement = 0
 
@@ -3208,6 +3211,10 @@ while running:
     # Secondi dall'ultimo fotogramma
     dt = clock.tick(240) / 1000
 
+    # Blocco del tempo durante la consultazione delle statistiche
+    if schermata_statistiche:
+        dt = 0
+
     # Aggiornamento del volume della musica
     aggiorna_volume_musica()
 
@@ -3817,6 +3824,10 @@ while running:
                 elif schermata_achievement:
                     schermata_achievement = False
 
+                # Chiusura della schermata delle statistiche
+                elif schermata_statistiche:
+                    schermata_statistiche = False
+
                 # Apertura o chiusura della pausa
                 elif not gioco_terminato:
                     schermata_pausa = not schermata_pausa
@@ -3836,7 +3847,8 @@ while running:
         if (evento.type == pygame.KEYDOWN
             and not schermata_selezione_arma
             and not schermata_pausa
-            and not schermata_achievement):
+            and not schermata_achievement
+            and not schermata_statistiche):
 
             # Richiesta di attivazione del dash
             if evento.key == pygame.K_SPACE:
