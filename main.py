@@ -3601,6 +3601,9 @@ while running:
                         # Uscita dalla run
                         elif etichetta == "ESCI DALLA RUN":
 
+                            # Registrazione della run abbandonata
+                            registra_fine_run()
+
                             # Reset completo e ritorno all'hub
                             azzera_stato_run(ritorno_hub=True)
 
@@ -7104,7 +7107,7 @@ while running:
                 secondi = valore % 60
 
                 valore_visualizzato = f"{ore:02}:{minuti:02}:{secondi:02}"
-                
+
             else:
                 valore_visualizzato = f"{valore:,}".replace(",", ".")
 
