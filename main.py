@@ -2812,15 +2812,6 @@ schermata_level_up = False
 # Carte proposte durante il level-up
 carte_level_up = []
 
-# Carte acquisite durante la partita
-carte_acquisite = []
-
-# Stato della schermata delle carte acquisite
-schermata_carte_acquisite = False
-
-# Prima carta visualizzata nell'elenco
-indice_scroll_carte = 0
-
 # Rettangoli delle tre carte
 rettangoli_carte = [
     pygame.Rect(115, 205, 220, 310),
@@ -3107,7 +3098,6 @@ def azzera_stato_run(ritorno_hub=False):
     global timer_generazione_nemici, timer_generazione_ranged
     global tempo_invulnerabilita
     global schermata_level_up, schermata_pausa, schermata_impostazioni
-    global schermata_carte_acquisite
     global carte_level_up, reroll_rimanenti, slider_audio_attivo
     global zona_corrente
     global calamita_attiva
@@ -3177,7 +3167,6 @@ def azzera_stato_run(ritorno_hub=False):
     for identificativo in bonus_carte:
         bonus_carte[identificativo] = 0
 
-    carte_acquisite.clear()
     carte_level_up.clear()
     reroll_rimanenti = 5
 
@@ -3185,7 +3174,6 @@ def azzera_stato_run(ritorno_hub=False):
     schermata_level_up = False
     schermata_pausa = False
     schermata_impostazioni = False
-    schermata_carte_acquisite = False
     slider_audio_attivo = None
 
     # Rimozione delle sfere EXP
@@ -3436,9 +3424,9 @@ while running:
             )
 
             rettangolo = pygame.Rect(
-                590,
+                350,
                 posizione_y,
-                250,
+                larghezza_pulsante_pausa,
                 altezza_pulsante_pausa
             )
 
@@ -3461,35 +3449,6 @@ while running:
 
     # Gestione degli eventi
     for evento in pygame.event.get():
-
-        # Scorrimento delle carte nella schermata di pausa
-        if (
-            evento.type == pygame.MOUSEWHEEL
-            and schermata_pausa
-            and not schermata_impostazioni
-        ):
-
-            indice_scroll_carte -= evento.y
-
-            indice_scroll_carte = max(
-                0,
-                min(
-                    max(0, len(carte_acquisite) - 5),
-                    indice_scroll_carte
-                )
-            )
-
-            # Calcolo della nuova posizione
-            indice_scroll_carte -= evento.y
-
-            # Limiti dello scorrimento
-            indice_scroll_carte = max(
-                0,
-                min(
-                    len(carte_acquisite) - 5,
-                    indice_scroll_carte
-                )
-            )
 
         if evento.type == pygame.QUIT:
             running = False
@@ -3551,7 +3510,6 @@ while running:
             evento.type == pygame.MOUSEBUTTONDOWN
             and evento.button == 1
             and schermata_pausa
-            and not schermata_carte_acquisite
         ):
 
             # Conversione delle coordinate del mouse
@@ -3654,7 +3612,6 @@ while running:
             evento.type == pygame.MOUSEBUTTONDOWN
             and evento.button == 1
             and schermata_level_up
-            and not schermata_carte_acquisite
         ):
 
             # Conversione delle coordinate del mouse
@@ -3694,7 +3651,6 @@ while running:
 
                     # Memorizzazione della carta scelta
                     carta_scelta = carte_level_up[indice]
-                    carte_acquisite.append(carta_scelta)
 
                     # Aggiunta del bonus della carta
                     bonus_carte[carta_scelta["id"]] += carta_scelta["valore"]
@@ -3891,12 +3847,8 @@ while running:
 
             if evento.key == pygame.K_ESCAPE:
 
-                # Chiusura della schermata delle carte acquisite
-                if schermata_carte_acquisite:
-                    schermata_carte_acquisite = False
-
                 # Chiusura delle impostazioni
-                elif schermata_pausa and schermata_impostazioni:
+                if schermata_pausa and schermata_impostazioni:
                     schermata_impostazioni = False
 
                 # Chiusura della schermata delle armi
@@ -7414,10 +7366,10 @@ while running:
 
         # Pannello principale
         pannello_pausa = pygame.Rect(
-            round(80 * scala_x),
-            round(70 * scala_y),
-            round(800 * scala_x),
-            round(500 * scala_y)
+            round(300 * scala_x),
+            round(100 * scala_y),
+            round(360 * scala_x),
+            round(440 * scala_y)
         )
 
         pygame.draw.rect(
@@ -7456,200 +7408,9 @@ while running:
         schermo.blit(
             testo_titolo_pausa,
             testo_titolo_pausa.get_rect(
-            center=(round(715 * scala_x), round(115 * scala_y))
+            center=(larg // 2, round(155 * scala_y))
             )
         )
-
-        # Elenco delle carte acquisite nella parte sinistra
-        if not schermata_impostazioni:
-
-            # Titolo della sezione
-            font_titolo_elenco = pygame.font.SysFont(
-                "arial",
-                round(24 * scala_ui),
-                bold=True
-            )
-
-            testo_titolo_elenco = font_titolo_elenco.render(
-                "CARTE ACQUISITE",
-                True,
-                (255, 255, 255)
-            )
-
-            schermo.blit(
-                testo_titolo_elenco,
-                testo_titolo_elenco.get_rect(
-                    center=(
-                        round(310 * scala_x),
-                        round(115 * scala_y)
-                    )
-                )
-            )
-
-            # Numero totale di carte
-            font_numero_elenco = pygame.font.SysFont(
-                "arial",
-                round(16 * scala_ui)
-            )
-
-            testo_numero_elenco = font_numero_elenco.render(
-                f"Carte raccolte: {len(carte_acquisite)}",
-                True,
-                (190, 190, 190)
-            )
-
-            schermo.blit(
-                testo_numero_elenco,
-                testo_numero_elenco.get_rect(
-                    center=(
-                        round(310 * scala_x),
-                        round(145 * scala_y)
-                    )
-                )
-            )
-
-            # Font delle informazioni
-            font_nome_elenco = pygame.font.SysFont(
-                "arial",
-                round(17 * scala_ui),
-                bold=True
-            )
-
-            font_descrizione_elenco = pygame.font.SysFont(
-                "arial",
-                round(13 * scala_ui)
-            )
-
-            font_valore_elenco = pygame.font.SysFont(
-                "arial",
-                round(16 * scala_ui),
-                bold=True
-            )
-
-            # Numero di carte visibili
-            carte_visibili = 5
-
-            carte_da_visualizzare = carte_acquisite[
-                indice_scroll_carte:indice_scroll_carte + carte_visibili
-            ]
-
-            # Disegno delle carte
-            for indice, carta in enumerate(carte_da_visualizzare):
-
-                posizione_y = 175 + indice * 72
-
-                rettangolo_carta = pygame.Rect(
-                    round(115 * scala_x),
-                    round(posizione_y * scala_y),
-                    round(390 * scala_x),
-                    round(62 * scala_y)
-                )
-
-                # Sfondo
-                pygame.draw.rect(
-                    schermo,
-                    (45, 48, 62),
-                    rettangolo_carta,
-                    border_radius=6
-                )
-
-                # Bordo in base alla rarità
-                pygame.draw.rect(
-                    schermo,
-                    carta["colore"],
-                    rettangolo_carta,
-                    max(1, round(2 * scala_ui)),
-                    border_radius=6
-                )
-
-                # Nome
-                testo_nome = font_nome_elenco.render(
-                    carta["nome"],
-                    True,
-                    (255, 255, 255)
-                )
-
-                schermo.blit(
-                    testo_nome,
-                    testo_nome.get_rect(
-                        midleft=(
-                            round(128 * scala_x),
-                            round((posizione_y + 20) * scala_y)
-                        )
-                    )
-                )
-
-                # Descrizione
-                testo_descrizione = font_descrizione_elenco.render(
-                    carta["descrizione"],
-                    True,
-                    (190, 190, 190)
-                )
-
-                schermo.blit(
-                    testo_descrizione,
-                    testo_descrizione.get_rect(
-                        midleft=(
-                            round(128 * scala_x),
-                            round((posizione_y + 43) * scala_y)
-                        )
-                    )
-                )
-
-                # Valore
-                testo_valore = font_valore_elenco.render(
-                    f"+{carta['valore']}",
-                    True,
-                    carta["colore"]
-                )
-
-                schermo.blit(
-                    testo_valore,
-                    testo_valore.get_rect(
-                        midright=(
-                            round(490 * scala_x),
-                            round((posizione_y + 31) * scala_y)
-                        )
-                    )
-                )
-
-            # Messaggio quando non ci sono carte
-            if not carte_acquisite:
-
-                testo_vuoto = font_descrizione_elenco.render(
-                    "Non hai ancora acquisito carte.",
-                    True,
-                    (190, 190, 190)
-                )
-
-                schermo.blit(
-                    testo_vuoto,
-                    testo_vuoto.get_rect(
-                        center=(
-                            round(310 * scala_x),
-                            round(330 * scala_y)
-                        )
-                    )
-                )
-
-            # Indicazione dello scorrimento
-            if len(carte_acquisite) > carte_visibili:
-
-                testo_scorrimento = font_descrizione_elenco.render(
-                    "Usa la rotella per scorrere",
-                    True,
-                    (180, 180, 180)
-                )
-
-                schermo.blit(
-                    testo_scorrimento,
-                    testo_scorrimento.get_rect(
-                        center=(
-                            round(310 * scala_x),
-                            round(550 * scala_y)
-                        )
-                    )
-                )
 
         # Schermata delle impostazioni
         if schermata_impostazioni:
@@ -7948,48 +7709,6 @@ while running:
             testo_titolo_level_up,
             testo_titolo_level_up.get_rect(
                 center=(larg // 2, round(150 * scala_y))
-            )
-        )
-
-                # Pulsante per consultare le carte acquisite
-        rettangolo_carte_level_up = pygame.Rect(
-            round(690 * scala_x),
-            round(115 * scala_y),
-            round(170 * scala_x),
-            round(40 * scala_y)
-        )
-
-        pygame.draw.rect(
-            schermo,
-            (55, 65, 85),
-            rettangolo_carte_level_up,
-            border_radius=6
-        )
-
-        pygame.draw.rect(
-            schermo,
-            (180, 160, 110),
-            rettangolo_carte_level_up,
-            max(1, round(2 * scala_ui)),
-            border_radius=6
-        )
-
-        font_pulsante_carte = pygame.font.SysFont(
-            "arial",
-            round(15 * scala_ui),
-            bold=True
-        )
-
-        testo_pulsante_carte = font_pulsante_carte.render(
-            "CARTE ACQUISITE",
-            True,
-            (255, 255, 255)
-        )
-
-        schermo.blit(
-            testo_pulsante_carte,
-            testo_pulsante_carte.get_rect(
-                center=rettangolo_carte_level_up.center
             )
         )
 
