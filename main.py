@@ -7048,31 +7048,35 @@ while running:
             ("Nemici speciali eliminati", statistiche_achievement["uccisioni_speciali"]),
             ("Sfere EXP raccolte", statistiche_achievement["sfere_exp_raccolte"]),
             ("Calamite raccolte", statistiche_achievement["calamite_raccolte"]),
-            ("Pozioni raccolte", statistiche_achievement["pozioni_raccolte"])
+            ("Pozioni raccolte", statistiche_achievement["pozioni_raccolte"]),
+            ("Partite giocate", statistiche_achievement["partite_giocate"]),
+            ("Partite vinte", statistiche_achievement["vittorie"]),
+            ("Tempo totale giocato", statistiche_achievement["tempo_totale"]),
+            ("Run più lunga", statistiche_achievement["migliore_durata_run"])
         ]
 
         # Font delle statistiche
         font_nome_statistica = pygame.font.SysFont(
             "arial",
-            round(23 * scala_ui)
+            round(19 * scala_ui)
         )
 
         font_valore_statistica = pygame.font.SysFont(
             "arial",
-            round(25 * scala_ui),
+            round(21 * scala_ui),
             bold=True
         )
 
         # Disegno delle singole statistiche
         for indice, (nome, valore) in enumerate(elenco_statistiche):
 
-            posizione_y = 195 + indice * 62
+            posizione_y = 185 + indice * 38
 
             rettangolo_statistica = pygame.Rect(
                 round(130 * scala_x),
                 round(posizione_y * scala_y),
                 round(700 * scala_x),
-                round(48 * scala_y)
+                round(34 * scala_y)
             )
 
             # Sfondo della statistica
@@ -7100,9 +7104,21 @@ while running:
                 )
             )
 
+            # Formattazione del tempo in ore, minuti e secondi
+            if nome in ("Tempo totale giocato", "Run più lunga"):
+
+                ore = valore // 3600
+                minuti = (valore % 3600) // 60
+                secondi = valore % 60
+
+                valore_visualizzato = f"{ore:02}:{minuti:02}:{secondi:02}"
+
+            else:
+                valore_visualizzato = f"{valore:,}".replace(",", ".")
+
             # Valore della statistica
             testo_valore_statistica = font_valore_statistica.render(
-                f"{valore:,}".replace(",", "."),
+                valore_visualizzato,
                 True,
                 (120, 200, 230)
             )
