@@ -1957,6 +1957,9 @@ gioco_terminato = False
 # Stato della vittoria
 gioco_vinto = False
 
+# Controllo per evitare di registrare più volte la stessa run
+run_registrata = False
+
 # Timer della run
 tempo_run = 0
 
@@ -2371,7 +2374,13 @@ statistiche_achievement = {
     "uccisioni_speciali": 0,
     "sfere_exp_raccolte": 0,
     "calamite_raccolte": 0,
-    "pozioni_raccolte": 0
+    "pozioni_raccolte": 0,
+
+    # Statistiche generali delle run
+    "partite_giocate": 0,
+    "vittorie": 0,
+    "tempo_totale": 0,
+    "migliore_durata_run": 0
 }
 
 # Caricamento dei dati salvati
@@ -2446,6 +2455,39 @@ def incrementa_statistica(nome, quantita=1):
     salva_achievement()
 
     return statistiche_achievement[nome]
+
+# Funzione per registrare la conclusione di una run
+def registra_fine_run():
+
+    global run_registrata
+
+    # Evita registrazioni multiple della stessa partita
+    if run_registrata:
+        return
+
+    # Registra la partita giocata
+    statistiche_achievement["partite_giocate"] += 1
+
+    # Registra la vittoria, se ottenuta
+    if gioco_vinto:
+        statistiche_achievement["vittorie"] += 1
+
+    # Aggiorna il tempo totale giocato
+    durata_run_attuale = round(tempo_run)
+
+    statistiche_achievement["tempo_totale"] += durata_run_attuale
+
+    # Aggiorna il record di durata
+    statistiche_achievement["migliore_durata_run"] = max(
+        statistiche_achievement["migliore_durata_run"],
+        durata_run_attuale
+    )
+
+    # Segna la run come registrata
+    run_registrata = True
+
+    # Salvataggio delle statistiche
+    salva_achievement()
 
 # Funzione per sbloccare un achievement
 def sblocca_achievement(identificativo):
@@ -3181,6 +3223,7 @@ def azzera_stato_run(ritorno_hub=False):
     # Ripristino dello stato della partita
     gioco_terminato = False
     gioco_vinto = False
+    run_registrata = False
 
 # Funzione per generare una nuova mappa casuale
 def genera_nuovo_dungeon():
@@ -4105,6 +4148,10 @@ while running:
                 genera_nemico_ranged()
 
                 timer_generazione_ranged = 0
+
+        # Registrazione automatica della fine della run
+        if gioco_terminato and zona_corrente == "dungeon":
+            registra_fine_run()
 
         # Schermata di sconfitta
         if gioco_terminato:
