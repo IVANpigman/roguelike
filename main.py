@@ -1960,6 +1960,15 @@ gioco_vinto = False
 # Controllo per evitare di registrare più volte la stessa run
 run_registrata = False
 
+# Riepilogo dell'ultima run conclusa
+riepilogo_run = {
+    "durata": 0,
+    "uccisioni": 0,
+    "livello": 1,
+    "miniboss1": False,
+    "miniboss2": False
+}
+
 # Timer della run
 tempo_run = 0
 
@@ -2192,7 +2201,7 @@ font_nome_arma = pygame.font.SysFont("arial", 20)
 # Rettangolo del pulsante CONTINUA
 rettangolo_pulsante_sconfitta = pygame.Rect(
     larg // 2 - round(100 * min(scala_x, scala_y)),
-    alt // 2 + round(60 * scala_y),
+    alt - round(80 * scala_y),
     round(200 * min(scala_x, scala_y)),
     round(55 * min(scala_x, scala_y))
 )
@@ -2475,6 +2484,13 @@ def registra_fine_run():
     durata_run_attuale = round(tempo_run)
 
     statistiche_achievement["tempo_totale"] += durata_run_attuale
+
+    # Salvataggio dei dati per la schermata di fine run
+    riepilogo_run["durata"] = durata_run_attuale
+    riepilogo_run["uccisioni"] = uccisioni_run
+    riepilogo_run["livello"] = livello_giocatore
+    riepilogo_run["miniboss1"] = miniboss1_sconfitto_run
+    riepilogo_run["miniboss2"] = miniboss2_sconfitto_run
 
     # Segna la run come registrata
     run_registrata = True
@@ -4149,38 +4165,188 @@ while running:
         if gioco_terminato and zona_corrente == "dungeon":
             registra_fine_run()
 
-        # Schermata di sconfitta
+        # Schermata di fine run
         if gioco_terminato:
 
-            schermo.fill((0, 0, 0))
+            # Oscuramento dello schermo
+            schermo.fill((12, 14, 22))
 
-            # Testo e colore in base all'esito della run
-            if gioco_vinto:
-                testo_sconfitta = font_sconfitta.render(
-                    "VITTORIA",
-                    True,
-                    (80, 220, 100)
-                )
+            # Fattore di ridimensionamento dell'interfaccia
+            scala_ui = min(scala_x, scala_y)
 
-            else:
-                testo_sconfitta = font_sconfitta.render(
-                    "SEI MORTO",
-                    True,
-                    (200, 40, 40)
-                )
-
-            rettangolo_testo = testo_sconfitta.get_rect(
-                center=(larg // 2, alt // 2 - 40)
+            # Pannello principale
+            rettangolo_pannello = pygame.Rect(
+                round(130 * scala_x),
+                round(45 * scala_y),
+                round(700 * scala_x),
+                round(550 * scala_y)
             )
 
-            schermo.blit(testo_sconfitta, rettangolo_testo)
+            pygame.draw.rect(
+                schermo,
+                (30, 34, 46),
+                rettangolo_pannello,
+                border_radius=16
+            )
+
+            pygame.draw.rect(
+                schermo,
+                (100, 110, 135),
+                rettangolo_pannello,
+                round(2 * scala_ui),
+                border_radius=16
+            )
+
+            # Titolo in base all'esito della run
+            if gioco_vinto:
+                testo_titolo = "VITTORIA"
+                colore_titolo = (80, 220, 100)
+
+            else:
+                testo_titolo = "SEI MORTO"
+                colore_titolo = (220, 75, 75)
+
+            font_titolo = pygame.font.SysFont(
+                "arial",
+                round(48 * scala_ui),
+                bold=True
+            )
+
+            superficie_titolo = font_titolo.render(
+                testo_titolo,
+                True,
+                colore_titolo
+            )
+
+            schermo.blit(
+                superficie_titolo,
+                superficie_titolo.get_rect(
+                    center=(larg // 2, round(105 * scala_y))
+                )
+            )
+
+            # Titolo della sezione
+            font_sottotitolo = pygame.font.SysFont(
+                "arial",
+                round(23 * scala_ui),
+                bold=True
+            )
+
+            superficie_sottotitolo = font_sottotitolo.render(
+                "RIEPILOGO DELLA RUN",
+                True,
+                (210, 215, 230)
+            )
+
+            schermo.blit(
+                superficie_sottotitolo,
+                superficie_sottotitolo.get_rect(
+                    center=(larg // 2, round(165 * scala_y))
+                )
+            )
+
+            # Conversione della durata in ore, minuti e secondi
+            durata = riepilogo_run["durata"]
+
+            ore = durata // 3600
+            minuti = (durata % 3600) // 60
+            secondi = durata % 60
+
+            durata_visualizzata = f"{ore:02}:{minuti:02}:{secondi:02}"
+
+            # Elenco dei dati della run
+            dati_riepilogo = [
+                ("Durata", durata_visualizzata),
+                ("Nemici eliminati", str(riepilogo_run["uccisioni"])),
+                ("Livello raggiunto", str(riepilogo_run["livello"])),
+                (
+                    "Primo miniboss sconfitto",
+                    "Sì" if riepilogo_run["miniboss1"] else "No"
+                ),
+                (
+                    "Secondo miniboss sconfitto",
+                    "Sì" if riepilogo_run["miniboss2"] else "No"
+                )
+            ]
+
+            # Font delle statistiche
+            font_nome = pygame.font.SysFont(
+                "arial",
+                round(20 * scala_ui)
+            )
+
+            font_valore = pygame.font.SysFont(
+                "arial",
+                round(21 * scala_ui),
+                bold=True
+            )
+
+            # Disegno delle statistiche
+            for indice, (nome, valore) in enumerate(dati_riepilogo):
+
+                posizione_y = 205 + indice * 55
+
+                rettangolo_riga = pygame.Rect(
+                    round(180 * scala_x),
+                    round(posizione_y * scala_y),
+                    round(600 * scala_x),
+                    round(43 * scala_y)
+                )
+
+                pygame.draw.rect(
+                    schermo,
+                    (45, 50, 65),
+                    rettangolo_riga,
+                    border_radius=7
+                )
+
+                # Nome della statistica
+                superficie_nome = font_nome.render(
+                    nome,
+                    True,
+                    (225, 225, 235)
+                )
+
+                schermo.blit(
+                    superficie_nome,
+                    superficie_nome.get_rect(
+                        midleft=(
+                            round(200 * scala_x),
+                            rettangolo_riga.centery
+                        )
+                    )
+                )
+
+                # Valore della statistica
+                colore_valore = (120, 200, 230)
+
+                if valore == "Sì":
+                    colore_valore = (100, 220, 120)
+
+                elif valore == "No":
+                    colore_valore = (220, 100, 100)
+
+                superficie_valore = font_valore.render(
+                    valore,
+                    True,
+                    colore_valore
+                )
+
+                schermo.blit(
+                    superficie_valore,
+                    superficie_valore.get_rect(
+                        midright=(
+                            round(760 * scala_x),
+                            rettangolo_riga.centery
+                        )
+                    )
+                )
 
             # Controllo del passaggio del mouse sul pulsante
             mouse_sopra_pulsante = rettangolo_pulsante_sconfitta.collidepoint(
                 pygame.mouse.get_pos()
             )
 
-            # Colore del pulsante in base al passaggio del mouse
             if mouse_sopra_pulsante:
                 colore_pulsante = (90, 90, 90)
             else:
@@ -4194,7 +4360,6 @@ while running:
                 border_radius=8
             )
 
-            # Bordo del pulsante
             pygame.draw.rect(
                 schermo,
                 (220, 220, 220),
@@ -4214,7 +4379,10 @@ while running:
                 center=rettangolo_pulsante_sconfitta.center
             )
 
-            schermo.blit(testo_pulsante, rettangolo_testo_pulsante)
+            schermo.blit(
+                testo_pulsante,
+                rettangolo_testo_pulsante
+            )
 
             pygame.display.flip()
 
