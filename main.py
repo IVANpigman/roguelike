@@ -4258,15 +4258,7 @@ while running:
             dati_riepilogo = [
                 ("Durata", durata_visualizzata),
                 ("Nemici eliminati", str(riepilogo_run["uccisioni"])),
-                ("Livello raggiunto", str(riepilogo_run["livello"])),
-                (
-                    "Primo miniboss sconfitto",
-                    "Sì" if riepilogo_run["miniboss1"] else "No"
-                ),
-                (
-                    "Secondo miniboss sconfitto",
-                    "Sì" if riepilogo_run["miniboss2"] else "No"
-                )
+                ("Livello raggiunto", str(riepilogo_run["livello"]))
             ]
 
             # Font delle statistiche
