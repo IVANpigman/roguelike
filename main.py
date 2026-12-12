@@ -2379,8 +2379,7 @@ statistiche_achievement = {
     # Statistiche generali delle run
     "partite_giocate": 0,
     "vittorie": 0,
-    "tempo_totale": 0,
-    "migliore_durata_run": 0
+    "tempo_totale": 0
 }
 
 # Caricamento dei dati salvati
@@ -2476,12 +2475,6 @@ def registra_fine_run():
     durata_run_attuale = round(tempo_run)
 
     statistiche_achievement["tempo_totale"] += durata_run_attuale
-
-    # Aggiorna il record di durata
-    statistiche_achievement["migliore_durata_run"] = max(
-        statistiche_achievement["migliore_durata_run"],
-        durata_run_attuale
-    )
 
     # Segna la run come registrata
     run_registrata = True
@@ -7051,8 +7044,7 @@ while running:
             ("Pozioni raccolte", statistiche_achievement["pozioni_raccolte"]),
             ("Partite giocate", statistiche_achievement["partite_giocate"]),
             ("Partite vinte", statistiche_achievement["vittorie"]),
-            ("Tempo totale giocato", statistiche_achievement["tempo_totale"]),
-            ("Run più lunga", statistiche_achievement["migliore_durata_run"])
+            ("Tempo totale giocato", statistiche_achievement["tempo_totale"])
         ]
 
         # Font delle statistiche
@@ -7105,14 +7097,14 @@ while running:
             )
 
             # Formattazione del tempo in ore, minuti e secondi
-            if nome in ("Tempo totale giocato", "Run più lunga"):
+            if nome == "Tempo totale giocato":
 
                 ore = valore // 3600
                 minuti = (valore % 3600) // 60
                 secondi = valore % 60
 
                 valore_visualizzato = f"{ore:02}:{minuti:02}:{secondi:02}"
-
+                
             else:
                 valore_visualizzato = f"{valore:,}".replace(",", ".")
 
