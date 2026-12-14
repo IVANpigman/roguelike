@@ -2362,6 +2362,48 @@ def salva_impostazioni_audio():
     with open(file_impostazioni_audio, "w", encoding="utf-8") as file:
         json.dump(impostazioni_audio, file, indent=4)
 
+
+# Dizionario contenente tutti gli effetti sonori caricati
+suoni = {}
+
+# Aggiornamento del volume degli effetti sonori
+def aggiorna_volume_effetti():
+
+    volume_effettivo = (
+        volume_effetti / 100
+    ) * (
+        volume_generale / 100
+    )
+
+    # Applicazione del volume a tutti gli effetti caricati
+    for suono in suoni.values():
+        suono.set_volume(volume_effettivo)
+
+
+# Caricamento di un effetto sonoro
+def carica_effetto(nome, percorso):
+
+    try:
+
+        suoni[nome] = pygame.mixer.Sound(percorso)
+
+        # Applicazione immediata del volume corretto
+        aggiorna_volume_effetti()
+
+    except (pygame.error, OSError) as errore:
+
+        print(f"Errore nel caricamento dell'audio {percorso}: {errore}")
+
+
+# Riproduzione di un effetto sonoro
+def riproduci_effetto(nome):
+
+    suono = suoni.get(nome)
+
+    if suono is not None:
+        suono.play()
+
+
 # Percorso del file degli achievement
 file_achievement = "achievement.json"
 
@@ -3586,10 +3628,12 @@ while running:
 
                             elif nome_slider == "effetti":
                                 volume_effetti = valore_volume
+                                aggiorna_volume_effetti()
 
                             elif nome_slider == "generale":
                                 volume_generale = valore_volume
                                 aggiorna_volume_musica()
+                                aggiorna_volume_effetti()
 
             # Menu principale della pausa
             else:
@@ -3842,10 +3886,12 @@ while running:
 
             elif slider_audio_attivo == "effetti":
                 volume_effetti = valore_volume
+                aggiorna_volume_effetti()
 
             elif slider_audio_attivo == "generale":
                 volume_generale = valore_volume
                 aggiorna_volume_musica()
+                aggiorna_volume_effetti()
 
         # Rilascio della barra audio
         if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
