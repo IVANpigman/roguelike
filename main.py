@@ -1080,6 +1080,9 @@ def subisci_danno(danno):
     # Controllo della morte del giocatore
     if salute_giocatore == 0:
 
+        # Riproduzione del suono della morte
+        riproduci_effetto("morte_giocatore")
+
         # Achievement per la prima morte
         sblocca_achievement("benvenuto_all_inferno")
 
@@ -1088,6 +1091,12 @@ def subisci_danno(danno):
             sblocca_achievement("non_era_giornata")
 
         gioco_terminato = True
+
+    else:
+
+        # Riproduzione del suono del danno
+        riproduci_effetto("danno_giocatore")
+
 
 # Funzione per trovare il nemico più vicino
 def trova_nemico_piu_vicino(portata):
@@ -2402,6 +2411,28 @@ def riproduci_effetto(nome):
 
     if suono is not None:
         suono.play()
+
+
+# Caricamento degli effetti sonori del giocatore
+carica_effetto(
+    "dash_giocatore",
+    "assets/sounds/player/dash.wav"
+)
+
+carica_effetto(
+    "danno_giocatore",
+    "assets/sounds/player/danno.wav"
+)
+
+carica_effetto(
+    "morte_giocatore",
+    "assets/sounds/player/morte.wav"
+)
+
+carica_effetto(
+    "level_up",
+    "assets/sounds/player/level_up.wav"
+)
 
 
 # Percorso del file degli achievement
@@ -4104,6 +4135,9 @@ while running:
                 # Attivazione del dash
                 tempo_dash = durata_dash
 
+                # Riproduzione del suono del dash
+                riproduci_effetto("dash_giocatore")
+
                 # Attivazione del cooldown
                 tempo_cooldown_dash = cooldown_dash
 
@@ -5227,6 +5261,9 @@ while running:
 
                         # Apertura della schermata di level-up
                         schermata_level_up = True
+
+                        # Riproduzione del suono del level-up
+                        riproduci_effetto("level_up")
 
                         # Blocco immediato del tempo
                         dt = 0
