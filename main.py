@@ -3267,13 +3267,28 @@ while running:
     aggiorna_volume_musica()
 
     # Cambio automatico della musica in base alla zona
-    if zona_corrente == "dungeon" and musica_corrente != "dungeon":
+
+    # Musica del boss finale
+    if (
+        zona_corrente == "dungeon"
+        and boss_generato
+        and musica_corrente != "boss"
+    ):
+
+        pygame.mixer.music.load("assets/sounds/musica_boss.mp3")
+        pygame.mixer.music.play(-1)
+
+        musica_corrente = "boss"
+
+    # Musica normale del dungeon
+    elif zona_corrente == "dungeon" and musica_corrente != "dungeon":
 
         pygame.mixer.music.load("assets/sounds/musica_run1.mp3")
         pygame.mixer.music.play(-1)
 
         musica_corrente = "dungeon"
 
+    # Musica dell'hub
     elif zona_corrente == "hub" and musica_corrente != "hub":
 
         pygame.mixer.music.load("assets/sounds/musica_hub.mp3")
