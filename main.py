@@ -1275,8 +1275,14 @@ def infliggi_danno_nemico(nemico, danno):
         # Riduzione della salute
         salute_nemici[identificativo] -= danno
 
+        # Riproduzione del suono del danno
+        riproduci_effetto("danno_nemico")
+
         # Controllo della morte
         if salute_nemici[identificativo] <= 0:
+
+            # Riproduzione del suono della morte
+            riproduci_effetto("morte_nemico")
 
             # Achievement per la prima eliminazione
             sblocca_achievement("primo_sangue")
@@ -2443,6 +2449,27 @@ carica_effetto(
 carica_effetto(
     "coltello_arma1",
     "assets/sounds/weapons/coltello.wav"
+)
+
+# Caricamento degli effetti sonori dei nemici normali
+carica_effetto(
+    "attacco_melee_nemico",
+    "assets/sounds/enemies/attacco_melee.wav"
+)
+
+carica_effetto(
+    "attacco_ranged_nemico",
+    "assets/sounds/enemies/attacco_ranged.wav"
+)
+
+carica_effetto(
+    "danno_nemico",
+    "assets/sounds/enemies/danno.wav"
+)
+
+carica_effetto(
+    "morte_nemico",
+    "assets/sounds/enemies/morte.wav"
 )
 
 # Percorso del file degli achievement
@@ -4807,6 +4834,9 @@ while running:
                     # Controllo della fine della preparazione
                     if preparazione["timer"] <= 0:
 
+                        # Riproduzione del suono dell'attacco melee
+                        riproduci_effetto("attacco_melee_nemico")
+
                         # Controllo se il giocatore si trova nell'area colpita
                         if giocatore_nell_area_attacco(
                             nemico,
@@ -4933,6 +4963,9 @@ while running:
 
                     # Controllo della fine della preparazione
                     if preparazione["timer"] <= 0:
+
+                        # Riproduzione del suono dell'attacco ranged
+                        riproduci_effetto("attacco_ranged_nemico")
 
                         # Creazione del proiettile nella direzione memorizzata
                         proiettili_ranged.append({
