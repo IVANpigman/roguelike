@@ -2434,6 +2434,16 @@ carica_effetto(
     "assets/sounds/player/level_up.wav"
 )
 
+# Caricamento degli effetti sonori delle armi
+carica_effetto(
+    "pistola_arma1",
+    "assets/sounds/weapons/pistola.wav"
+)
+
+carica_effetto(
+    "coltello_arma1",
+    "assets/sounds/weapons/coltello.wav"
+)
 
 # Percorso del file degli achievement
 file_achievement = "achievement.json"
@@ -4666,6 +4676,9 @@ while running:
                             "nemici_colpiti": []
                         })
 
+                        # Riproduzione del suono della pistola
+                        riproduci_effetto("pistola_arma1")
+
                         # Attivazione del cooldown
                         timer_attacco_pistola = intervallo_attacco_pistola
 
@@ -4713,6 +4726,9 @@ while running:
 
                         # Avvio dell'animazione
                         tempo_animazione_coltello = durata_animazione_coltello
+
+                        # Riproduzione del suono del coltello
+                        riproduci_effetto("coltello_arma1")
 
                         # Unione di tutte le liste dei nemici
                         tutti_nemici = (
