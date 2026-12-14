@@ -2540,6 +2540,17 @@ carica_effetto(
     "assets/sounds/boss/morte.wav"
 )
 
+# Caricamento degli effetti sonori dell'ambiente
+carica_effetto(
+    "interazione_ambiente",
+    "assets/sounds/enivronment/interazione.wav"
+)
+
+carica_effetto(
+    "portale_ambiente",
+    "assets/sounds/enivronment/portale.wav"
+)
+
 # Percorso del file degli achievement
 file_achievement = "achievement.json"
 
@@ -4155,6 +4166,9 @@ while running:
                         # Apertura della schermata delle statistiche
                         schermata_statistiche = True
 
+                        # Riproduzione del suono dell'interazione
+                        riproduci_effetto("interazione_ambiente")
+
                         # Blocco immediato del tempo
                         dt = 0
 
@@ -4169,6 +4183,9 @@ while running:
 
                         # Ingresso nel dungeon
                         zona_corrente = "dungeon"
+
+                        # Riproduzione del suono del portale
+                        riproduci_effetto("portale_ambiente")
 
                 # Interazione con le fontane nel dungeon
                 elif zona_corrente == "dungeon":
