@@ -1351,6 +1351,9 @@ def infliggi_danno_nemico(nemico, danno):
         elif nemico in miniboss2:
             riproduci_effetto("danno_miniboss2")
 
+        elif nemico in boss:
+            riproduci_effetto("danno_boss")
+
         # Controllo della morte
         if salute_nemici_speciali[identificativo] <= 0:
 
@@ -1360,6 +1363,9 @@ def infliggi_danno_nemico(nemico, danno):
 
             elif nemico in miniboss2:
                 riproduci_effetto("morte_miniboss2")
+
+            elif nemico in boss:
+                riproduci_effetto("morte_boss")
 
             # Aggiornamento dei contatori delle eliminazioni
             uccisioni_totali = incrementa_statistica("uccisioni_totali")
@@ -2516,6 +2522,22 @@ carica_effetto(
 carica_effetto(
     "morte_miniboss2",
     "assets/sounds/miniboss2/morte.wav"
+)
+
+# Caricamento degli effetti sonori del boss finale
+carica_effetto(
+    "apparizione_boss",
+    "assets/sounds/boss/apparizione.wav"
+)
+
+carica_effetto(
+    "danno_boss",
+    "assets/sounds/boss/danno.wav"
+)
+
+carica_effetto(
+    "morte_boss",
+    "assets/sounds/boss/morte.wav"
 )
 
 # Percorso del file degli achievement
@@ -4334,6 +4356,10 @@ while running:
                     55,
                     40
                 )
+
+                # Riproduzione del suono dell'apparizione
+                if boss_generato:
+                    riproduci_effetto("apparizione_boss")
 
         # Generazione automatica dei nemici nel dungeon
         if zona_corrente == "dungeon" and len(nemici) < massimo_nemici_attuale:
