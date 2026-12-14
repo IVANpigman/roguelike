@@ -3541,6 +3541,44 @@ while running:
         if evento.type == pygame.QUIT:
             running = False
 
+
+        # Scorrimento della bacheca degli achievement
+        if evento.type == pygame.MOUSEWHEEL and schermata_achievement:
+
+            # Recupero della posizione del mouse
+            posizione_mouse = pygame.mouse.get_pos()
+
+            # Conversione alle dimensioni originali dell'interfaccia
+            posizione_mouse_interfaccia = (
+                round(posizione_mouse[0] * 960 / larg),
+                round(posizione_mouse[1] * 640 / alt)
+            )
+
+            # Area della lista degli achievement
+            area_lista_achievement = pygame.Rect(
+                round(100 * scala_x),
+                round(220 * scala_y),
+                round(760 * scala_x),
+                round(288 * scala_y)
+            )
+
+            # Controllo che il mouse si trovi sulla lista
+            if area_lista_achievement.collidepoint(
+                posizione_mouse_interfaccia
+            ):
+
+                # Aggiornamento della posizione di scorrimento
+                indice_scroll_achievement -= evento.y
+
+                # Limiti dello scorrimento
+                indice_scroll_achievement = max(
+                    0,
+                    min(
+                        indice_scroll_achievement,
+                        len(achievement_disponibili) - achievement_visibili
+                    )
+                )
+
         # Click sui pulsanti della selezione dell'arma
         if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
 
