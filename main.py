@@ -1344,8 +1344,22 @@ def infliggi_danno_nemico(nemico, danno):
         # Riduzione della salute
         salute_nemici_speciali[identificativo] -= danno
 
+        # Riproduzione del suono del danno
+        if nemico in miniboss1:
+            riproduci_effetto("danno_miniboss1")
+
+        elif nemico in miniboss2:
+            riproduci_effetto("danno_miniboss2")
+
         # Controllo della morte
         if salute_nemici_speciali[identificativo] <= 0:
+
+            # Riproduzione del suono della morte
+            if nemico in miniboss1:
+                riproduci_effetto("morte_miniboss1")
+
+            elif nemico in miniboss2:
+                riproduci_effetto("morte_miniboss2")
 
             # Aggiornamento dei contatori delle eliminazioni
             uccisioni_totali = incrementa_statistica("uccisioni_totali")
@@ -2470,6 +2484,38 @@ carica_effetto(
 carica_effetto(
     "morte_nemico",
     "assets/sounds/enemies/morte.wav"
+)
+
+# Caricamento degli effetti sonori del primo miniboss
+carica_effetto(
+    "attacco_miniboss1",
+    "assets/sounds/miniboss1/attacco.wav"
+)
+
+carica_effetto(
+    "danno_miniboss1",
+    "assets/sounds/miniboss1/danno.wav"
+)
+
+carica_effetto(
+    "morte_miniboss1",
+    "assets/sounds/miniboss1/morte.wav"
+)
+
+# Caricamento degli effetti sonori del secondo miniboss
+carica_effetto(
+    "attacco_miniboss2",
+    "assets/sounds/miniboss2/attacco.wav"
+)
+
+carica_effetto(
+    "danno_miniboss2",
+    "assets/sounds/miniboss2/danno.wav"
+)
+
+carica_effetto(
+    "morte_miniboss2",
+    "assets/sounds/miniboss2/morte.wav"
 )
 
 # Percorso del file degli achievement
