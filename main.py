@@ -1083,6 +1083,9 @@ def subisci_danno(danno):
         # Riproduzione del suono della morte
         riproduci_effetto("morte_giocatore")
 
+        # Riproduzione del suono della schermata di game over
+        riproduci_effetto("game_over_interfaccia")
+
         # Achievement per la prima morte
         sblocca_achievement("benvenuto_all_inferno")
 
@@ -2551,6 +2554,27 @@ carica_effetto(
     "assets/sounds/enivronment/portale.wav"
 )
 
+# Caricamento degli effetti sonori dell'interfaccia
+carica_effetto(
+    "selezione_interfaccia",
+    "assets/sounds/ui/selezione.wav"
+)
+
+carica_effetto(
+    "conferma_interfaccia",
+    "assets/sounds/ui/conferma.wav"
+)
+
+carica_effetto(
+    "pausa_interfaccia",
+    "assets/sounds/ui/pausa.wav"
+)
+
+carica_effetto(
+    "game_over_interfaccia",
+    "assets/sounds/ui/game_over.wav"
+)
+
 # Percorso del file degli achievement
 file_achievement = "achievement.json"
 
@@ -3716,6 +3740,8 @@ while running:
                 elif rettangolo_arma1.collidepoint(posizione_mouse_interfaccia):
 
                     arma_selezionata = 1
+                    # Riproduzione del suono di conferma
+                    riproduci_effetto("conferma_interfaccia")
                     texture_giocatore = texture_giocatore_originale
                     schermata_selezione_arma = False
 
@@ -3723,6 +3749,8 @@ while running:
                 elif rettangolo_arma2.collidepoint(posizione_mouse_interfaccia):
 
                     arma_selezionata = 2
+                    # Riproduzione del suono di conferma
+                    riproduci_effetto("conferma_interfaccia")
                     texture_giocatore = texture_giocatore2
                     schermata_selezione_arma = False
 
@@ -3730,6 +3758,8 @@ while running:
                 elif rettangolo_arma3.collidepoint(posizione_mouse_interfaccia):
 
                     arma_selezionata = 3
+                    # Riproduzione del suono di conferma
+                    riproduci_effetto("conferma_interfaccia")
                     texture_giocatore = texture_giocatore3
                     schermata_selezione_arma = False
 
@@ -3737,6 +3767,8 @@ while running:
                 elif rettangolo_arma4.collidepoint(posizione_mouse_interfaccia):
 
                     arma_selezionata = 4
+                    # Riproduzione del suono di conferma
+                    riproduci_effetto("conferma_interfaccia")
                     texture_giocatore = texture_giocatore4
                     schermata_selezione_arma = False
 
@@ -3744,6 +3776,8 @@ while running:
                 elif rettangolo_arma5.collidepoint(posizione_mouse_interfaccia):
 
                     arma_selezionata = 5
+                    # Riproduzione del suono di conferma
+                    riproduci_effetto("conferma_interfaccia")
                     texture_giocatore = texture_giocatore5
                     schermata_selezione_arma = False
 
@@ -3830,6 +3864,9 @@ while running:
                         # Continua la partita
                         if etichetta == "CONTINUA":
                             schermata_pausa = False
+
+                            # Riproduzione del suono della pausa
+                            riproduci_effetto("pausa_interfaccia")
 
                         # Apertura delle impostazioni
                         elif etichetta == "IMPOSTAZIONI":
@@ -4113,6 +4150,9 @@ while running:
                 elif not gioco_terminato:
                     schermata_pausa = not schermata_pausa
 
+                    # Riproduzione del suono della pausa
+                    riproduci_effetto("pausa_interfaccia")
+
         # Click sul pulsante della schermata di sconfitta
         if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
 
@@ -4147,6 +4187,9 @@ while running:
 
                         # Apertura della schermata di selezione dell'arma
                         schermata_selezione_arma = True
+
+                        # Riproduzione del suono di selezione
+                        riproduci_effetto("selezione_interfaccia")
 
                         # Blocco immediato del tempo
                         dt = 0
