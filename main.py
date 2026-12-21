@@ -6306,38 +6306,68 @@ while running:
 
         if giocatore.colliderect(area_interazione_cassa):
 
+            # Calcolo della posizione del punto di appoggio della cassa
+            posizione_suggerimento_cassa = converti_coordinate_schermo_effettive(
+                cassa_hub.centerx,
+                cassa_hub.bottom,
+                camera_x,
+                camera_y
+            )
+
+            # Spostamento sopra la texture della cassa
+            posizione_suggerimento_cassa = (
+                posizione_suggerimento_cassa[0],
+                posizione_suggerimento_cassa[1] - round(84 * scala_mondo)
+            )
+
+            # Disegno del suggerimento
             disegna_suggerimento_interazione(
                 "Premi E per interagire",
-                converti_coordinate_schermo_effettive(
-                    cassa_hub.centerx,
-                    cassa_hub.top - 25,
-                    camera_x,
-                    camera_y
-                )
+                posizione_suggerimento_cassa
             )
 
         elif giocatore.colliderect(area_interazione_bacheca):
 
+            # Calcolo della posizione del punto di appoggio della bacheca
+            posizione_suggerimento_bacheca = converti_coordinate_schermo_effettive(
+                bacheca_hub.centerx,
+                bacheca_hub.bottom,
+                camera_x,
+                camera_y
+            )
+
+            # Spostamento sopra la texture della bacheca
+            posizione_suggerimento_bacheca = (
+                posizione_suggerimento_bacheca[0],
+                posizione_suggerimento_bacheca[1] - round(116 * scala_mondo)
+            )
+
+            # Disegno del suggerimento
             disegna_suggerimento_interazione(
                 "Premi E per consultare",
-                converti_coordinate_schermo_effettive(
-                    bacheca_hub.centerx,
-                    bacheca_hub.top - 25,
-                    camera_x,
-                    camera_y
-                )
+                posizione_suggerimento_bacheca
             )
 
         elif giocatore.colliderect(pc_hub.inflate(100, 100)):
 
+            # Calcolo della posizione del punto di appoggio del computer
+            posizione_suggerimento_pc = converti_coordinate_schermo_effettive(
+                pc_hub.centerx,
+                pc_hub.bottom,
+                camera_x,
+                camera_y
+            )
+
+            # Spostamento sopra la texture del computer
+            posizione_suggerimento_pc = (
+                posizione_suggerimento_pc[0],
+                posizione_suggerimento_pc[1] - round(116 * scala_mondo)
+            )
+
+            # Disegno del suggerimento
             disegna_suggerimento_interazione(
                 "Premi E per consultare",
-                converti_coordinate_schermo_effettive(
-                    pc_hub.centerx,
-                    pc_hub.top - 25,
-                    camera_x,
-                    camera_y
-                )
+                posizione_suggerimento_pc
             )
 
     # Suggerimento per interagire con le fontane
@@ -6352,14 +6382,24 @@ while running:
 
             if giocatore.colliderect(area_interazione_fontana):
 
+                # Calcolo della posizione del punto di appoggio della fontana
+                posizione_suggerimento_fontana = converti_coordinate_schermo_effettive(
+                    fontana.centerx,
+                    fontana.bottom,
+                    camera_x,
+                    camera_y
+                )
+
+                # Spostamento sopra la texture della fontana
+                posizione_suggerimento_fontana = (
+                    posizione_suggerimento_fontana[0],
+                    posizione_suggerimento_fontana[1] - round(116 * scala_mondo)
+                )
+
+                # Disegno del suggerimento
                 disegna_suggerimento_interazione(
                     "Premi E per utilizzare",
-                    converti_coordinate_schermo_effettive(
-                        fontana.centerx,
-                        fontana.top - 25,
-                        camera_x,
-                        camera_y
-                    )
+                    posizione_suggerimento_fontana
                 )
 
     # Preparazione della superficie dell'interfaccia
