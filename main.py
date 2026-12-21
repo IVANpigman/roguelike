@@ -624,8 +624,16 @@ pygame.draw.ellipse(
 nero = (0, 0, 0)
 bianco = (255, 255, 255)
 
-# Dimensione tile
+# Dimensione delle celle del mondo
 tile_size = 64
+
+# Dimensioni delle celle nella visuale isometrica
+larghezza_tile_iso = 128
+altezza_tile_iso = 64
+
+# Fattori di conversione della prospettiva isometrica
+fattore_iso_x = larghezza_tile_iso / 2
+fattore_iso_y = altezza_tile_iso / 2
 
 # Dimensioni dell'hub
 colonne_hub = 20
