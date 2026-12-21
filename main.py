@@ -560,19 +560,19 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
 
                     # Creazione di un margine di sicurezza
                     if destinazione == statue:
-                        spazio = pygame.Rect(x, y, 64, 64).inflate(16, 16)
+                        spazio = pygame.Rect(x, y, 64, 64).inflate(32, 32)
 
                     elif destinazione == fontane:
-                        spazio = pygame.Rect(x, y, 96, 96).inflate(16, 16)
+                        spazio = pygame.Rect(x, y, 96, 96).inflate(32, 32)
 
                     elif destinazione == librerie:
-                        spazio = pygame.Rect(x, y, 64, 64).inflate(16, 16)
+                        spazio = pygame.Rect(x, y, 64, 64).inflate(32, 32)
 
                     # Controllo della distanza da muri e altri oggetti
                     if (
                         not any(spazio.colliderect(muro) for muro in muri)
                         and not any(
-                            spazio.colliderect(obj.inflate(16, 16))
+                            spazio.colliderect(obj.inflate(32, 32))
                             for obj in statue + fontane + librerie
                         )
                         and not spazio.colliderect(posizione_iniziale)
