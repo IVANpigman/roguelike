@@ -5013,12 +5013,12 @@ while running:
                         # Controllo dei nemici raggiunti dalla katana
                         for nemico in tutti_nemici:
 
-                        if nemico_nell_area_katana(
-                            nemico,
-                            direzione_attacco_katana,
-                            portata_katana,
-                            math.radians(70)
-                        ):
+                            if nemico_nell_area_katana(
+                                nemico,
+                                direzione_attacco_katana,
+                                portata_katana,
+                                math.radians(70)
+                            ):
 
                                 # Infligge danno al nemico
                                 infliggi_danno_nemico(
