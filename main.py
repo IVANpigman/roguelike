@@ -706,13 +706,13 @@ def disegna_settore_isometrico(
     punti = [centro]
 
     # Calcolo dei punti dell'arco
-    for i in range(13):
+    for i in range(33):
 
         # Angolo del punto attuale
         angolo = (
             angolo_centrale
             - ampiezza / 2
-            + ampiezza * i / 12
+            + ampiezza * i / 32
         )
 
         # Posizione del punto nel mondo
@@ -5861,27 +5861,19 @@ while running:
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
 
+
         # Individuazione dell'ombra
         if texture == texture_giocatore:
 
             ombra = ombra_giocatore
 
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 9
-
         elif texture == texture_nemico:
 
             ombra = ombra_nemico
 
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 9
-
         elif texture == texture_nemico_ranged:
 
             ombra = ombra_nemico_ranged
-
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 9
 
         else:
 
@@ -5890,17 +5882,17 @@ while running:
         # Disegno dell'ombra
         if ombra is not None:
 
-            # Conversione del punto di appoggio dell'ombra
+            # Conversione del punto di appoggio del personaggio
             posizione_ombra_x, posizione_ombra_y = converti_coordinate_schermo(
-                x_ombra + ombra.get_width() // 2,
-                y_ombra + ombra.get_height(),
+                rettangolo.centerx,
+                rettangolo.bottom,
                 camera_x,
                 camera_y
             )
 
-            # Centratura dell'ombra rispetto al punto di appoggio
+            # Centratura dell'ombra sotto i piedi
             posizione_ombra_x -= ombra.get_width() // 2
-            posizione_ombra_y -= ombra.get_height()
+            posizione_ombra_y -= ombra.get_height() // 2
 
             # Disegno dell'ombra
             schermo.blit(
