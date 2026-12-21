@@ -635,6 +635,37 @@ altezza_tile_iso = 64
 fattore_iso_x = larghezza_tile_iso / 2
 fattore_iso_y = altezza_tile_iso / 2
 
+# Conversione delle coordinate del mondo in coordinate isometriche
+def converti_coordinate_isometriche(x, y):
+
+    # Conversione dell'asse orizzontale
+    x_iso = (x - y) * fattore_iso_x / tile_size
+
+    # Conversione dell'asse verticale
+    y_iso = (x + y) * fattore_iso_y / tile_size
+
+    return x_iso, y_iso
+
+
+# Conversione delle coordinate del mondo in coordinate sullo schermo
+def converti_coordinate_schermo(x, y, camera_x, camera_y):
+
+    # Conversione della posizione dell'elemento
+    x_iso, y_iso = converti_coordinate_isometriche(x, y)
+
+    # Conversione della posizione della telecamera
+    camera_iso_x, camera_iso_y = converti_coordinate_isometriche(
+        camera_x,
+        camera_y
+    )
+
+    # Posizionamento rispetto al centro della superficie
+    posizione_x = larghezza_mondo // 2 + x_iso - camera_iso_x
+    posizione_y = altezza_mondo // 2 + y_iso - camera_iso_y
+
+    # Restituzione delle coordinate finali
+    return round(posizione_x), round(posizione_y)
+
 # Dimensioni dell'hub
 colonne_hub = 20
 righe_hub = 15
