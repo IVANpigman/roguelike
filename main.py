@@ -6023,22 +6023,15 @@ while running:
                             + (y_mondo // tile_size) * 3
                         ) % 4
 
-                        # Colori provvisori del pavimento
-                        colori_pavimento = [
-                            (65, 65, 72),
-                            (70, 70, 77),
-                            (60, 60, 67),
-                            (75, 75, 82)
-                        ]
-
-                        colore = colori_pavimento[variante]
+                        # Recupero del colore della cella
+                        colore = colori_pavimento_iso[variante]
 
                         # Vertici del diamante isometrico
                         punti = [
-                            (x + larghezza // 2, y),
-                            (x + larghezza, y + altezza // 2),
-                            (x + larghezza // 2, y + altezza),
-                            (x, y + altezza // 2)
+                            (x, y),
+                            (x + larghezza // 2, y + altezza // 2),
+                            (x, y + altezza),
+                            (x - larghezza // 2, y + altezza // 2)
                         ]
 
                         # Disegno della cella
