@@ -1080,8 +1080,20 @@ def trova_nemico_piu_vicino(portata):
     # Restituzione del bersaglio
     return nemico_piu_vicino
 
-# Funzione per controllare se un nemico si trova nell'area del coltello
-def nemico_nell_area_coltello(nemico, direzione):
+# Funzione per controllare se un nemico si trova nell'area di un attacco melee
+def nemico_nell_area_coltello(
+    nemico,
+    direzione,
+    portata=None,
+    ampiezza=None
+):
+
+    # Utilizzo dei parametri del coltello se non specificati
+    if portata is None:
+        portata = portata_coltello
+
+    if ampiezza is None:
+        ampiezza = ampiezza_attacco_coltello
 
     # Vettore dal giocatore al nemico
     direzione_nemico = pygame.Vector2(
@@ -1093,7 +1105,7 @@ def nemico_nell_area_coltello(nemico, direzione):
     distanza = direzione_nemico.length()
 
     # Controllo della gittata
-    if distanza > portata_coltello:
+    if distanza > portata:
         return False
 
     # Il nemico si trova esattamente sul giocatore
@@ -1111,7 +1123,7 @@ def nemico_nell_area_coltello(nemico, direzione):
     angolo = math.acos(prodotto)
 
     # Controllo che il nemico sia dentro il settore
-    return angolo <= ampiezza_attacco_coltello / 2
+    return angolo <= ampiezza / 2
 
 # Funzione per creare una sfera di esperienza
 def crea_sfera_exp(nemico, quantita):
@@ -3230,10 +3242,18 @@ def azzera_stato_run(ritorno_hub=False):
     global raggio_raccolta_exp
     global miniboss1_generato, miniboss2_generato, boss_generato
     global danno_pistola, danno_coltello
+    global danno_katana, danno_scettro, danno_kusarigama, danno_balestra
     global intervallo_attacco_pistola, intervallo_attacco_coltello
+    global intervallo_attacco_katana, intervallo_attacco_scettro
+    global intervallo_attacco_kusarigama, intervallo_attacco_balestra
     global portata_pistola, portata_coltello
+    global portata_katana, portata_scettro
+    global portata_kusarigama_vicina, portata_kusarigama_lontana
+    global portata_balestra
     global probabilita_critico, penetrazione_proiettili
     global timer_attacco_pistola, timer_attacco_coltello
+    global timer_attacco_katana, timer_attacco_scettro
+    global timer_attacco_kusarigama, timer_attacco_balestra
     global tempo_animazione_coltello, direzione_attacco_coltello
     global timer_generazione_nemici, timer_generazione_ranged
     global tempo_invulnerabilita
@@ -3263,12 +3283,25 @@ def azzera_stato_run(ritorno_hub=False):
     # Ripristino delle armi
     danno_pistola = danno_pistola_base
     danno_coltello = danno_coltello_base
+    danno_katana = danno_katana_base
+    danno_scettro = danno_scettro_base
+    danno_kusarigama = danno_kusarigama_base
+    danno_balestra = danno_balestra_base
 
     intervallo_attacco_pistola = intervallo_attacco_pistola_base
     intervallo_attacco_coltello = intervallo_attacco_coltello_base
+    intervallo_attacco_katana = intervallo_attacco_katana_base
+    intervallo_attacco_scettro = intervallo_attacco_scettro_base
+    intervallo_attacco_kusarigama = intervallo_attacco_kusarigama_base
+    intervallo_attacco_balestra = intervallo_attacco_balestra_base
 
     portata_pistola = portata_pistola_base
     portata_coltello = portata_coltello_base
+    portata_katana = portata_katana_base
+    portata_scettro = portata_scettro_base
+    portata_kusarigama_vicina = portata_kusarigama_vicina_base
+    portata_kusarigama_lontana = portata_kusarigama_lontana_base
+    portata_balestra = portata_balestra_base
 
     # Ripristino dei bonus speciali
     raggio_raccolta_exp = raggio_raccolta_exp_base
@@ -3286,6 +3319,10 @@ def azzera_stato_run(ritorno_hub=False):
     timer_attacco_pistola = 0
     timer_attacco_coltello = 0
     tempo_animazione_coltello = 0
+    timer_attacco_katana = 0
+    timer_attacco_scettro = 0
+    timer_attacco_kusarigama = 0
+    timer_attacco_balestra = 0
     direzione_attacco_coltello = pygame.Vector2(1, 0)
 
     # Ripristino dell'invulnerabilità e delle fontane
@@ -4887,6 +4924,107 @@ while running:
                         # Attivazione del cooldown
                         timer_attacco_coltello = intervallo_attacco_coltello
 
+        # Aggiornamento del timer della katana
+        if timer_attacco_katana > 0:
+            timer_attacco_katana = max(0, timer_attacco_katana - dt)
+
+        # Attacco automatico della katana
+        if (zona_corrente == "dungeon"
+            and not gioco_terminato
+            and not schermata_selezione_arma
+            and arma_selezionata == 2):
+
+            # Controllo del cooldown
+            if timer_attacco_katana <= 0:
+
+                # Ricerca del nemico più vicino
+                bersaglio = trova_nemico_piu_vicino(portata_katana)
+
+                if bersaglio is not None:
+
+                    # Calcolo della direzione dell'attacco
+                    direzione_attacco_coltello = pygame.Vector2(
+                        bersaglio.centerx - giocatore.centerx,
+                        bersaglio.centery - giocatore.centery
+                    )
+
+                    if direzione_attacco_coltello.length_squared() > 0:
+
+                        direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+
+                        # Avvio dell'animazione
+                        tempo_animazione_coltello = durata_animazione_coltello
+
+                        # Unione di tutte le liste dei nemici
+                        tutti_nemici = (
+                            nemici
+                            + nemici_ranged
+                            + miniboss1
+                            + miniboss2
+                            + boss
+                        )
+
+                        # Controllo dei nemici raggiunti dalla katana
+                        for nemico in tutti_nemici:
+
+                            if nemico_nell_area_coltello(
+                                nemico,
+                                direzione_attacco_coltello,
+                                portata_katana,
+                                math.radians(70)
+                            ):
+
+                                # Infligge danno al nemico
+                                infliggi_danno_nemico(
+                                    nemico,
+                                    danno_katana
+                                )
+
+                        # Attivazione del cooldown
+                        timer_attacco_katana = intervallo_attacco_katana
+
+        # Aggiornamento del timer dello scettro
+        if timer_attacco_scettro > 0:
+            timer_attacco_scettro = max(0, timer_attacco_scettro - dt)
+
+        # Attacco automatico dello scettro
+        if (zona_corrente == "dungeon"
+            and not gioco_terminato
+            and not schermata_selezione_arma
+            and arma_selezionata == 3):
+
+            # Controllo del cooldown
+            if timer_attacco_scettro <= 0:
+
+                # Ricerca del nemico più vicino
+                bersaglio = trova_nemico_piu_vicino(portata_scettro)
+
+                if bersaglio is not None:
+
+                    # Calcolo della direzione del proiettile
+                    direzione_proiettile = pygame.Vector2(
+                        bersaglio.centerx - giocatore.centerx,
+                        bersaglio.centery - giocatore.centery
+                    )
+
+                    if direzione_proiettile.length_squared() > 0:
+
+                        direzione_proiettile = direzione_proiettile.normalize()
+
+                        # Creazione del proiettile dello scettro
+                        proiettili_giocatore.append({
+                            "posizione": pygame.Vector2(giocatore.center),
+                            "direzione": direzione_proiettile,
+                            "danno": danno_scettro,
+                            "velocita": velocita_proiettile_scettro,
+                            "portata": portata_scettro,
+                            "distanza": 0,
+                            "nemici_colpiti": []
+                        })
+
+                        # Attivazione del cooldown
+                        timer_attacco_scettro = intervallo_attacco_scettro
+
         # Movimento dei nemici
         if zona_corrente == "dungeon":
 
@@ -5968,11 +6106,11 @@ while running:
     else:
         texture_giocatore.set_alpha(255)
     
-    # Disegno dell'animazione dell'attacco del coltello
+    # Disegno dell'animazione degli attacchi melee
     if (zona_corrente == "dungeon"
         and not gioco_terminato
         and not schermata_selezione_arma
-        and arma_selezionata == 1
+        and arma_selezionata in (1, 2)
         and tempo_animazione_coltello > 0):
 
         disegna_area_coltello(
@@ -7050,10 +7188,10 @@ while running:
         # Nomi delle cinque armi
         nomi_armi = [
             "Pistola e Coltello",
-            "Arma 2",
-            "Arma 3",
-            "Arma 4",
-            "Arma 5"
+            "Katana",
+            "Scettro",
+            "Kusarigama",
+            "Balestra"
         ]
 
         font_nomi_armi = pygame.font.SysFont(
