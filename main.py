@@ -5102,7 +5102,7 @@ while running:
                         direzione_attacco_coltello = direzione_attacco_coltello.normalize()
 
                         # Avvio dell'animazione
-                        tempo_animazione_coltello = durata_animazione_coltello
+                        tempo_animazione_kusarigama = durata_animazione_kusarigama
 
                         # Unione di tutte le liste dei nemici
                         tutti_nemici = (
