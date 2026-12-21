@@ -528,37 +528,6 @@ texture_originali_render = {
     id(texture_pc): "pc"
 }
 
-# Varianti della texture del pavimento
-texture_pavimento_varianti = [
-    texture_pavimento,
-    pygame.transform.flip(texture_pavimento, True, False),
-    pygame.transform.flip(texture_pavimento, False, True),
-    pygame.transform.flip(texture_pavimento, True, True)
-]
-
-# Varianti originali del pavimento ad alta risoluzione
-texture_pavimento_varianti_originali = [
-    texture_originali["pavimento"],
-    pygame.transform.flip(texture_originali["pavimento"], True, False),
-    pygame.transform.flip(texture_originali["pavimento"], False, True),
-    pygame.transform.flip(texture_originali["pavimento"], True, True)
-]
-
-# Ridimensionamento delle varianti alla risoluzione effettiva
-texture_pavimento_varianti_alta = []
-
-for variante in texture_pavimento_varianti_originali:
-
-    texture_pavimento_varianti_alta.append(
-        pygame.transform.smoothscale(
-            variante,
-            (
-                round(texture_pavimento.get_width() * scala_mondo),
-                round(texture_pavimento.get_height() * scala_mondo)
-            )
-        )
-    )
-
 # Creazione dell'ombra del giocatore
 ombra_giocatore = pygame.Surface((50, 18), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_giocatore, (0, 0, 0, 100), (0, 0, 50, 18))
@@ -6077,11 +6046,12 @@ while running:
             texture_sfera = sfera["texture"]
 
             # Creazione del rettangolo grafico
-            rettangolo_sfera = texture_sfera.get_rect(
-                center=(
-                    round(sfera["posizione"].x),
-                    round(sfera["posizione"].y)
-                )
+            rettangolo_sfera = crea_rettangolo_grafico(
+                (
+                    sfera["posizione"].x,
+                    sfera["posizione"].y
+                ),
+                texture_sfera
             )
 
             # Disegno soltanto delle sfere visibili
@@ -6089,7 +6059,7 @@ while running:
 
                 # Aggiunta alla lista degli elementi da disegnare
                 elementi_disegno.append((
-                    rettangolo_sfera.bottom,
+                    rettangolo_sfera.centerx + rettangolo_sfera.bottom,
                     texture_sfera,
                     rettangolo_sfera
                 ))
@@ -6100,11 +6070,12 @@ while running:
         for calamita in calamite:
 
             # Creazione del rettangolo grafico
-            rettangolo_calamita = texture_calamita.get_rect(
-                center=(
-                    round(calamita["posizione"].x),
-                    round(calamita["posizione"].y)
-                )
+            rettangolo_calamita = crea_rettangolo_grafico(
+                (
+                    calamita["posizione"].x,
+                    calamita["posizione"].y
+                ),
+                texture_calamita
             )
 
             # Disegno soltanto delle calamite visibili
@@ -6112,7 +6083,7 @@ while running:
 
                 # Aggiunta alla lista degli elementi da disegnare
                 elementi_disegno.append((
-                    rettangolo_calamita.bottom,
+                    rettangolo_calamita.centerx + rettangolo_calamita.bottom,
                     texture_calamita,
                     rettangolo_calamita
                 ))
@@ -6123,12 +6094,23 @@ while running:
         for pozione in pozioni:
 
             # Creazione del rettangolo grafico
-            rettangolo_pozione = texture_pozione.get_rect(
-                center=(
-                    round(pozione["posizione"].x),
-                    round(pozione["posizione"].y)
-                )
+            rettangolo_pozione = crea_rettangolo_grafico(
+                (
+                    pozione["posizione"].x,
+                    pozione["posizione"].y
+                ),
+                texture_pozione
             )
+
+            # Disegno soltanto delle pozioni visibili
+            if rettangolo_pozione.colliderect(schermo_visibile):
+
+                # Aggiunta alla lista degli elementi da disegnare
+                elementi_disegno.append((
+                    rettangolo_pozione.centerx + rettangolo_pozione.bottom,
+                    texture_pozione,
+                    rettangolo_pozione
+                ))
 
             # Disegno soltanto delle pozioni visibili
             if rettangolo_pozione.colliderect(schermo_visibile):
@@ -6147,16 +6129,17 @@ while running:
         for proiettile in proiettili_giocatore:
 
             # Creazione del rettangolo grafico
-            rettangolo_proiettile = texture_proiettile_pistola.get_rect(
-                center=(
-                    round(proiettile["posizione"].x),
-                    round(proiettile["posizione"].y)
-                )
+            rettangolo_proiettile = crea_rettangolo_grafico(
+                (
+                    proiettile["posizione"].x,
+                    proiettile["posizione"].y
+                ),
+                texture_proiettile_pistola
             )
 
             # Aggiunta agli elementi da disegnare
             elementi_disegno.append((
-                rettangolo_proiettile.bottom,
+                rettangolo_proiettile.centerx + rettangolo_proiettile.bottom,
                 texture_proiettile_pistola,
                 rettangolo_proiettile
             ))
@@ -6165,16 +6148,17 @@ while running:
         for proiettile in proiettili_ranged:
 
             # Creazione del rettangolo grafico
-            rettangolo_proiettile = texture_proiettile.get_rect(
-                center=(
-                    round(proiettile["posizione"].x),
-                    round(proiettile["posizione"].y)
-                )
+            rettangolo_proiettile = crea_rettangolo_grafico(
+                (
+                    proiettile["posizione"].x,
+                    proiettile["posizione"].y
+                ),
+                texture_proiettile
             )
 
             # Aggiunta agli elementi da disegnare
             elementi_disegno.append((
-                rettangolo_proiettile.bottom,
+                rettangolo_proiettile.centerx + rettangolo_proiettile.bottom,
                 texture_proiettile,
                 rettangolo_proiettile
             ))
