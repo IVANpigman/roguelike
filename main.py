@@ -244,24 +244,6 @@ pygame.draw.ellipse(ombra_nemico, (0, 0, 0, 100), (0, 0, 42, 14))
 ombra_nemico_ranged = pygame.Surface((42, 14), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_nemico_ranged, (0, 0, 0, 100), (0, 0, 42, 14))
 
-# Creazione delle ombre dei miniboss e del boss
-ombra_miniboss1 = pygame.Surface((55, 18), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_miniboss1, (0, 0, 0, 110), (0, 0, 55, 18))
-
-ombra_miniboss2 = pygame.Surface((55, 18), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_miniboss2, (0, 0, 0, 110), (0, 0, 55, 18))
-
-ombra_boss = pygame.Surface((75, 25), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_boss, (0, 0, 0, 120), (0, 0, 75, 25))
-
-# Creazione dell'ombra dei drop
-ombra_drop = pygame.Surface((30, 8), pygame.SRCALPHA)
-pygame.draw.ellipse(
-    ombra_drop,
-    (0, 0, 0, 85),
-    (0, 0, 30, 8)
-)
-
 # Colori
 nero = (0, 0, 0)
 bianco = (255, 255, 255)
@@ -2175,14 +2157,6 @@ altezza_barra_stamina = 12
 # Colori della barra della stamina
 colore_stamina = (240, 210, 40)
 colore_sfondo_stamina = (60, 60, 60)
-
-# Creazione dell'illuminazione ambientale
-overlay = pygame.Surface(
-    (larghezza_mondo, altezza_mondo),
-    pygame.SRCALPHA
-)
-
-overlay.fill((0, 0, 0, 190))
 
 # Stato della schermata di selezione dell'arma
 schermata_selezione_arma = False
@@ -5897,39 +5871,6 @@ while running:
 
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 9
-
-        elif texture == texture_miniboss1:
-
-            ombra = ombra_miniboss1
-
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 9
-
-        elif texture == texture_miniboss2:
-
-            ombra = ombra_miniboss2
-
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 9
-
-        elif texture == texture_boss:
-
-            ombra = ombra_boss
-
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 12
-
-        elif texture in (
-            texture_exp,
-            texture_exp_grande,
-            texture_calamita,
-            texture_pozione
-        ):
-
-            ombra = ombra_drop
-
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
 
         else:
 
