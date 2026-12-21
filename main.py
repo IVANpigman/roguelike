@@ -4147,6 +4147,7 @@ while running:
         not schermata_pausa
         and not schermata_level_up
         and not schermata_achievement
+        and not schermata_statistiche
     ):
 
         # Rigenerazione passiva della salute
