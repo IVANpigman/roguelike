@@ -1841,19 +1841,26 @@ def disegna_suggerimento_interazione(testo, posizione):
     schermo.blit(sfondo, rettangolo_sfondo)
     schermo.blit(testo_renderizzato, rettangolo_testo)
 
-# Funzione per disegnare l'animazione dell'attacco del coltello
-def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
+# Funzione per disegnare l'animazione degli attacchi melee
+def disegna_area_coltello(
+    direzione,
+    tempo_rimanente,
+    camera_x,
+    camera_y,
+    portata,
+    ampiezza
+):
 
     # Calcolo della trasparenza durante l'animazione
     percentuale = tempo_rimanente / durata_animazione_coltello
     trasparenza = int(180 * percentuale)
 
-    # Disegno del settore isometrico
+    # Disegno del settore isometrico con i parametri reali dell'attacco
     disegna_settore_isometrico(
         (giocatore.centerx, giocatore.centery),
         direzione,
-        ampiezza_attacco_coltello,
-        portata_coltello,
+        ampiezza,
+        portata,
         camera_x,
         camera_y,
         (40, 130, 255, int(trasparenza * 0.35)),
@@ -2190,6 +2197,10 @@ direzione_attacco_coltello = pygame.Vector2(1, 0)
 
 # Ampiezza dell'attacco del coltello: 55 gradi
 ampiezza_attacco_coltello = math.radians(55)
+
+# Parametri dell'ultimo attacco melee visualizzato
+portata_animazione_melee = portata_coltello
+ampiezza_animazione_melee = ampiezza_attacco_coltello
 
 # Proiettili sparati dal giocatore
 proiettili_giocatore = []
@@ -4893,6 +4904,10 @@ while running:
 
                         # Avvio dell'animazione
                         tempo_animazione_coltello = durata_animazione_coltello
+
+                        # Memorizzazione dei parametri dell'attacco
+                        portata_animazione_melee = portata_coltello
+                        ampiezza_animazione_melee = ampiezza_attacco_coltello
 
                         # Riproduzione del suono del coltello
                         riproduci_effetto("coltello_arma1")
