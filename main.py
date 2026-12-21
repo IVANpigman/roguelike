@@ -5774,10 +5774,25 @@ while running:
             ))
 
 
-     # Ordinamento degli elementi in base alla profondità isometrica
+    # Texture la cui posizione viene identificata dal centro
+    texture_con_centro = (
+        texture_exp,
+        texture_exp_grande,
+        texture_calamita,
+        texture_pozione,
+        texture_proiettile_pistola,
+        texture_proiettile
+    )
+
+    # Ordinamento degli elementi in base alla profondità isometrica
     elementi_disegno.sort(
         key=lambda elemento: (
-            elemento[2].centerx + elemento[2].centery
+            elemento[2].centerx
+            + (
+                elemento[2].centery
+                if elemento[1] in texture_con_centro
+                else elemento[2].bottom
+            )
         )
     )
 
@@ -5879,17 +5894,6 @@ while running:
                     posizione_ombra_y
                 )
             )
-
-
-        # Individuazione degli oggetti posizionati tramite il centro
-        texture_con_centro = (
-            texture_exp,
-            texture_exp_grande,
-            texture_calamita,
-            texture_pozione,
-            texture_proiettile_pistola,
-            texture_proiettile
-        )
 
         if texture in texture_con_centro:
 
