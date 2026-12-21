@@ -6181,9 +6181,18 @@ while running:
         if texture == texture_giocatore:
             texture_alta.set_alpha(texture.get_alpha())
 
-        # Recupero del punto di appoggio dell'elemento
-        punto_appoggio_x = rettangolo.centerx
-        punto_appoggio_y = rettangolo.bottom
+        # Controllo del tipo di ancoraggio della texture
+        if texture in texture_con_centro:
+
+            # Recupero del centro dell'elemento
+            punto_appoggio_x = rettangolo.centerx
+            punto_appoggio_y = rettangolo.centery
+
+        else:
+
+            # Recupero del punto di appoggio inferiore
+            punto_appoggio_x = rettangolo.centerx
+            punto_appoggio_y = rettangolo.bottom
 
         # Conversione del punto di appoggio in coordinate isometriche
         x, y = converti_coordinate_schermo(
@@ -6197,9 +6206,16 @@ while running:
         x = round(x * scala_mondo)
         y = round(y * scala_mondo)
 
-        # Posizionamento della texture rispetto al punto di appoggio
-        x -= texture_alta.get_width() // 2
-        y -= texture_alta.get_height()
+        # Posizionamento della texture rispetto al punto di ancoraggio
+        if texture in texture_con_centro:
+
+            x -= texture_alta.get_width() // 2
+            y -= texture_alta.get_height() // 2
+
+        else:
+
+            x -= texture_alta.get_width() // 2
+            y -= texture_alta.get_height()
 
         # Disegno della texture originale
         schermo_finestra.blit(
