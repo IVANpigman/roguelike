@@ -444,6 +444,7 @@ def genera_chunk(chunk_x, chunk_y):
 
     return chunk
 
+
 # Funzione per generare gli oggetti di un chunk
 def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
 
@@ -456,6 +457,10 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
     seme = seme_partita ^ (chunk_x * 73856093) ^ (chunk_y * 19349663) ^ 1
     generatore = random.Random(seme)
 
+    # Probabilità di generazione degli oggetti
+    probabilita_statua = 0.01
+    probabilita_fontana = 0.01
+    probabilita_libreria = 0.01
 
     # Lista dei muri del chunk
     muri = []
@@ -485,18 +490,21 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
                 oggetto = None
                 destinazione = None
 
+                # Estrazione casuale per scegliere l'oggetto
+                estrazione = generatore.random()
+
                 # Probabilità di generare una statua
-                if generatore.random() < 0.01:
+                if estrazione < probabilita_statua:
                     oggetto = pygame.Rect(x + 17, y + 44, 30, 20)
                     destinazione = statue
 
                 # Probabilità di generare una fontana
-                elif generatore.random() < 0.01:
+                elif estrazione < probabilita_statua + probabilita_fontana:
                     oggetto = pygame.Rect(x + 33, y + 76, 30, 20)
                     destinazione = fontane
 
                 # Probabilità di generare una libreria
-                elif generatore.random() < 0.01:
+                elif estrazione < probabilita_statua + probabilita_fontana + probabilita_libreria:
                     oggetto = pygame.Rect(x + 17, y + 44, 30, 20)
                     destinazione = librerie
 
@@ -513,10 +521,15 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
                     elif destinazione == librerie:
                         spazio = pygame.Rect(x, y, 64, 64).inflate(16, 16)
 
-                    # Controllo sovrapposizione con muri e altri oggetti
-                    if (not any(spazio.colliderect(muro) for muro in muri)
-                        and not any(spazio.colliderect(obj) for obj in statue + fontane + librerie)
-                        and not oggetto.colliderect(posizione_iniziale)):
+                    # Controllo della distanza da muri e altri oggetti
+                    if (
+                        not any(spazio.colliderect(muro) for muro in muri)
+                        and not any(
+                            spazio.colliderect(obj.inflate(16, 16))
+                            for obj in statue + fontane + librerie
+                        )
+                        and not spazio.colliderect(posizione_iniziale)
+                    ):
 
                         destinazione.append(oggetto)
 
