@@ -1563,9 +1563,9 @@ def disegna_barra_salute_nemico_normale(nemico, salute, salute_massima, camera_x
     percentuale_salute = salute / salute_massima
     percentuale_salute = max(0, min(percentuale_salute, 1))
 
-    # Punto di riferimento sopra il nemico
+    # Punto di appoggio inferiore del nemico
     punto_x = nemico.centerx
-    punto_y = nemico.top - 40
+    punto_y = nemico.bottom
 
     # Conversione delle coordinate in prospettiva isometrica
     x, y = converti_coordinate_schermo(
@@ -1574,6 +1574,9 @@ def disegna_barra_salute_nemico_normale(nemico, salute, salute_massima, camera_x
         camera_x,
         camera_y
     )
+
+    # Posizionamento della barra sopra la texture
+    y -= 55
 
     # Centratura della barra
     x -= larghezza_barra // 2
@@ -1616,9 +1619,9 @@ def disegna_barra_salute_nemico(
     percentuale_salute = salute / salute_massima
     percentuale_salute = max(0, min(percentuale_salute, 1))
 
-    # Punto di riferimento sopra il nemico
+    # Punto di appoggio inferiore del nemico
     punto_x = nemico.centerx
-    punto_y = nemico.bottom - altezza_texture - 8
+    punto_y = nemico.bottom
 
     # Conversione delle coordinate in prospettiva isometrica
     x, y = converti_coordinate_schermo(
@@ -1627,6 +1630,9 @@ def disegna_barra_salute_nemico(
         camera_x,
         camera_y
     )
+
+    # Posizionamento della barra sopra la texture
+    y -= altezza_texture + 8
 
     # Centratura della barra
     x -= larghezza_barra // 2
@@ -1650,18 +1656,6 @@ def disegna_barra_salute_nemico(
         )
     )
 
-
-    # Parte della barra che rappresenta la salute
-    pygame.draw.rect(
-        schermo,
-        (220, 40, 40),
-        (
-            x,
-            y,
-            round(larghezza_barra * percentuale_salute),
-            altezza_barra
-        )
-    )
     
 # Funzione per disegnare un suggerimento di interazione
 def disegna_suggerimento_interazione(testo, posizione):
@@ -5963,6 +5957,32 @@ while running:
                 camera_x,
                 camera_y
             )
+
+    # Disegno delle barre della salute dei miniboss e del boss
+    for nemici_speciali, salute_massima, altezza_texture in (
+        (miniboss1, salute_massima_miniboss1, 75),
+        (miniboss2, salute_massima_miniboss2, 75),
+        (boss, salute_massima_boss, 110)
+    ):
+
+        for nemico in nemici_speciali:
+
+            identificativo = id(nemico)
+
+            # Disegno solo se il nemico è stato danneggiato
+            if (
+                identificativo in salute_nemici_speciali
+                and salute_nemici_speciali[identificativo] < salute_massima
+            ):
+
+                disegna_barra_salute_nemico(
+                    nemico,
+                    salute_nemici_speciali[identificativo],
+                    salute_massima,
+                    camera_x,
+                    camera_y,
+                    altezza_texture
+                )
 
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
