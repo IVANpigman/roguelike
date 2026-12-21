@@ -5959,7 +5959,7 @@ while running:
             )
 
     # Disegno delle barre della salute dei miniboss e del boss
-    for nemici_speciali, salute_massima, altezza_texture in (
+    for nemici_speciali, salute_massima_speciale, altezza_texture in (
         (miniboss1, salute_massima_miniboss1, 75),
         (miniboss2, salute_massima_miniboss2, 75),
         (boss, salute_massima_boss, 110)
@@ -5972,13 +5972,13 @@ while running:
             # Disegno solo se il nemico è stato danneggiato
             if (
                 identificativo in salute_nemici_speciali
-                and salute_nemici_speciali[identificativo] < salute_massima
+                and salute_nemici_speciali[identificativo] < salute_massima_speciale
             ):
 
                 disegna_barra_salute_nemico(
                     nemico,
                     salute_nemici_speciali[identificativo],
-                    salute_massima,
+                    salute_massima_speciale,
                     camera_x,
                     camera_y,
                     altezza_texture
