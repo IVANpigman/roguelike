@@ -168,302 +168,6 @@ def ottieni_texture_mondo(nome, dimensione_logica):
 
     # Restituzione della texture
     return cache_texture_mondo[chiave]
-
-# Cache dei contorni delle texture
-cache_contorni_texture = {}
-
-
-# Funzione per calcolare il contorno convesso
-def calcola_inviluppo_convesso(punti):
-
-    punti = sorted(set(punti))
-
-    if len(punti) <= 2:
-        return punti
-
-    # Calcolo del prodotto vettoriale
-    def prodotto_vettoriale(o, a, b):
-        return (
-            (a[0] - o[0]) * (b[1] - o[1])
-            - (a[1] - o[1]) * (b[0] - o[0])
-        )
-
-    # Parte inferiore del contorno
-    parte_inferiore = []
-
-    for punto in punti:
-
-        while (
-            len(parte_inferiore) >= 2
-            and prodotto_vettoriale(
-                parte_inferiore[-2],
-                parte_inferiore[-1],
-                punto
-            ) <= 0
-        ):
-            parte_inferiore.pop()
-
-        parte_inferiore.append(punto)
-
-    # Parte superiore del contorno
-    parte_superiore = []
-
-    for punto in reversed(punti):
-
-        while (
-            len(parte_superiore) >= 2
-            and prodotto_vettoriale(
-                parte_superiore[-2],
-                parte_superiore[-1],
-                punto
-            ) <= 0
-        ):
-            parte_superiore.pop()
-
-        parte_superiore.append(punto)
-
-    return parte_inferiore[:-1] + parte_superiore[:-1]
-
-
-# Funzione per ottenere il contorno opaco di una texture
-def ottieni_contorno_texture(texture):
-
-    identificativo = id(texture)
-
-    if identificativo not in cache_contorni_texture:
-
-        # Creazione della maschera della texture
-        maschera = pygame.mask.from_surface(texture, 127)
-
-        # Raccolta dei pixel opachi
-        punti = []
-
-        for y in range(texture.get_height()):
-            for x in range(texture.get_width()):
-
-                if maschera.get_at((x, y)):
-                    punti.append((x, y))
-
-        # Calcolo del contorno convesso
-        contorno = calcola_inviluppo_convesso(punti)
-
-        # Memorizzazione del risultato
-        cache_contorni_texture[identificativo] = contorno
-
-    return cache_contorni_texture[identificativo]
-
-# Cache delle maschere utilizzate per le ombre
-cache_maschere_ombra = {}
-
-
-# Funzione per chiudere i piccoli spazi trasparenti delle texture
-def ottieni_maschera_ombra(texture):
-
-    identificativo = id(texture)
-
-    # Controllo della cache
-    if identificativo not in cache_maschere_ombra:
-
-        larghezza = texture.get_width()
-        altezza = texture.get_height()
-
-        # Creazione della maschera originale
-        maschera_originale = pygame.mask.from_surface(
-            texture,
-            127
-        )
-
-        # Raggio di chiusura degli spazi trasparenti
-        raggio = 2
-
-        # Prima fase: espansione della maschera
-        maschera_dilatata = pygame.mask.Mask(
-            (larghezza, altezza)
-        )
-
-        for spostamento_y in range(-raggio, raggio + 1):
-            for spostamento_x in range(-raggio, raggio + 1):
-
-                maschera_dilatata.draw(
-                    maschera_originale,
-                    (spostamento_x, spostamento_y)
-                )
-
-        # Seconda fase: restringimento della maschera
-        maschera_chiusa = pygame.mask.Mask(
-            (larghezza, altezza)
-        )
-
-        for y in range(altezza):
-            for x in range(larghezza):
-
-                if not maschera_dilatata.get_at((x, y)):
-                    continue
-
-                # Controllo dei pixel circostanti
-                pixel_validi = True
-
-                for spostamento_y in range(-raggio, raggio + 1):
-                    for spostamento_x in range(-raggio, raggio + 1):
-
-                        vicino_x = x + spostamento_x
-                        vicino_y = y + spostamento_y
-
-                        # Ignora le coordinate esterne alla texture
-                        if (
-                            vicino_x < 0
-                            or vicino_x >= larghezza
-                            or vicino_y < 0
-                            or vicino_y >= altezza
-                        ):
-                            continue
-
-                        if not maschera_dilatata.get_at((
-                            vicino_x,
-                            vicino_y
-                        )):
-                            pixel_validi = False
-                            break
-
-                    if not pixel_validi:
-                        break
-
-                if pixel_validi:
-                    maschera_chiusa.set_at((x, y), 1)
-
-        # Memorizzazione della maschera
-        cache_maschere_ombra[identificativo] = maschera_chiusa
-
-    return cache_maschere_ombra[identificativo]
-
-# Cache dei contorni delle singole parti delle texture
-cache_contorni_ombra = {}
-
-# Funzione per ottenere i contorni separati delle ombre
-def ottieni_contorni_ombra(texture):
-
-    identificativo = id(texture)
-
-    # Controllo della cache
-    if identificativo not in cache_contorni_ombra:
-
-        # Recupero della maschera elaborata
-        maschera = ottieni_maschera_ombra(texture)
-
-        # Individuazione delle parti separate
-        componenti = maschera.connected_components()
-
-        # Lista dei contorni
-        contorni = []
-
-        for componente in componenti:
-
-            # Recupero del contorno della singola parte
-            contorno = componente.outline()
-
-            if len(contorno) >= 3:
-                contorni.append(contorno)
-
-        # Memorizzazione dei contorni
-        cache_contorni_ombra[identificativo] = contorni
-
-    return cache_contorni_ombra[identificativo]
-
-# Funzione per disegnare l'ombra proiettata da un muro o un oggetto
-def disegna_ombra_muro(
-    superficie,
-    muro,
-    sorgente_luce,
-    camera_x,
-    camera_y,
-    texture
-):
-
-    # Centro dell'oggetto
-    centro_muro = pygame.Vector2(muro.center)
-
-    # Direzione dalla luce verso l'oggetto
-    direzione = centro_muro - sorgente_luce
-
-    # Evita divisioni per zero
-    if direzione.length_squared() == 0:
-        return
-
-    # Distanza tra giocatore e oggetto
-    distanza = direzione.length()
-
-    # Ignora gli oggetti troppo lontani
-    if distanza > raggio_luce + 100:
-        return
-
-    # Recupero dei contorni separati della texture
-    contorni = ottieni_contorni_ombra(texture)
-
-    # Elaborazione delle singole parti
-    for contorno in contorni:
-
-        # Raccolta dei punti dell'ombra
-        punti_ombra = []
-
-        for x, y in contorno:
-
-            # Conversione delle coordinate nel mondo
-            punto = pygame.Vector2(
-                muro.x + x,
-                muro.y + y
-            )
-
-            # Individuazione della posizione rispetto al centro
-            posizione_relativa = punto - centro_muro
-
-            # Controllo se il punto si trova sul lato opposto alla luce
-            if posizione_relativa.dot(direzione) < 0:
-                continue
-
-            # Aggiunta del punto originale
-            punti_ombra.append((punto.x, punto.y))
-
-            # Prolungamento dell'ombra dalla sorgente luminosa
-            direzione_ombra = punto - sorgente_luce
-            punto_lontano = punto + direzione_ombra * 4
-
-            punti_ombra.append((
-                punto_lontano.x,
-                punto_lontano.y
-            ))
-
-        # Calcolo del contorno della singola ombra
-        punti_ombra = calcola_inviluppo_convesso(punti_ombra)
-
-        # Controllo della validità
-        if len(punti_ombra) < 3:
-            continue
-
-        # Conversione delle coordinate in prospettiva isometrica
-        punti_schermo = []
-
-        for x, y in punti_ombra:
-
-            # Conversione della posizione dell'ombra
-            x_iso, y_iso = converti_coordinate_schermo(
-                x,
-                y,
-                camera_x,
-                camera_y
-            )
-
-            # Ridimensionamento alla risoluzione effettiva
-            punti_schermo.append((
-                round(x_iso * scala_mondo),
-                round(y_iso * scala_mondo)
-            ))
-
-        # Disegno dell'ombra
-        pygame.draw.polygon(
-            superficie,
-            (0, 0, 0, 170),
-            punti_schermo
-        )
     
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.smoothscale(texture_giocatore, (50, 50))
@@ -564,6 +268,14 @@ altezza_tile_iso = 64
 # Fattori di conversione della prospettiva isometrica
 fattore_iso_x = larghezza_tile_iso / 2
 fattore_iso_y = altezza_tile_iso / 2
+
+# Varianti cromatiche provvisorie del pavimento
+colori_pavimento_iso = [
+    (65, 65, 72),
+    (70, 70, 77),
+    (60, 60, 67),
+    (75, 75, 82)
+]
 
 # Conversione delle coordinate del mondo in coordinate isometriche
 def converti_coordinate_isometriche(x, y):
@@ -6234,22 +5946,15 @@ while running:
                     colonna + riga * 3
                 ) % 4
 
-                # Colori provvisori del pavimento
-                colori_pavimento = [
-                    (65, 65, 72),
-                    (70, 70, 77),
-                    (60, 60, 67),
-                    (75, 75, 82)
-                ]
-
-                colore = colori_pavimento[variante]
+                # Recupero del colore della cella
+                colore = colori_pavimento_iso[variante]
 
                 # Vertici del diamante isometrico
                 punti = [
-                    (x + larghezza // 2, y),
-                    (x + larghezza, y + altezza // 2),
-                    (x + larghezza // 2, y + altezza),
-                    (x, y + altezza // 2)
+                    (x, y),
+                    (x + larghezza // 2, y + altezza // 2),
+                    (x, y + altezza),
+                    (x - larghezza // 2, y + altezza // 2)
                 ]
 
                 # Disegno della cella
@@ -6350,22 +6055,6 @@ while running:
                             punti,
                             max(1, round(1 * scala_mondo))
                         )
-
-    # Disegno delle ombre proiettate dagli ostacoli
-    if zona_corrente == "dungeon":
-
-        # Limitazione delle ombre alla zona illuminata
-        overlay_ombre.blit(
-            maschera_ombre,
-            (0, 0),
-            special_flags=pygame.BLEND_RGBA_MULT
-        )
-
-        # Disegno delle ombre
-        schermo_finestra.blit(
-            overlay_ombre,
-            (0, 0)
-        )
 
     # Ridimensionamento del mondo alla risoluzione effettiva
     mondo_scalato = pygame.transform.smoothscale(
