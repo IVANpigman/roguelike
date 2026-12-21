@@ -5092,14 +5092,14 @@ while running:
                 if bersaglio is not None:
 
                     # Calcolo della direzione dell'attacco
-                    direzione_attacco_coltello = pygame.Vector2(
+                    direzione_attacco_kusarigama = pygame.Vector2(
                         bersaglio.centerx - giocatore.centerx,
                         bersaglio.centery - giocatore.centery
                     )
 
-                    if direzione_attacco_coltello.length_squared() > 0:
+                    if direzione_attacco_kusarigama.length_squared() > 0:
 
-                        direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+                        direzione_attacco_kusarigama = direzione_attacco_kusarigama.normalize()
 
                         # Avvio dell'animazione
                         tempo_animazione_kusarigama = durata_animazione_kusarigama
@@ -5125,11 +5125,11 @@ while running:
                             # Controllo dei nemici raggiunti
                             for nemico in tutti_nemici:
 
-                                if nemico_nell_area_coltello(
+                                if nemico_nell_area_kusarigama(
                                     nemico,
-                                    direzione_attacco_coltello,
+                                    direzione_attacco_kusarigama,
                                     portata_kusarigama_vicina,
-                                    ampiezza_attacco_coltello
+                                    ampiezza_attacco_kusarigama
                                 ):
 
                                     # Infligge danno
