@@ -5595,98 +5595,84 @@ while running:
     # Aggiunta del giocatore
     elementi_disegno.append((profondita_giocatore, texture_giocatore, rettangolo_giocatore))
 
-    # Aggiunta dei nemici
+    # Aggiunta dei nemici normali
     for nemico in nemici:
 
-        # Punto di appoggio del nemico
         punto_appoggio_nemico = (nemico.centerx, nemico.bottom)
 
-        # Rettangolo grafico del nemico
         rettangolo_nemico = crea_rettangolo_grafico(
             punto_appoggio_nemico,
             texture_nemico
         )
 
-        # Punto di profondità del nemico
-        profondita_nemico = nemico.bottom
+        if rettangolo_nemico.colliderect(schermo_visibile):
 
-        # Aggiunta del nemico agli elementi da disegnare
-        elementi_disegno.append((
-            profondita_nemico,
-            texture_nemico,
-            rettangolo_nemico
-        ))
+            elementi_disegno.append((
+                nemico.bottom,
+                texture_nemico,
+                rettangolo_nemico
+            ))
 
     # Aggiunta dei nemici ranged
     for nemico in nemici_ranged:
 
-        # Punto di appoggio del nemico ranged
         punto_appoggio_ranged = (nemico.centerx, nemico.bottom)
 
-        # Rettangolo grafico del nemico ranged
         rettangolo_ranged = crea_rettangolo_grafico(
             punto_appoggio_ranged,
             texture_nemico_ranged
         )
 
-        # Punto di profondità del nemico ranged
-        profondita_ranged = nemico.bottom
+        if rettangolo_ranged.colliderect(schermo_visibile):
 
-        # Aggiunta del nemico ranged agli elementi da disegnare
-        elementi_disegno.append((
-            profondita_ranged,
-            texture_nemico_ranged,
-            rettangolo_ranged
-        ))
+            elementi_disegno.append((
+                nemico.bottom,
+                texture_nemico_ranged,
+                rettangolo_ranged
+            ))
 
-    # Aggiunta dei miniboss e del boss agli elementi da disegnare
+    # Aggiunta dei miniboss e del boss
     for nemico in miniboss1:
+
         rect_grafico = crea_rettangolo_grafico(
             (nemico.centerx, nemico.bottom),
             texture_miniboss1
         )
 
-        elementi_disegno.append((nemico.bottom, texture_miniboss1, rect_grafico))
+        if rect_grafico.colliderect(schermo_visibile):
+            elementi_disegno.append((
+                nemico.bottom,
+                texture_miniboss1,
+                rect_grafico
+            ))
 
     for nemico in miniboss2:
+
         rect_grafico = crea_rettangolo_grafico(
             (nemico.centerx, nemico.bottom),
             texture_miniboss2
         )
 
-        elementi_disegno.append((nemico.bottom, texture_miniboss2, rect_grafico))
+        if rect_grafico.colliderect(schermo_visibile):
+            elementi_disegno.append((
+                nemico.bottom,
+                texture_miniboss2,
+                rect_grafico
+            ))
 
     for nemico in boss:
+
         rect_grafico = crea_rettangolo_grafico(
             (nemico.centerx, nemico.bottom),
             texture_boss
         )
 
-        elementi_disegno.append((nemico.bottom, texture_boss, rect_grafico))
-
-    # Disegno delle barre della salute del primo miniboss
-    for nemico in miniboss1:
-
-        disegna_barra_salute_nemico(
-            nemico,
-            salute_nemici_speciali[id(nemico)],
-            salute_massima_miniboss1,
-            camera_x,
-            camera_y,
-            texture_miniboss1.get_height()
-        )
-
-    # Disegno delle barre della salute del secondo miniboss
-    for nemico in miniboss2:
-
-        disegna_barra_salute_nemico(
-            nemico,
-            salute_nemici_speciali[id(nemico)],
-            salute_massima_miniboss2,
-            camera_x,
-            camera_y,
-            texture_miniboss2.get_height()
-        )
+        if rect_grafico.colliderect(schermo_visibile):
+            elementi_disegno.append((
+                nemico.bottom,
+                texture_boss,
+                rect_grafico
+            ))
 
     # Aggiunta delle sfere di esperienza agli elementi da disegnare
     if zona_corrente == "dungeon":
