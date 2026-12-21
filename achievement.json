@@ -5,15 +5,16 @@
         "non_era_giornata",
         "prima_pozione",
         "primo_sangue",
+        "principiante",
         "sterminatore",
         "una_calamita_tira_laltra"
     ],
     "statistiche": {
-        "uccisioni_totali": 339,
+        "uccisioni_totali": 417,
         "uccisioni_speciali": 0,
-        "sfere_exp_raccolte": 227,
-        "calamite_raccolte": 3,
-        "pozioni_raccolte": 2,
+        "sfere_exp_raccolte": 304,
+        "calamite_raccolte": 4,
+        "pozioni_raccolte": 3,
         "partite_giocate": 5,
         "vittorie": 0,
         "tempo_totale": 115
