@@ -254,6 +254,14 @@ pygame.draw.ellipse(ombra_miniboss2, (0, 0, 0, 110), (0, 0, 55, 18))
 ombra_boss = pygame.Surface((75, 25), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_boss, (0, 0, 0, 120), (0, 0, 75, 25))
 
+# Creazione dell'ombra dei drop
+ombra_drop = pygame.Surface((30, 8), pygame.SRCALPHA)
+pygame.draw.ellipse(
+    ombra_drop,
+    (0, 0, 0, 85),
+    (0, 0, 30, 8)
+)
+
 # Colori
 nero = (0, 0, 0)
 bianco = (255, 255, 255)
@@ -5910,6 +5918,18 @@ while running:
 
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 12
+
+        elif texture in (
+            texture_exp,
+            texture_exp_grande,
+            texture_calamita,
+            texture_pozione
+        ):
+
+            ombra = ombra_drop
+
+            x_ombra = rettangolo.centerx - ombra.get_width() // 2
+            y_ombra = rettangolo.bottom - ombra.get_height() + 2
 
         else:
 
