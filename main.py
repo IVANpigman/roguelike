@@ -1912,6 +1912,12 @@ velocita_base = velocita
 # Fontane già utilizzate
 fontane_utilizzate = set()
 
+# Statue già utilizzate
+statue_utilizzate = set()
+
+# Quantità di salute recuperata dalle statue
+cura_statua = 30
+
 # Timer del potenziamento della fontana
 tempo_buff_fontana = 0
 
@@ -4106,11 +4112,64 @@ while running:
                         # Riproduzione del suono del portale
                         riproduci_effetto("portale_ambiente")
 
-                # Interazione con le fontane nel dungeon
+                # Interazione con le statue e le fontane nel dungeon
                 elif zona_corrente == "dungeon":
+
+                    # Controllo delle statue vicine
+                    for statua in statue_chunk:
+
+                        # Identificativo della statua
+                        identificativo_statua = id(statua)
+
+                        # Le statue già utilizzate non possono essere riattivate
+                        if identificativo_statua in statue_utilizzate:
+                            continue
+
+                        # Area in cui è possibile interagire
+                        area_interazione_statua = statua.inflate(100, 100)
+
+                        # Controllo della vicinanza del giocatore
+                        if giocatore.colliderect(area_interazione_statua):
+
+                            # La statua può essere utilizzata soltanto se manca salute
+                            if salute_giocatore < salute_massima:
+
+                                # Recupero della salute
+                                salute_giocatore = min(
+                                    salute_giocatore + cura_statua,
+                                    salute_massima
+                                )
+
+                                # Segna la statua come utilizzata
+                                statue_utilizzate.add(identificativo_statua)
+
+                                # Una sola statua per pressione del tasto
+                                break
 
                     # Controllo delle fontane vicine
                     for fontana in fontane_chunk:
+
+                        # Identificativo della fontana
+                        identificativo_fontana = id(fontana)
+
+                        # Le fontane già utilizzate non possono essere riattivate
+                        if identificativo_fontana in fontane_utilizzate:
+                            continue
+
+                        # Area in cui è possibile interagire
+                        area_interazione_fontana = fontana.inflate(100, 100)
+
+                        # Controllo della vicinanza del giocatore
+                        if giocatore.colliderect(area_interazione_fontana):
+
+                            # Segna la fontana come utilizzata
+                            fontane_utilizzate.add(identificativo_fontana)
+
+                            # Attivazione o rinnovo del potenziamento
+                            tempo_buff_fontana = durata_buff_fontana
+
+                            # Una sola fontana per pressione del tasto
+                            break
 
                         # Identificativo della fontana
                         identificativo_fontana = id(fontana)
@@ -6373,6 +6432,44 @@ while running:
 
     # Suggerimento per interagire con le fontane
     elif zona_corrente == "dungeon":
+
+        # Suggerimento per interagire con le statue
+        for statua in statue_chunk:
+
+            # Le statue utilizzate non mostrano suggerimenti
+            if id(statua) in statue_utilizzate:
+                continue
+
+            # Non mostra il suggerimento se la salute è già al massimo
+            if salute_giocatore >= salute_massima:
+                continue
+
+            # Area in cui è possibile interagire
+            area_interazione_statua = statua.inflate(100, 100)
+
+            if giocatore.colliderect(area_interazione_statua):
+
+                # Calcolo della posizione del punto di appoggio della statua
+                posizione_suggerimento_statua = converti_coordinate_schermo_effettive(
+                    statua.centerx,
+                    statua.bottom,
+                    camera_x,
+                    camera_y
+                )
+
+                # Spostamento sopra la texture della statua
+                posizione_suggerimento_statua = (
+                    posizione_suggerimento_statua[0],
+                    posizione_suggerimento_statua[1] - round(84 * scala_mondo)
+                )
+
+                # Disegno del suggerimento
+                disegna_suggerimento_interazione(
+                    "Premi E per curarti",
+                    posizione_suggerimento_statua
+                )
+
+                break
 
         for fontana in fontane_chunk:
 
