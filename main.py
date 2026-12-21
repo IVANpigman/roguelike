@@ -6045,13 +6045,12 @@ while running:
             # Recupero della texture della sfera
             texture_sfera = sfera["texture"]
 
-            # Creazione del rettangolo grafico
-            rettangolo_sfera = crea_rettangolo_grafico(
-                (
-                    sfera["posizione"].x,
-                    sfera["posizione"].y
-                ),
-                texture_sfera
+            # Creazione del rettangolo grafico centrato sulla posizione
+            rettangolo_sfera = texture_sfera.get_rect(
+                center=(
+                    round(sfera["posizione"].x),
+                    round(sfera["posizione"].y)
+                )
             )
 
             # Disegno soltanto delle sfere visibili
@@ -6069,13 +6068,12 @@ while running:
 
         for calamita in calamite:
 
-            # Creazione del rettangolo grafico
-            rettangolo_calamita = crea_rettangolo_grafico(
-                (
-                    calamita["posizione"].x,
-                    calamita["posizione"].y
-                ),
-                texture_calamita
+            # Creazione del rettangolo grafico centrato sulla posizione
+            rettangolo_calamita = texture_calamita.get_rect(
+                center=(
+                    round(calamita["posizione"].x),
+                    round(calamita["posizione"].y)
+                )
             )
 
             # Disegno soltanto delle calamite visibili
@@ -6093,13 +6091,12 @@ while running:
 
         for pozione in pozioni:
 
-            # Creazione del rettangolo grafico
-            rettangolo_pozione = crea_rettangolo_grafico(
-                (
-                    pozione["posizione"].x,
-                    pozione["posizione"].y
-                ),
-                texture_pozione
+            # Creazione del rettangolo grafico centrato sulla posizione
+            rettangolo_pozione = texture_pozione.get_rect(
+                center=(
+                    round(pozione["posizione"].x),
+                    round(pozione["posizione"].y)
+                )
             )
 
             # Disegno soltanto delle pozioni visibili
@@ -6112,29 +6109,18 @@ while running:
                     rettangolo_pozione
                 ))
 
-            # Disegno soltanto delle pozioni visibili
-            if rettangolo_pozione.colliderect(schermo_visibile):
-
-                # Aggiunta alla lista degli elementi da disegnare
-                elementi_disegno.append((
-                    rettangolo_pozione.bottom,
-                    texture_pozione,
-                    rettangolo_pozione
-                ))
-
     # Aggiunta dei proiettili agli elementi da disegnare
     if zona_corrente == "dungeon":
 
         # Proiettili del giocatore
         for proiettile in proiettili_giocatore:
 
-            # Creazione del rettangolo grafico
-            rettangolo_proiettile = crea_rettangolo_grafico(
-                (
-                    proiettile["posizione"].x,
-                    proiettile["posizione"].y
-                ),
-                texture_proiettile_pistola
+            # Creazione del rettangolo grafico centrato sulla posizione
+            rettangolo_proiettile = texture_proiettile_pistola.get_rect(
+                center=(
+                    round(proiettile["posizione"].x),
+                    round(proiettile["posizione"].y)
+                )
             )
 
             # Aggiunta agli elementi da disegnare
@@ -6147,13 +6133,12 @@ while running:
         # Proiettili dei nemici ranged
         for proiettile in proiettili_ranged:
 
-            # Creazione del rettangolo grafico
-            rettangolo_proiettile = crea_rettangolo_grafico(
-                (
-                    proiettile["posizione"].x,
-                    proiettile["posizione"].y
-                ),
-                texture_proiettile
+            # Creazione del rettangolo grafico centrato sulla posizione
+            rettangolo_proiettile = texture_proiettile.get_rect(
+                center=(
+                    round(proiettile["posizione"].x),
+                    round(proiettile["posizione"].y)
+                )
             )
 
             # Aggiunta agli elementi da disegnare
@@ -6318,10 +6303,29 @@ while running:
 
         # Disegno della texture a bassa risoluzione
         # Solo per le texture che non hanno una versione originale dedicata
-        rettangolo_schermo = rettangolo.move(-camera_x, -camera_y)
-
         if id(texture) not in texture_originali_render:
-            schermo.blit(texture, rettangolo_schermo)
+
+            # Conversione del punto di appoggio in coordinate isometriche
+            posizione_x, posizione_y = converti_coordinate_schermo(
+                rettangolo.centerx,
+                rettangolo.bottom,
+                camera_x,
+                camera_y
+            )
+
+            # Creazione del rettangolo nella posizione isometrica
+            rettangolo_schermo = texture.get_rect(
+                midbottom=(
+                    posizione_x,
+                    posizione_y
+                )
+            )
+
+            # Disegno della texture
+            schermo.blit(
+                texture,
+                rettangolo_schermo
+            )
 
 
     # Disegno delle barre della salute dei nemici normali danneggiati
