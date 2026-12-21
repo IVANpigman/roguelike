@@ -5025,6 +5025,137 @@ while running:
                         # Attivazione del cooldown
                         timer_attacco_scettro = intervallo_attacco_scettro
 
+        # Aggiornamento del timer della kusarigama
+        if timer_attacco_kusarigama > 0:
+            timer_attacco_kusarigama = max(0, timer_attacco_kusarigama - dt)
+
+        # Attacco automatico della kusarigama
+        if (zona_corrente == "dungeon"
+            and not gioco_terminato
+            and not schermata_selezione_arma
+            and arma_selezionata == 4):
+
+            # Controllo del cooldown
+            if timer_attacco_kusarigama <= 0:
+
+                # Ricerca del nemico più vicino
+                bersaglio = trova_nemico_piu_vicino(
+                    portata_kusarigama_lontana
+                )
+
+                if bersaglio is not None:
+
+                    # Calcolo della direzione dell'attacco
+                    direzione_attacco_coltello = pygame.Vector2(
+                        bersaglio.centerx - giocatore.centerx,
+                        bersaglio.centery - giocatore.centery
+                    )
+
+                    if direzione_attacco_coltello.length_squared() > 0:
+
+                        direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+
+                        # Avvio dell'animazione
+                        tempo_animazione_coltello = durata_animazione_coltello
+
+                        # Unione di tutte le liste dei nemici
+                        tutti_nemici = (
+                            nemici
+                            + nemici_ranged
+                            + miniboss1
+                            + miniboss2
+                            + boss
+                        )
+
+                        # Determinazione della distanza del bersaglio
+                        distanza_bersaglio = math.dist(
+                            giocatore.center,
+                            bersaglio.center
+                        )
+
+                        # Attacco ravvicinato
+                        if distanza_bersaglio <= portata_kusarigama_vicina:
+
+                            # Controllo dei nemici raggiunti
+                            for nemico in tutti_nemici:
+
+                                if nemico_nell_area_coltello(
+                                    nemico,
+                                    direzione_attacco_coltello,
+                                    portata_kusarigama_vicina,
+                                    ampiezza_attacco_coltello
+                                ):
+
+                                    # Infligge danno
+                                    infliggi_danno_nemico(
+                                        nemico,
+                                        danno_kusarigama
+                                    )
+
+                        # Attacco a distanza: cono molto stretto
+                        else:
+
+                            # Controllo dei nemici raggiunti
+                            for nemico in tutti_nemici:
+
+                                if nemico_nell_area_coltello(
+                                    nemico,
+                                    direzione_attacco_coltello,
+                                    portata_kusarigama_lontana,
+                                    ampiezza_kusarigama_lontana
+                                ):
+
+                                    # Infligge danno
+                                    infliggi_danno_nemico(
+                                        nemico,
+                                        danno_kusarigama
+                                    )
+
+                        # Attivazione del cooldown
+                        timer_attacco_kusarigama = intervallo_attacco_kusarigama
+
+        # Aggiornamento del timer della balestra
+        if timer_attacco_balestra > 0:
+            timer_attacco_balestra = max(0, timer_attacco_balestra - dt)
+
+        # Attacco automatico della balestra
+        if (zona_corrente == "dungeon"
+            and not gioco_terminato
+            and not schermata_selezione_arma
+            and arma_selezionata == 5):
+
+            # Controllo del cooldown
+            if timer_attacco_balestra <= 0:
+
+                # Ricerca del nemico più vicino
+                bersaglio = trova_nemico_piu_vicino(portata_balestra)
+
+                if bersaglio is not None:
+
+                    # Calcolo della direzione del proiettile
+                    direzione_proiettile = pygame.Vector2(
+                        bersaglio.centerx - giocatore.centerx,
+                        bersaglio.centery - giocatore.centery
+                    )
+
+                    if direzione_proiettile.length_squared() > 0:
+
+                        direzione_proiettile = direzione_proiettile.normalize()
+
+                        # Creazione del proiettile della balestra
+                        proiettili_giocatore.append({
+                            "posizione": pygame.Vector2(giocatore.center),
+                            "direzione": direzione_proiettile,
+                            "danno": danno_balestra,
+                            "velocita": velocita_proiettile_balestra,
+                            "portata": portata_balestra,
+                            "distanza": 0,
+                            "nemici_colpiti": []
+                        })
+
+                        # Attivazione del cooldown
+                        timer_attacco_balestra = intervallo_attacco_balestra
+
         # Movimento dei nemici
         if zona_corrente == "dungeon":
 
@@ -6110,7 +6241,7 @@ while running:
     if (zona_corrente == "dungeon"
         and not gioco_terminato
         and not schermata_selezione_arma
-        and arma_selezionata in (1, 2)
+        and arma_selezionata in (1, 2, 4)
         and tempo_animazione_coltello > 0):
 
         disegna_area_coltello(
