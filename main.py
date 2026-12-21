@@ -439,14 +439,23 @@ def disegna_ombra_muro(
         if len(punti_ombra) < 3:
             continue
 
-        # Conversione delle coordinate sullo schermo
+        # Conversione delle coordinate in prospettiva isometrica
         punti_schermo = []
 
         for x, y in punti_ombra:
 
+            # Conversione della posizione dell'ombra
+            x_iso, y_iso = converti_coordinate_schermo(
+                x,
+                y,
+                camera_x,
+                camera_y
+            )
+
+            # Ridimensionamento alla risoluzione effettiva
             punti_schermo.append((
-                round((x - camera_x) * scala_mondo),
-                round((y - camera_y) * scala_mondo)
+                round(x_iso * scala_mondo),
+                round(y_iso * scala_mondo)
             ))
 
         # Disegno dell'ombra
@@ -665,6 +674,23 @@ def converti_coordinate_schermo(x, y, camera_x, camera_y):
 
     # Restituzione delle coordinate finali
     return round(posizione_x), round(posizione_y)
+
+# Conversione delle coordinate alla risoluzione effettiva
+def converti_coordinate_schermo_effettive(x, y, camera_x, camera_y):
+
+    # Conversione isometrica
+    posizione_x, posizione_y = converti_coordinate_schermo(
+        x,
+        y,
+        camera_x,
+        camera_y
+    )
+
+    # Applicazione della scala del mondo
+    posizione_x = round(posizione_x * scala_mondo)
+    posizione_y = round(posizione_y * scala_mondo)
+
+    return posizione_x, posizione_y
 
 # Dimensioni dell'hub
 colonne_hub = 20
@@ -980,10 +1006,19 @@ def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
     # Centro dell'indicatore
     centro = (raggio_attacco_nemico, raggio_attacco_nemico)
 
-    # Calcolo dell'angolo centrale
+    # Conversione della direzione in coordinate isometriche
+    direzione_iso_x = (
+        direzione.x - direzione.y
+    ) * fattore_iso_x / tile_size
+
+    direzione_iso_y = (
+        direzione.x + direzione.y
+    ) * fattore_iso_y / tile_size
+
+    # Calcolo dell'angolo centrale isometrico
     angolo_centrale = math.atan2(
-        direzione.y,
-        direzione.x
+        direzione_iso_y,
+        direzione_iso_x
     )
 
     # Creazione dei punti del cono
@@ -1018,9 +1053,17 @@ def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
         2
     )
 
-    # Posizione dell'indicatore sullo schermo
-    posizione_x = nemico.centerx - camera_x - raggio_attacco_nemico
-    posizione_y = nemico.centery - camera_y - raggio_attacco_nemico
+    # Conversione della posizione del nemico in coordinate isometriche
+    centro_x, centro_y = converti_coordinate_schermo(
+        nemico.centerx,
+        nemico.centery,
+        camera_x,
+        camera_y
+    )
+
+    # Posizione dell'indicatore
+    posizione_x = centro_x - raggio_attacco_nemico
+    posizione_y = centro_y - raggio_attacco_nemico
 
     # Disegno dell'indicatore
     schermo.blit(
@@ -1028,8 +1071,99 @@ def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
         (round(posizione_x), round(posizione_y))
     )
 
+
 # Funzione per disegnare l'indicatore dell'attacco ranged
 def disegna_indicatore_attacco_ranged(nemico, direzione, camera_x, camera_y):
+
+    # Punto iniziale della traiettoria nel mondo
+    inizio_mondo = pygame.Vector2(
+        nemico.centerx,
+        nemico.centery
+    )
+
+    # Punto finale della traiettoria nel mondo
+    fine_mondo = (
+        inizio_mondo
+        + direzione * portata_proiettile_ranged
+    )
+
+    # Conversione del punto iniziale
+    inizio = pygame.Vector2(
+        converti_coordinate_schermo(
+            inizio_mondo.x,
+            inizio_mondo.y,
+            camera_x,
+            camera_y
+        )
+    )
+
+    # Conversione del punto finale
+    fine = pygame.Vector2(
+        converti_coordinate_schermo(
+            fine_mondo.x,
+            fine_mondo.y,
+            camera_x,
+            camera_y
+        )
+    )
+
+    # Creazione del rettangolo che contiene la linea
+    sinistra = round(min(inizio.x, fine.x))
+    alto = round(min(inizio.y, fine.y))
+    destra = round(max(inizio.x, fine.x))
+    basso = round(max(inizio.y, fine.y))
+
+    rettangolo = pygame.Rect(
+        sinistra,
+        alto,
+        destra - sinistra,
+        basso - alto
+    )
+
+    # Margine intorno alla linea
+    rettangolo.inflate_ip(12, 12)
+
+    # Creazione della superficie trasparente
+    superficie = pygame.Surface(
+        rettangolo.size,
+        pygame.SRCALPHA
+    )
+
+    # Coordinate locali della linea
+    inizio_locale = (
+        round(inizio.x - rettangolo.left),
+        round(inizio.y - rettangolo.top)
+    )
+
+    fine_locale = (
+        round(fine.x - rettangolo.left),
+        round(fine.y - rettangolo.top)
+    )
+
+    # Disegno della zona rossa semitrasparente
+    pygame.draw.line(
+        superficie,
+        (230, 35, 35, 70),
+        inizio_locale,
+        fine_locale,
+        10
+    )
+
+    # Disegno della linea rossa centrale
+    pygame.draw.line(
+        superficie,
+        (255, 65, 65, 190),
+        inizio_locale,
+        fine_locale,
+        2
+    )
+
+    # Disegno dell'indicatore
+    schermo.blit(
+        superficie,
+        rettangolo.topleft
+    )
+
 
     # Punto iniziale della traiettoria sullo schermo
     inizio = pygame.Vector2(
@@ -1754,10 +1888,22 @@ def disegna_barra_salute_nemico_normale(nemico, salute, salute_massima, camera_x
 
     # Calcolo della percentuale di salute
     percentuale_salute = salute / salute_massima
+    percentuale_salute = max(0, min(percentuale_salute, 1))
 
-    # Posizione della barra sopra il nemico
-    x = nemico.centerx - larghezza_barra // 2 - camera_x
-    y = nemico.top - 40 - camera_y
+    # Punto di riferimento sopra il nemico
+    punto_x = nemico.centerx
+    punto_y = nemico.top - 40
+
+    # Conversione delle coordinate in prospettiva isometrica
+    x, y = converti_coordinate_schermo(
+        punto_x,
+        punto_y,
+        camera_x,
+        camera_y
+    )
+
+    # Centratura della barra
+    x -= larghezza_barra // 2
 
     # Sfondo della barra
     pygame.draw.rect(
@@ -1770,7 +1916,12 @@ def disegna_barra_salute_nemico_normale(nemico, salute, salute_massima, camera_x
     pygame.draw.rect(
         schermo,
         (220, 40, 40),
-        (x, y, larghezza_barra * percentuale_salute, altezza_barra)
+        (
+            x,
+            y,
+            round(larghezza_barra * percentuale_salute),
+            altezza_barra
+        )
     )
 
 
@@ -1792,9 +1943,20 @@ def disegna_barra_salute_nemico(
     percentuale_salute = salute / salute_massima
     percentuale_salute = max(0, min(percentuale_salute, 1))
 
-    # Posizione della barra sopra la texture del nemico
-    x = nemico.centerx - larghezza_barra // 2 - camera_x
-    y = nemico.bottom - altezza_texture - 8 - camera_y
+    # Punto di riferimento sopra il nemico
+    punto_x = nemico.centerx
+    punto_y = nemico.bottom - altezza_texture - 8
+
+    # Conversione delle coordinate in prospettiva isometrica
+    x, y = converti_coordinate_schermo(
+        punto_x,
+        punto_y,
+        camera_x,
+        camera_y
+    )
+
+    # Centratura della barra
+    x -= larghezza_barra // 2
 
     # Sfondo della barra
     pygame.draw.rect(
@@ -1802,6 +1964,19 @@ def disegna_barra_salute_nemico(
         (60, 0, 0),
         (x, y, larghezza_barra, altezza_barra)
     )
+
+    # Parte della barra che rappresenta la salute
+    pygame.draw.rect(
+        schermo,
+        (220, 40, 40),
+        (
+            x,
+            y,
+            round(larghezza_barra * percentuale_salute),
+            altezza_barra
+        )
+    )
+
 
     # Parte della barra che rappresenta la salute
     pygame.draw.rect(
@@ -1865,10 +2040,19 @@ def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
     # Centro dell'area
     centro = (diametro // 2, diametro // 2)
 
-    # Calcolo dell'angolo dell'attacco
+    # Conversione della direzione dell'attacco in coordinate isometriche
+    direzione_iso_x = (
+        direzione.x - direzione.y
+    ) * fattore_iso_x / tile_size
+
+    direzione_iso_y = (
+        direzione.x + direzione.y
+    ) * fattore_iso_y / tile_size
+
+    # Calcolo dell'angolo dell'attacco isometrico
     angolo_centrale = math.atan2(
-        direzione.y,
-        direzione.x
+        direzione_iso_y,
+        direzione_iso_x
     )
 
     # Calcolo della trasparenza durante l'animazione
@@ -1924,9 +2108,17 @@ def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
         2
     )
 
-    # Posizione dell'area sullo schermo
-    posizione_x = giocatore.centerx - camera_x - centro[0]
-    posizione_y = giocatore.centery - camera_y - centro[1]
+    # Conversione della posizione del giocatore
+    posizione_x, posizione_y = converti_coordinate_schermo(
+        giocatore.centerx,
+        giocatore.centery,
+        camera_x,
+        camera_y
+    )
+
+    # Centratura dell'area di attacco
+    posizione_x -= centro[0]
+    posizione_y -= centro[1]
 
     # Disegno dell'animazione
     schermo.blit(
@@ -6117,7 +6309,27 @@ while running:
 
         # Disegno dell'ombra
         if ombra is not None:
-            schermo.blit(ombra, (x_ombra - camera_x, y_ombra - camera_y))
+
+            # Conversione del punto di appoggio dell'ombra
+            posizione_ombra_x, posizione_ombra_y = converti_coordinate_schermo(
+                x_ombra + ombra.get_width() // 2,
+                y_ombra + ombra.get_height(),
+                camera_x,
+                camera_y
+            )
+
+            # Centratura dell'ombra rispetto al punto di appoggio
+            posizione_ombra_x -= ombra.get_width() // 2
+            posizione_ombra_y -= ombra.get_height()
+
+            # Disegno dell'ombra
+            schermo.blit(
+                ombra,
+                (
+                    posizione_ombra_x,
+                    posizione_ombra_y
+                )
+            )
 
 
         # Disegno della texture a bassa risoluzione
@@ -6508,16 +6720,18 @@ while running:
 
         for numero in numeri_danno:
 
-            # Conversione delle coordinate del mondo sullo schermo
+            # Conversione delle coordinate in prospettiva isometrica
+            posizione_schermo = converti_coordinate_schermo(
+                numero["posizione"].x,
+                numero["posizione"].y,
+                camera_x,
+                camera_y
+            )
+
+            # Ridimensionamento alla risoluzione effettiva
             posizione_schermo = (
-                round(
-                    (numero["posizione"].x - camera_x)
-                    * scala_mondo
-                ),
-                round(
-                    (numero["posizione"].y - camera_y)
-                    * scala_mondo
-                )
+                round(posizione_schermo[0] * scala_mondo),
+                round(posizione_schermo[1] * scala_mondo)
             )
 
             # Scelta del colore in base al tipo di colpo
@@ -6560,9 +6774,11 @@ while running:
 
             disegna_suggerimento_interazione(
                 "Premi E per interagire",
-                (
-                    round((portale_hub.centerx - camera_x) * scala_mondo),
-                    round((portale_hub.top - camera_y - 25) * scala_mondo)
+                converti_coordinate_schermo_effettive(
+                    portale_hub.centerx,
+                    portale_hub.top - 25,
+                    camera_x,
+                    camera_y
                 )
             )
 
@@ -6576,9 +6792,11 @@ while running:
 
             disegna_suggerimento_interazione(
                 "Premi E per interagire",
-                (
-                    round((cassa_hub.centerx - camera_x) * scala_mondo),
-                    round((cassa_hub.top - camera_y - 25) * scala_mondo)
+                converti_coordinate_schermo_effettive(
+                    cassa_hub.centerx,
+                    cassa_hub.top - 25,
+                    camera_x,
+                    camera_y
                 )
             )
 
@@ -6586,9 +6804,11 @@ while running:
 
             disegna_suggerimento_interazione(
                 "Premi E per consultare",
-                (
-                    round((bacheca_hub.centerx - camera_x) * scala_mondo),
-                    round((bacheca_hub.top - camera_y - 25) * scala_mondo)
+                converti_coordinate_schermo_effettive(
+                    bacheca_hub.centerx,
+                    bacheca_hub.top - 25,
+                    camera_x,
+                    camera_y
                 )
             )
 
@@ -6596,9 +6816,11 @@ while running:
 
             disegna_suggerimento_interazione(
                 "Premi E per consultare",
-                (
-                    round((pc_hub.centerx - camera_x) * scala_mondo),
-                    round((pc_hub.top - camera_y - 25) * scala_mondo)
+                converti_coordinate_schermo_effettive(
+                    pc_hub.centerx,
+                    pc_hub.top - 25,
+                    camera_x,
+                    camera_y
                 )
             )
 
@@ -6616,9 +6838,11 @@ while running:
 
                 disegna_suggerimento_interazione(
                     "Premi E per utilizzare",
-                    (
-                        round((fontana.centerx - camera_x) * scala_mondo),
-                        round((fontana.top - camera_y - 25) * scala_mondo)
+                    converti_coordinate_schermo_effettive(
+                        fontana.centerx,
+                        fontana.top - 25,
+                        camera_x,
+                        camera_y
                     )
                 )
 
