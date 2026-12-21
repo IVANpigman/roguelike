@@ -6278,14 +6278,24 @@ while running:
 
         if giocatore.colliderect(area_interazione_portale):
 
+            # Calcolo della posizione del suggerimento sopra il portale
+            posizione_suggerimento_portale = converti_coordinate_schermo_effettive(
+                portale_hub.centerx,
+                portale_hub.top,
+                camera_x,
+                camera_y
+            )
+
+            # Spostamento verticale sullo schermo, senza alterare la proiezione isometrica
+            posizione_suggerimento_portale = (
+                posizione_suggerimento_portale[0],
+                posizione_suggerimento_portale[1] - round(35 * scala_mondo)
+            )
+
+            # Disegno del suggerimento
             disegna_suggerimento_interazione(
                 "Premi E per interagire",
-                converti_coordinate_schermo_effettive(
-                    portale_hub.centerx,
-                    portale_hub.top - 25,
-                    camera_x,
-                    camera_y
-                )
+                posizione_suggerimento_portale
             )
 
         # Controllo della vicinanza alla cassa
