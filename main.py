@@ -5324,7 +5324,25 @@ while running:
 
         # Aggiunta dei muri dell'hub
         for muro in muri_hub:
-            elementi_disegno.append((muro.bottom, texture_muro, muro))
+
+            # Punto di appoggio del muro
+            punto_appoggio_muro = (
+                muro.centerx,
+                muro.bottom
+            )
+
+            # Rettangolo grafico del muro
+            rettangolo_muro = crea_rettangolo_grafico(
+                punto_appoggio_muro,
+                texture_muro
+            )
+
+            # Aggiunta del muro agli elementi da disegnare
+            elementi_disegno.append((
+                muro.bottom,
+                texture_muro,
+                rettangolo_muro
+            ))
 
         # Punto di appoggio del portale
         punto_appoggio_portale = (portale_hub.centerx, portale_hub.bottom)
