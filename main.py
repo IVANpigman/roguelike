@@ -5846,9 +5846,12 @@ while running:
     # Ordinamento degli elementi in base alla profondità isometrica
     elementi_disegno.sort(
         key=lambda elemento: (
-            elemento[2].centery
-            if elemento[1] in texture_con_centro
-            else elemento[2].bottom
+            elemento[2].centerx
+            + (
+                elemento[2].centery
+                if elemento[1] in texture_con_centro
+                else elemento[2].bottom
+            )
         )
     )
 
