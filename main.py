@@ -6350,7 +6350,7 @@ while running:
     if zona_corrente == "hub":
 
         # Controllo della vicinanza al portale
-        area_interazione_portale = portale_hub.inflate(100, 100)
+        area_interazione_portale = portale_hub.copy()
 
         if giocatore.colliderect(area_interazione_portale):
 
