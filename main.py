@@ -1068,6 +1068,28 @@ def infliggi_danno_nemico(nemico, danno):
     # Identificativo del nemico
     identificativo = id(nemico)
 
+    # Controllo che il nemico sia ancora presente e attivo
+    if nemico in nemici or nemico in nemici_ranged:
+
+        # Il nemico è già stato eliminato
+        if identificativo not in salute_nemici:
+            return
+
+    elif (
+        nemico in miniboss1
+        or nemico in miniboss2
+        or nemico in boss
+    ):
+
+        # Il nemico speciale è già stato eliminato
+        if identificativo not in salute_nemici_speciali:
+            return
+
+    else:
+
+        # Il nemico non esiste più
+        return
+
     # Calcolo della salute attuale del nemico
     if nemico in nemici or nemico in nemici_ranged:
         salute_rimanente = salute_nemici[identificativo]
