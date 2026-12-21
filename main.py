@@ -6137,22 +6137,6 @@ while running:
                             rettangolo_tile
                         )
 
-                        # Vertici del diamante isometrico
-                        punti = [
-                            (x, y),
-                            (x + larghezza // 2, y + altezza // 2),
-                            (x, y + altezza),
-                            (x - larghezza // 2, y + altezza // 2)
-                        ]
-
-                        # Bordo leggero tra le celle
-                        pygame.draw.polygon(
-                            schermo_finestra,
-                            (48, 48, 54),
-                            punti,
-                            max(1, round(1 * scala_mondo))
-                        )
-
     # Ridimensionamento del mondo alla risoluzione effettiva
     mondo_scalato = pygame.transform.smoothscale(
         superficie_mondo,
