@@ -4068,7 +4068,7 @@ while running:
                 if zona_corrente == "hub":
 
                     # Controllo della vicinanza alla cassa
-                    cassa_hub.inflate(40, 40)
+                    area_interazione_cassa = cassa_hub.inflate(40, 40)
 
                     if giocatore.colliderect(area_interazione_cassa):
 
@@ -6375,7 +6375,7 @@ while running:
             )
 
         # Controllo della vicinanza alla cassa
-        cassa_hub.inflate(40, 40)
+        area_interazione_cassa = cassa_hub.inflate(40, 40)
 
         # Controllo della vicinanza alla bacheca
         area_interazione_bacheca = bacheca_hub.inflate(40, 40)
