@@ -4068,7 +4068,7 @@ while running:
                 if zona_corrente == "hub":
 
                     # Controllo della vicinanza alla cassa
-                    area_interazione_cassa = cassa_hub.inflate(100, 100)
+                    cassa_hub.inflate(40, 40)
 
                     if giocatore.colliderect(area_interazione_cassa):
 
@@ -4082,7 +4082,7 @@ while running:
                         dt = 0
 
                     # Controllo della vicinanza alla bacheca
-                    elif giocatore.colliderect(bacheca_hub.inflate(100, 100)):
+                    elif giocatore.colliderect(bacheca_hub.inflate(40, 40)):
 
                         # Apertura della schermata degli achievement
                         schermata_achievement = True
@@ -4091,7 +4091,7 @@ while running:
                         dt = 0
 
                     # Controllo della vicinanza al computer
-                    elif giocatore.colliderect(pc_hub.inflate(100, 100)):
+                    elif giocatore.colliderect(pc_hub.inflate(40, 40)):
 
                         # Apertura della schermata delle statistiche
                         schermata_statistiche = True
@@ -4131,7 +4131,7 @@ while running:
                             continue
 
                         # Area in cui è possibile interagire
-                        area_interazione_statua = statua.inflate(100, 100)
+                        area_interazione_statua = statua.inflate(40, 40)
 
                         # Controllo della vicinanza del giocatore
                         if giocatore.colliderect(area_interazione_statua):
@@ -4162,7 +4162,7 @@ while running:
                             continue
 
                         # Area in cui è possibile interagire
-                        area_interazione_fontana = fontana.inflate(100, 100)
+                        area_interazione_fontana = fontana.inflate(40, 40)
 
                         # Controllo della vicinanza del giocatore
                         if giocatore.colliderect(area_interazione_fontana):
@@ -4184,7 +4184,7 @@ while running:
                             continue
 
                         # Area in cui è possibile interagire
-                        area_interazione_fontana = fontana.inflate(100, 100)
+                        area_interazione_fontana = fontana.inflate(40, 40)
 
                         # Controllo della vicinanza del giocatore
                         if giocatore.colliderect(area_interazione_fontana):
@@ -6375,10 +6375,10 @@ while running:
             )
 
         # Controllo della vicinanza alla cassa
-        area_interazione_cassa = cassa_hub.inflate(100, 100)
+        cassa_hub.inflate(40, 40)
 
         # Controllo della vicinanza alla bacheca
-        area_interazione_bacheca = bacheca_hub.inflate(100, 100)
+        area_interazione_bacheca = bacheca_hub.inflate(40, 40)
 
         if giocatore.colliderect(area_interazione_cassa):
 
@@ -6424,7 +6424,7 @@ while running:
                 posizione_suggerimento_bacheca
             )
 
-        elif giocatore.colliderect(pc_hub.inflate(100, 100)):
+        elif giocatore.colliderect(pc_hub.inflate(40, 40)):
 
             # Calcolo della posizione del punto di appoggio del computer
             posizione_suggerimento_pc = converti_coordinate_schermo_effettive(
@@ -6457,7 +6457,7 @@ while running:
                 continue
 
             # Area in cui è possibile interagire
-            area_interazione_statua = statua.inflate(100, 100)
+            area_interazione_statua = statua.inflate(40, 40)
 
             if giocatore.colliderect(area_interazione_statua):
 
@@ -6494,7 +6494,7 @@ while running:
             if id(fontana) in fontane_utilizzate:
                 continue
 
-            area_interazione_fontana = fontana.inflate(100, 100)
+            area_interazione_fontana = fontana.inflate(40, 40)
 
             if giocatore.colliderect(area_interazione_fontana):
 
