@@ -5533,16 +5533,16 @@ while running:
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
 
-    # Telecamera che segue il giocatore
-    camera_x = giocatore.centerx - larghezza_mondo // 2
-    camera_y = giocatore.centery - altezza_mondo // 2
+    # Posizione centrale della telecamera nel mondo
+    camera_x = giocatore.centerx
+    camera_y = giocatore.centery
 
-    # Rettangolo che delimita la parte visibile del mondo
+    # Rettangolo approssimativo che delimita la parte visibile del mondo
     schermo_visibile = pygame.Rect(
-        camera_x,
-        camera_y,
-        larghezza_mondo,
-        altezza_mondo
+        camera_x - larghezza_mondo,
+        camera_y - altezza_mondo,
+        larghezza_mondo * 2,
+        altezza_mondo * 2
     )
 
     # Pulizia trasparente della superficie del mondo
@@ -5988,8 +5988,12 @@ while running:
             ))
 
 
-    # Ordinamento degli elementi in base alla profondità
-    elementi_disegno.sort(key=lambda elemento: elemento[0])
+    # Ordinamento degli elementi in base alla profondità isometrica
+    elementi_disegno.sort(
+        key=lambda elemento: (
+            elemento[2].centerx + elemento[2].bottom
+        )
+    )
 
     # Effetto lampeggiante durante l'invulnerabilità
     if tempo_invulnerabilita > 0:
@@ -6258,29 +6262,69 @@ while running:
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
 
+
     # Pavimento dell'hub
     if zona_corrente == "hub":
 
         for riga in range(righe_hub):
             for colonna in range(colonne_hub):
 
-                # Coordinate nel mondo
+                # Coordinate originali della cella
                 x_mondo = colonna * tile_size
                 y_mondo = riga * tile_size
 
-                # Scelta della variante
+                # Conversione delle coordinate in prospettiva isometrica
+                x, y = converti_coordinate_schermo(
+                    x_mondo,
+                    y_mondo,
+                    camera_x,
+                    camera_y
+                )
+
+                # Ridimensionamento in base alla risoluzione
+                x = round(x * scala_mondo)
+                y = round(y * scala_mondo)
+
+                # Dimensioni della cella isometrica
+                larghezza = round(larghezza_tile_iso * scala_mondo)
+                altezza = round(altezza_tile_iso * scala_mondo)
+
+                # Selezione di una variante cromatica
                 variante = (
                     colonna + riga * 3
-                ) % len(texture_pavimento_varianti_alta)
+                ) % 4
 
-                # Conversione delle coordinate
-                x = round((x_mondo - camera_x) * scala_mondo)
-                y = round((y_mondo - camera_y) * scala_mondo)
+                # Colori provvisori del pavimento
+                colori_pavimento = [
+                    (65, 65, 72),
+                    (70, 70, 77),
+                    (60, 60, 67),
+                    (75, 75, 82)
+                ]
 
-                # Disegno del pavimento
-                schermo_finestra.blit(
-                    texture_pavimento_varianti_alta[variante],
-                    (x, y)
+                colore = colori_pavimento[variante]
+
+                # Vertici del diamante isometrico
+                punti = [
+                    (x + larghezza // 2, y),
+                    (x + larghezza, y + altezza // 2),
+                    (x + larghezza // 2, y + altezza),
+                    (x, y + altezza // 2)
+                ]
+
+                # Disegno della cella
+                pygame.draw.polygon(
+                    schermo_finestra,
+                    colore,
+                    punti
+                )
+
+                # Bordo leggero tra le celle
+                pygame.draw.polygon(
+                    schermo_finestra,
+                    (48, 48, 54),
+                    punti,
+                    max(1, round(1 * scala_mondo))
                 )
 
     # Pavimento del dungeon
@@ -6291,17 +6335,18 @@ while running:
             for riga in range(dimensione_chunk):
                 for colonna in range(dimensione_chunk):
 
-                    # Coordinate nel mondo
+                    # Coordinate originali della cella
                     x_mondo = (
                         chunk_x * dimensione_chunk_pixel
                         + colonna * tile_size
                     )
+
                     y_mondo = (
                         chunk_y * dimensione_chunk_pixel
                         + riga * tile_size
                     )
 
-                    # Controllo della visibilità
+                    # Controllo approssimativo della visibilità
                     pavimento = pygame.Rect(
                         x_mondo,
                         y_mondo,
@@ -6311,20 +6356,59 @@ while running:
 
                     if pavimento.colliderect(schermo_visibile):
 
-                        # Scelta della variante
+                        # Conversione delle coordinate in prospettiva isometrica
+                        x, y = converti_coordinate_schermo(
+                            x_mondo,
+                            y_mondo,
+                            camera_x,
+                            camera_y
+                        )
+
+                        # Ridimensionamento in base alla risoluzione
+                        x = round(x * scala_mondo)
+                        y = round(y * scala_mondo)
+
+                        # Dimensioni della cella isometrica
+                        larghezza = round(larghezza_tile_iso * scala_mondo)
+                        altezza = round(altezza_tile_iso * scala_mondo)
+
+                        # Selezione di una variante cromatica
                         variante = (
                             (x_mondo // tile_size)
                             + (y_mondo // tile_size) * 3
-                        ) % len(texture_pavimento_varianti_alta)
+                        ) % 4
 
-                        # Conversione delle coordinate
-                        x = round((x_mondo - camera_x) * scala_mondo)
-                        y = round((y_mondo - camera_y) * scala_mondo)
+                        # Colori provvisori del pavimento
+                        colori_pavimento = [
+                            (65, 65, 72),
+                            (70, 70, 77),
+                            (60, 60, 67),
+                            (75, 75, 82)
+                        ]
 
-                        # Disegno del pavimento
-                        schermo_finestra.blit(
-                            texture_pavimento_varianti_alta[variante],
-                            (x, y)
+                        colore = colori_pavimento[variante]
+
+                        # Vertici del diamante isometrico
+                        punti = [
+                            (x + larghezza // 2, y),
+                            (x + larghezza, y + altezza // 2),
+                            (x + larghezza // 2, y + altezza),
+                            (x, y + altezza // 2)
+                        ]
+
+                        # Disegno della cella
+                        pygame.draw.polygon(
+                            schermo_finestra,
+                            colore,
+                            punti
+                        )
+
+                        # Bordo leggero tra le celle
+                        pygame.draw.polygon(
+                            schermo_finestra,
+                            (48, 48, 54),
+                            punti,
+                            max(1, round(1 * scala_mondo))
                         )
 
     # Disegno delle ombre proiettate dagli ostacoli
@@ -6375,9 +6459,25 @@ while running:
         if texture == texture_giocatore:
             texture_alta.set_alpha(texture.get_alpha())
 
-        # Conversione delle coordinate alla risoluzione effettiva
-        x = round((rettangolo.x - camera_x) * scala_mondo)
-        y = round((rettangolo.y - camera_y) * scala_mondo)
+        # Recupero del punto di appoggio dell'elemento
+        punto_appoggio_x = rettangolo.centerx
+        punto_appoggio_y = rettangolo.bottom
+
+        # Conversione del punto di appoggio in coordinate isometriche
+        x, y = converti_coordinate_schermo(
+            punto_appoggio_x,
+            punto_appoggio_y,
+            camera_x,
+            camera_y
+        )
+
+        # Conversione alla risoluzione effettiva
+        x = round(x * scala_mondo)
+        y = round(y * scala_mondo)
+
+        # Posizionamento della texture rispetto al punto di appoggio
+        x -= texture_alta.get_width() // 2
+        y -= texture_alta.get_height()
 
         # Disegno della texture originale
         schermo_finestra.blit(
