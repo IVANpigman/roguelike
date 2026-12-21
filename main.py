@@ -675,83 +675,142 @@ def giocatore_nell_area_attacco(nemico, direzione):
     # Controllo dell'ampiezza dell'attacco
     return angolo <= ampiezza_attacco_nemico / 2
 
-# Funzione per disegnare l'indicatore dell'attacco melee
-def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
+# Funzione per disegnare un settore convertito in prospettiva isometrica
+def disegna_settore_isometrico(
+    punto_centro,
+    direzione,
+    ampiezza,
+    portata,
+    camera_x,
+    camera_y,
+    colore,
+    colore_bordo,
+    spessore=2
+):
 
-    # Dimensioni della superficie dell'indicatore
-    diametro = raggio_attacco_nemico * 2
-
-    superficie = pygame.Surface(
-        (diametro, diametro),
-        pygame.SRCALPHA
-    )
-
-    # Centro dell'indicatore
-    centro = (raggio_attacco_nemico, raggio_attacco_nemico)
-
-    # Conversione della direzione in coordinate isometriche
-    direzione_iso_x = (
-        direzione.x - direzione.y
-    ) * fattore_iso_x / tile_size
-
-    direzione_iso_y = (
-        direzione.x + direzione.y
-    ) * fattore_iso_y / tile_size
-
-    # Calcolo dell'angolo centrale isometrico
+    # Calcolo dell'angolo della direzione nel mondo
     angolo_centrale = math.atan2(
-        direzione_iso_y,
-        direzione_iso_x
+        direzione.y,
+        direzione.x
     )
 
-    # Creazione dei punti del cono
-    punti = [centro]
-
-    for i in range(13):
-
-        angolo = (
-            angolo_centrale
-            - ampiezza_attacco_nemico / 2
-            + ampiezza_attacco_nemico * i / 12
-        )
-
-        x = centro[0] + math.cos(angolo) * raggio_attacco_nemico
-        y = centro[1] + math.sin(angolo) * raggio_attacco_nemico
-
-        punti.append((round(x), round(y)))
-
-    # Disegno del cono semitrasparente
-    pygame.draw.polygon(
-        superficie,
-        (230, 35, 35, 85),
-        punti
-    )
-
-    # Disegno del bordo del cono
-    pygame.draw.lines(
-        superficie,
-        (255, 65, 65, 190),
-        False,
-        punti[1:],
-        2
-    )
-
-    # Conversione della posizione del nemico in coordinate isometriche
-    centro_x, centro_y = converti_coordinate_schermo(
-        nemico.centerx,
-        nemico.centery,
+    # Conversione del centro in coordinate isometriche
+    centro = converti_coordinate_schermo(
+        punto_centro[0],
+        punto_centro[1],
         camera_x,
         camera_y
     )
 
-    # Posizione dell'indicatore
-    posizione_x = centro_x - raggio_attacco_nemico
-    posizione_y = centro_y - raggio_attacco_nemico
+    # Primo punto del settore
+    punti = [centro]
 
-    # Disegno dell'indicatore
+    # Calcolo dei punti dell'arco
+    for i in range(13):
+
+        # Angolo del punto attuale
+        angolo = (
+            angolo_centrale
+            - ampiezza / 2
+            + ampiezza * i / 12
+        )
+
+        # Posizione del punto nel mondo
+        punto_x = punto_centro[0] + math.cos(angolo) * portata
+        punto_y = punto_centro[1] + math.sin(angolo) * portata
+
+        # Conversione del punto in coordinate isometriche
+        punto_schermo = converti_coordinate_schermo(
+            punto_x,
+            punto_y,
+            camera_x,
+            camera_y
+        )
+
+        punti.append(punto_schermo)
+
+    # Calcolo dei limiti del settore
+    sinistra = min(punto[0] for punto in punti)
+    destra = max(punto[0] for punto in punti)
+    alto = min(punto[1] for punto in punti)
+    basso = max(punto[1] for punto in punti)
+
+    # Creazione del rettangolo con un piccolo margine
+    rettangolo = pygame.Rect(
+        sinistra,
+        alto,
+        max(1, destra - sinistra),
+        max(1, basso - alto)
+    ).inflate(spessore * 2, spessore * 2)
+
+    # Creazione della superficie trasparente
+    superficie = pygame.Surface(
+        rettangolo.size,
+        pygame.SRCALPHA
+    )
+
+    # Conversione dei punti in coordinate locali
+    punti_locali = [
+        (
+            punto[0] - rettangolo.left,
+            punto[1] - rettangolo.top
+        )
+        for punto in punti
+    ]
+
+    # Disegno del settore semitrasparente
+    pygame.draw.polygon(
+        superficie,
+        colore,
+        punti_locali
+    )
+
+    # Disegno del bordo curvo
+    pygame.draw.lines(
+        superficie,
+        colore_bordo,
+        False,
+        punti_locali[1:],
+        spessore
+    )
+
+    # Disegno dei due lati del settore
+    pygame.draw.line(
+        superficie,
+        colore_bordo,
+        punti_locali[0],
+        punti_locali[1],
+        spessore
+    )
+
+    pygame.draw.line(
+        superficie,
+        colore_bordo,
+        punti_locali[0],
+        punti_locali[-1],
+        spessore
+    )
+
+    # Disegno del settore sul mondo
     schermo.blit(
         superficie,
-        (round(posizione_x), round(posizione_y))
+        rettangolo.topleft
+    )
+
+
+# Funzione per disegnare l'indicatore dell'attacco melee
+def disegna_indicatore_attacco(nemico, direzione, camera_x, camera_y):
+
+    # Disegno del settore di attacco
+    disegna_settore_isometrico(
+        (nemico.centerx, nemico.centery),
+        direzione,
+        ampiezza_attacco_nemico,
+        raggio_attacco_nemico,
+        camera_x,
+        camera_y,
+        (230, 35, 35, 85),
+        (255, 65, 65, 190)
     )
 
 
@@ -1742,103 +1801,22 @@ def disegna_suggerimento_interazione(testo, posizione):
 # Funzione per disegnare l'animazione dell'attacco del coltello
 def disegna_area_coltello(direzione, tempo_rimanente, camera_x, camera_y):
 
-    # Dimensioni dell'area
-    diametro = portata_coltello * 2 + 4
-
-    # Creazione della superficie trasparente
-    superficie = pygame.Surface(
-        (diametro, diametro),
-        pygame.SRCALPHA
-    )
-
-    # Centro dell'area
-    centro = (diametro // 2, diametro // 2)
-
-    # Conversione della direzione dell'attacco in coordinate isometriche
-    direzione_iso_x = (
-        direzione.x - direzione.y
-    ) * fattore_iso_x / tile_size
-
-    direzione_iso_y = (
-        direzione.x + direzione.y
-    ) * fattore_iso_y / tile_size
-
-    # Calcolo dell'angolo dell'attacco isometrico
-    angolo_centrale = math.atan2(
-        direzione_iso_y,
-        direzione_iso_x
-    )
-
     # Calcolo della trasparenza durante l'animazione
     percentuale = tempo_rimanente / durata_animazione_coltello
     trasparenza = int(180 * percentuale)
 
-    # Creazione dei punti del settore
-    punti = [centro]
-
-    for i in range(13):
-
-        angolo = (
-            angolo_centrale
-            - ampiezza_attacco_coltello / 2
-            + ampiezza_attacco_coltello * i / 12
-        )
-
-        x = centro[0] + math.cos(angolo) * portata_coltello
-        y = centro[1] + math.sin(angolo) * portata_coltello
-
-        punti.append((round(x), round(y)))
-
-    # Disegno del settore semitrasparente
-    pygame.draw.polygon(
-        superficie,
-        (40, 130, 255, int(trasparenza * 0.35)),
-        punti
-    )
-
-    # Disegno del bordo curvo
-    pygame.draw.lines(
-        superficie,
-        (65, 160, 255, trasparenza),
-        False,
-        punti[1:],
-        2
-    )
-
-    # Disegno dei due lati del settore
-    pygame.draw.line(
-        superficie,
-        (65, 160, 255, trasparenza),
-        centro,
-        punti[1],
-        2
-    )
-
-    pygame.draw.line(
-        superficie,
-        (65, 160, 255, trasparenza),
-        centro,
-        punti[-1],
-        2
-    )
-
-    # Conversione della posizione del giocatore
-    posizione_x, posizione_y = converti_coordinate_schermo(
-        giocatore.centerx,
-        giocatore.centery,
+    # Disegno del settore isometrico
+    disegna_settore_isometrico(
+        (giocatore.centerx, giocatore.centery),
+        direzione,
+        ampiezza_attacco_coltello,
+        portata_coltello,
         camera_x,
-        camera_y
+        camera_y,
+        (40, 130, 255, int(trasparenza * 0.35)),
+        (65, 160, 255, trasparenza)
     )
 
-    # Centratura dell'area di attacco
-    posizione_x -= centro[0]
-    posizione_y -= centro[1]
-
-    # Disegno dell'animazione
-    schermo.blit(
-        superficie,
-        (round(posizione_x), round(posizione_y))
-    )
 # Generazione del chunk iniziale
 ottieni_chunk(0, 0)
 
