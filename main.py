@@ -4090,7 +4090,7 @@ while running:
         # Tasti premuti
         tasti = pygame.key.get_pressed()
 
-        # Movimento del giocatore
+        # Movimento del giocatore rispetto allo schermo
         movimento = pygame.Vector2(0, 0)
 
         # Rilevamento dei tasti premuti
@@ -4106,9 +4106,18 @@ while running:
         if tasti[pygame.K_d]:
             movimento.x += 1
 
-        # Normalizzazione velocità diagonale
+        # Normalizzazione della velocità diagonale
         if movimento.length() > 0:
             movimento = movimento.normalize()
+
+        # Conversione della direzione in coordinate del mondo
+        movimento_mondo = pygame.Vector2(
+            movimento.x * 0.5 + movimento.y,
+            -movimento.x * 0.5 + movimento.y
+        )
+
+        # Utilizzo della direzione convertita
+        movimento = movimento_mondo
 
         # Aggiornamento del cooldown del dash
         if tempo_cooldown_dash > 0:
