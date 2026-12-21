@@ -296,6 +296,7 @@ texture_pavimento_iso_base.blit(
 cache_pavimento_iso = {}
 
 
+
 # Funzione per ottenere la texture isometrica del pavimento
 def ottieni_texture_pavimento_iso(larghezza, altezza):
 
@@ -306,13 +307,39 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
     if chiave not in cache_pavimento_iso:
 
         # Ridimensionamento della texture
-        cache_pavimento_iso[chiave] = pygame.transform.smoothscale(
+        texture = pygame.transform.smoothscale(
             texture_pavimento_iso_base,
             (larghezza, altezza)
         )
 
+        # Vertici del diamante isometrico
+        punti = [
+            (larghezza // 2, 0),
+            (larghezza, altezza // 2),
+            (larghezza // 2, altezza),
+            (0, altezza // 2)
+        ]
+
+        # Spessore del bordo in base alla scala
+        spessore = max(
+            1,
+            round(larghezza / larghezza_tile_iso)
+        )
+
+        # Disegno del bordo direttamente sulla texture
+        pygame.draw.polygon(
+            texture,
+            (48, 48, 54),
+            punti,
+            spessore
+        )
+
+        # Memorizzazione della texture completa
+        cache_pavimento_iso[chiave] = texture
+
     # Restituzione della texture
     return cache_pavimento_iso[chiave]
+
 
 # Conversione delle coordinate del mondo in coordinate isometriche
 def converti_coordinate_isometriche(x, y):
