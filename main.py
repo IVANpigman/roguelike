@@ -82,6 +82,7 @@ texture_giocatore5 = pygame.image.load("assets/images/giocatore5.png").convert_a
 texture_pavimento = pygame.image.load("assets/images/pavimento.png").convert_alpha()
 texture_muro = pygame.image.load("assets/images/muro.png").convert_alpha()
 texture_statua = pygame.image.load("assets/images/statua.png").convert_alpha()
+texture_statua_usata = pygame.image.load("assets/images/statua_usata.png").convert_alpha()
 texture_fontana = pygame.image.load("assets/images/fontana.png").convert_alpha()
 texture_libreria = pygame.image.load("assets/images/libreria.png").convert_alpha()
 texture_portale = pygame.image.load("assets/images/portale.png").convert_alpha()
@@ -116,6 +117,7 @@ texture_originali = {
     "pavimento": texture_pavimento,
     "muro": texture_muro,
     "statua": texture_statua,
+    "statua_usata": texture_statua_usata,
     "fontana": texture_fontana,
     "libreria": texture_libreria,
     "portale": texture_portale,
@@ -179,6 +181,7 @@ texture_giocatore5 = pygame.transform.smoothscale(texture_giocatore5, (50, 50))
 texture_pavimento = pygame.transform.smoothscale(texture_pavimento, (64, 64))
 texture_muro = pygame.transform.smoothscale(texture_muro, (64, 64))
 texture_statua = pygame.transform.smoothscale(texture_statua, (64, 64))
+texture_statua_usata = pygame.transform.smoothscale(texture_statua_usata, (64, 64))
 texture_fontana = pygame.transform.smoothscale(texture_fontana, (96, 96))
 texture_libreria = pygame.transform.smoothscale(texture_libreria, (64, 64))
 texture_portale = pygame.transform.smoothscale(texture_portale, (96, 96))
@@ -212,6 +215,7 @@ texture_originali_render = {
     id(texture_giocatore5): "giocatore5",
     id(texture_muro): "muro",
     id(texture_statua): "statua",
+    id(texture_statua_usata): "statua_usata",
     id(texture_fontana): "fontana",
     id(texture_fontana_usata): "fontana_usata",
     id(texture_libreria): "libreria",
@@ -3247,6 +3251,7 @@ def azzera_stato_run(ritorno_hub=False):
     tempo_invulnerabilita = 0
     tempo_buff_fontana = 0
     fontane_utilizzate.clear()
+    statue_utilizzate.clear()
 
     # Azzeramento del timer e dell'esperienza
     tempo_run = 0
@@ -5586,13 +5591,20 @@ while running:
             statue, fontane, librerie = oggetti_chunk[coordinate]
 
             for statua in statue:
+
+                # Controllo se la statua è stata utilizzata
+                if id(statua) in statue_utilizzate:
+                    texture_statua_attuale = texture_statua_usata
+                else:
+                    texture_statua_attuale = texture_statua
+
                 # Punto di appoggio della statua
                 punto_appoggio_statua = (statua.centerx, statua.bottom)
 
                 # Rettangolo grafico della statua
                 rettangolo_statua = crea_rettangolo_grafico(
                     punto_appoggio_statua,
-                    texture_statua
+                    texture_statua_attuale
                 )
 
                 # Punto di profondità della statua
@@ -5600,7 +5612,11 @@ while running:
 
                 # Aggiunta della statua solo se visibile
                 if rettangolo_statua.colliderect(schermo_visibile):
-                    elementi_disegno.append((profondita_statua, texture_statua, rettangolo_statua))
+                    elementi_disegno.append((
+                        profondita_statua,
+                        texture_statua_attuale,
+                        rettangolo_statua
+                    ))
 
             for fontana in fontane:
 
@@ -6440,10 +6456,6 @@ while running:
             if id(statua) in statue_utilizzate:
                 continue
 
-            # Non mostra il suggerimento se la salute è già al massimo
-            if salute_giocatore >= salute_massima:
-                continue
-
             # Area in cui è possibile interagire
             area_interazione_statua = statua.inflate(100, 100)
 
@@ -6463,9 +6475,15 @@ while running:
                     posizione_suggerimento_statua[1] - round(84 * scala_mondo)
                 )
 
+                # Testo del suggerimento in base alla salute
+                if salute_giocatore >= salute_massima:
+                    testo_suggerimento_statua = "Salute già al massimo"
+                else:
+                    testo_suggerimento_statua = "Premi E per curarti"
+
                 # Disegno del suggerimento
                 disegna_suggerimento_interazione(
-                    "Premi E per curarti",
+                    testo_suggerimento_statua,
                     posizione_suggerimento_statua
                 )
 
