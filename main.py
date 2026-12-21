@@ -1424,26 +1424,18 @@ def crea_rettangolo_grafico(punto_appoggio, texture, spostamento_x=0, spostament
 # Funzione per scegliere una direzione che aggira gli ostacoli
 def scegli_direzione_nemico(nemico, direzione, ostacoli):
 
+    # Controllo della direzione
+    if direzione.length_squared() == 0:
+        return pygame.Vector2(0, 0)
+
     # Distanza utilizzata per verificare la presenza di ostacoli
     distanza_controllo = 60
 
-    # Verifica se la direzione attuale è libera
-    rettangolo_prova = nemico.move(
-        round(direzione.x * distanza_controllo),
-        round(direzione.y * distanza_controllo)
-    )
-
-    if not any(
-        rettangolo_prova.colliderect(ostacolo)
-        for ostacolo in ostacoli
-    ):
-        return direzione
-
     # Direzioni alternative da provare
-    angoli = [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
+    angoli = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
 
-    direzione_migliore = None
-    punteggio_migliore = -2
+    direzione_migliore = pygame.Vector2(0, 0)
+    punteggio_migliore = -1
 
     # Controllo delle direzioni alternative
     for angolo in angoli:
@@ -1451,9 +1443,8 @@ def scegli_direzione_nemico(nemico, direzione, ostacoli):
         direzione_prova = direzione.rotate(angolo)
 
         # Controllo del percorso a piccoli intervalli
-        direzione_libera = True
-
         passi_controllo = 6
+        passi_liberi = 0
 
         for passo in range(1, passi_controllo + 1):
 
@@ -1465,29 +1456,31 @@ def scegli_direzione_nemico(nemico, direzione, ostacoli):
             )
 
             # Controllo collisioni
-            for ostacolo in ostacoli:
-                if rettangolo_prova.colliderect(ostacolo):
-                    direzione_libera = False
-                    break
-
-            if not direzione_libera:
+            if any(
+                rettangolo_prova.colliderect(ostacolo)
+                for ostacolo in ostacoli
+            ):
                 break
 
-        if direzione_libera:
+            passi_liberi += 1
 
-            # Valutazione della direzione
-            punteggio = direzione_prova.dot(direzione)
+        # Scarto delle direzioni completamente bloccate
+        if passi_liberi == 0:
+            continue
 
-            if punteggio > punteggio_migliore:
-                punteggio_migliore = punteggio
-                direzione_migliore = direzione_prova
+        # Valutazione della direzione
+        punteggio = (
+            passi_liberi * 10
+            + direzione_prova.dot(direzione)
+        )
+
+        if punteggio > punteggio_migliore:
+            punteggio_migliore = punteggio
+            direzione_migliore = direzione_prova
 
     # Restituzione della direzione scelta
-    if direzione_migliore is not None:
-        return direzione_migliore
+    return direzione_migliore
 
-    # Se tutte le direzioni sono bloccate, il nemico resta fermo
-    return pygame.Vector2(0, 0)
 
 # Movimento dei miniboss e del boss
 def muovi_nemici_speciali(dt):
