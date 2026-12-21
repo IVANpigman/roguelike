@@ -259,13 +259,60 @@ altezza_tile_iso = 64
 fattore_iso_x = larghezza_tile_iso / 2
 fattore_iso_y = altezza_tile_iso / 2
 
-# Varianti cromatiche provvisorie del pavimento
-colori_pavimento_iso = [
-    (65, 65, 72),
-    (70, 70, 77),
-    (60, 60, 67),
-    (75, 75, 82)
-]
+# Creazione della texture del pavimento isometrico
+
+# Ridimensionamento della texture alla forma del diamante
+texture_pavimento_iso_base = pygame.transform.smoothscale(
+    texture_originali["pavimento"],
+    (larghezza_tile_iso, altezza_tile_iso)
+)
+
+# Creazione della maschera trasparente
+maschera_pavimento_iso = pygame.Surface(
+    (larghezza_tile_iso, altezza_tile_iso),
+    pygame.SRCALPHA
+)
+
+# Forma del diamante isometrico
+pygame.draw.polygon(
+    maschera_pavimento_iso,
+    (255, 255, 255, 255),
+    [
+        (larghezza_tile_iso // 2, 0),
+        (larghezza_tile_iso, altezza_tile_iso // 2),
+        (larghezza_tile_iso // 2, altezza_tile_iso),
+        (0, altezza_tile_iso // 2)
+    ]
+)
+
+# Applicazione della maschera alla texture
+texture_pavimento_iso_base.blit(
+    maschera_pavimento_iso,
+    (0, 0),
+    special_flags=pygame.BLEND_RGBA_MULT
+)
+
+# Cache delle texture isometriche ridimensionate
+cache_pavimento_iso = {}
+
+
+# Funzione per ottenere la texture isometrica del pavimento
+def ottieni_texture_pavimento_iso(larghezza, altezza):
+
+    # Identificativo della dimensione richiesta
+    chiave = (larghezza, altezza)
+
+    # Controllo della cache
+    if chiave not in cache_pavimento_iso:
+
+        # Ridimensionamento della texture
+        cache_pavimento_iso[chiave] = pygame.transform.smoothscale(
+            texture_pavimento_iso_base,
+            (larghezza, altezza)
+        )
+
+    # Restituzione della texture
+    return cache_pavimento_iso[chiave]
 
 # Conversione delle coordinate del mondo in coordinate isometriche
 def converti_coordinate_isometriche(x, y):
@@ -5987,7 +6034,6 @@ while running:
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
 
-
     # Pavimento dell'hub
     if zona_corrente == "hub":
 
@@ -6014,13 +6060,22 @@ while running:
                 larghezza = round(larghezza_tile_iso * scala_mondo)
                 altezza = round(altezza_tile_iso * scala_mondo)
 
-                # Selezione di una variante cromatica
-                variante = (
-                    colonna + riga * 3
-                ) % 4
+                # Recupero della texture isometrica
+                texture_tile = ottieni_texture_pavimento_iso(
+                    larghezza,
+                    altezza
+                )
 
-                # Recupero del colore della cella
-                colore = colori_pavimento_iso[variante]
+                # Posizionamento della texture
+                rettangolo_tile = texture_tile.get_rect(
+                    midtop=(x, y)
+                )
+
+                # Disegno della texture
+                schermo_finestra.blit(
+                    texture_tile,
+                    rettangolo_tile
+                )
 
                 # Vertici del diamante isometrico
                 punti = [
@@ -6029,13 +6084,6 @@ while running:
                     (x, y + altezza),
                     (x - larghezza // 2, y + altezza // 2)
                 ]
-
-                # Disegno della cella
-                pygame.draw.polygon(
-                    schermo_finestra,
-                    colore,
-                    punti
-                )
 
                 # Bordo leggero tra le celle
                 pygame.draw.polygon(
@@ -6090,14 +6138,22 @@ while running:
                         larghezza = round(larghezza_tile_iso * scala_mondo)
                         altezza = round(altezza_tile_iso * scala_mondo)
 
-                        # Selezione di una variante cromatica
-                        variante = (
-                            (x_mondo // tile_size)
-                            + (y_mondo // tile_size) * 3
-                        ) % 4
+                        # Recupero della texture isometrica
+                        texture_tile = ottieni_texture_pavimento_iso(
+                            larghezza,
+                            altezza
+                        )
 
-                        # Recupero del colore della cella
-                        colore = colori_pavimento_iso[variante]
+                        # Posizionamento della texture
+                        rettangolo_tile = texture_tile.get_rect(
+                            midtop=(x, y)
+                        )
+
+                        # Disegno della texture
+                        schermo_finestra.blit(
+                            texture_tile,
+                            rettangolo_tile
+                        )
 
                         # Vertici del diamante isometrico
                         punti = [
@@ -6106,13 +6162,6 @@ while running:
                             (x, y + altezza),
                             (x - larghezza // 2, y + altezza // 2)
                         ]
-
-                        # Disegno della cella
-                        pygame.draw.polygon(
-                            schermo_finestra,
-                            colore,
-                            punti
-                        )
 
                         # Bordo leggero tra le celle
                         pygame.draw.polygon(
