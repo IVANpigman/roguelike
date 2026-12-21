@@ -5862,6 +5862,7 @@ while running:
     for profondita, texture, rettangolo in elementi_disegno:
 
 
+
         # Individuazione dell'ombra
         if texture == texture_giocatore:
 
