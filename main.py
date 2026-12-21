@@ -2104,13 +2104,46 @@ danno_coltello = 20
 intervallo_attacco_coltello = 0.65
 portata_coltello = 150
 
-# Danni e gittate originali delle armi
+# Parametri della katana
+danno_katana = 24
+intervallo_attacco_katana = 0.65
+portata_katana = 170
+
+# Parametri dello scettro
+danno_scettro = 15
+intervallo_attacco_scettro = 1.0
+portata_scettro = 450
+velocita_proiettile_scettro = 750
+
+# Parametri della kusarigama
+danno_kusarigama = 18
+intervallo_attacco_kusarigama = 0.85
+portata_kusarigama_vicina = 150
+portata_kusarigama_lontana = 350
+ampiezza_kusarigama_lontana = math.radians(18)
+
+# Parametri della balestra
+danno_balestra = 30
+intervallo_attacco_balestra = 1.25
+portata_balestra = 600
+velocita_proiettile_balestra = 1100
+
+# Danni originali delle armi
 danno_pistola_base = danno_pistola
 danno_coltello_base = danno_coltello
+danno_katana_base = danno_katana
+danno_scettro_base = danno_scettro
+danno_kusarigama_base = danno_kusarigama
+danno_balestra_base = danno_balestra
 
 # Gittate originali delle armi
 portata_pistola_base = portata_pistola
 portata_coltello_base = portata_coltello
+portata_katana_base = portata_katana
+portata_scettro_base = portata_scettro
+portata_kusarigama_vicina_base = portata_kusarigama_vicina
+portata_kusarigama_lontana_base = portata_kusarigama_lontana
+portata_balestra_base = portata_balestra
 
 # Numero di nemici attraversabili dai proiettili
 penetrazione_proiettili = 0
@@ -2121,10 +2154,18 @@ probabilita_critico = 0
 # Intervalli originali degli attacchi
 intervallo_attacco_pistola_base = intervallo_attacco_pistola
 intervallo_attacco_coltello_base = intervallo_attacco_coltello
+intervallo_attacco_katana_base = intervallo_attacco_katana
+intervallo_attacco_scettro_base = intervallo_attacco_scettro
+intervallo_attacco_kusarigama_base = intervallo_attacco_kusarigama
+intervallo_attacco_balestra_base = intervallo_attacco_balestra
 
 # Timer degli attacchi del giocatore
 timer_attacco_pistola = 0
 timer_attacco_coltello = 0
+timer_attacco_katana = 0
+timer_attacco_scettro = 0
+timer_attacco_kusarigama = 0
+timer_attacco_balestra = 0
 
 # Animazione dell'attacco del coltello
 tempo_animazione_coltello = 0
@@ -4176,28 +4217,6 @@ while running:
                             # Una sola fontana per pressione del tasto
                             break
 
-                        # Identificativo della fontana
-                        identificativo_fontana = id(fontana)
-
-                        # Le fontane già utilizzate non possono essere riattivate
-                        if identificativo_fontana in fontane_utilizzate:
-                            continue
-
-                        # Area in cui è possibile interagire
-                        area_interazione_fontana = fontana.inflate(40, 40)
-
-                        # Controllo della vicinanza del giocatore
-                        if giocatore.colliderect(area_interazione_fontana):
-
-                            # Segna la fontana come utilizzata
-                            fontane_utilizzate.add(identificativo_fontana)
-
-                            # Attivazione o rinnovo del potenziamento
-                            tempo_buff_fontana = durata_buff_fontana
-
-                            # Una sola fontana per pressione del tasto
-                            break
-
     # Blocco completo degli aggiornamenti durante la pausa
     if schermata_pausa:
 
@@ -4778,12 +4797,14 @@ while running:
 
                         # Creazione del proiettile
                         proiettili_giocatore.append({
-                            "posizione": pygame.Vector2(giocatore.center),
-                            "direzione": direzione_proiettile,
-                            "danno": danno_pistola,
-                            "distanza": 0,
-                            "nemici_colpiti": []
-                        })
+                        "posizione": pygame.Vector2(giocatore.center),
+                        "direzione": direzione_proiettile,
+                        "danno": danno_pistola,
+                        "velocita": velocita_proiettile_pistola,
+                        "portata": portata_pistola,
+                        "distanza": 0,
+                        "nemici_colpiti": []
+                    })
 
                         # Riproduzione del suono della pistola
                         riproduci_effetto("pistola_arma1")
@@ -5137,7 +5158,7 @@ while running:
 
             # Calcolo dello spostamento
             spostamento_proiettile = (
-                proiettile["direzione"] * velocita_proiettile_pistola * dt
+                proiettile["direzione"] * proiettile["velocita"] * dt
             )
 
             # Aggiornamento della posizione
@@ -5205,7 +5226,7 @@ while running:
                             break
 
             # Controllo della portata massima
-            if proiettile["distanza"] >= portata_pistola:
+            if proiettile["distanza"] >= proiettile["portata"]:
                 if proiettile not in proiettili_giocatore_da_rimuovere:
                     proiettili_giocatore_da_rimuovere.append(proiettile)
 
