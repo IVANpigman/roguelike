@@ -5774,10 +5774,10 @@ while running:
             ))
 
 
-    # Ordinamento degli elementi in base alla profondità isometrica
+     # Ordinamento degli elementi in base alla profondità isometrica
     elementi_disegno.sort(
         key=lambda elemento: (
-            elemento[2].centerx + elemento[2].bottom
+            elemento[2].centerx + elemento[2].centery
         )
     )
 
@@ -5881,9 +5881,35 @@ while running:
             )
 
 
-        # Disegno della texture a bassa risoluzione
-        # Solo per le texture che non hanno una versione originale dedicata
-        if id(texture) not in texture_originali_render:
+        # Individuazione degli oggetti posizionati tramite il centro
+        texture_con_centro = (
+            texture_exp,
+            texture_exp_grande,
+            texture_calamita,
+            texture_pozione,
+            texture_proiettile_pistola,
+            texture_proiettile
+        )
+
+        if texture in texture_con_centro:
+
+            # Conversione del centro in coordinate isometriche
+            posizione_x, posizione_y = converti_coordinate_schermo(
+                rettangolo.centerx,
+                rettangolo.centery,
+                camera_x,
+                camera_y
+            )
+
+            # Creazione del rettangolo centrato
+            rettangolo_schermo = texture.get_rect(
+                center=(
+                    posizione_x,
+                    posizione_y
+                )
+            )
+
+        else:
 
             # Conversione del punto di appoggio in coordinate isometriche
             posizione_x, posizione_y = converti_coordinate_schermo(
@@ -5893,7 +5919,7 @@ while running:
                 camera_y
             )
 
-            # Creazione del rettangolo nella posizione isometrica
+            # Creazione del rettangolo ancorato in basso
             rettangolo_schermo = texture.get_rect(
                 midbottom=(
                     posizione_x,
@@ -5901,12 +5927,11 @@ while running:
                 )
             )
 
-            # Disegno della texture
-            schermo.blit(
-                texture,
-                rettangolo_schermo
-            )
-
+        # Disegno della texture
+        schermo.blit(
+            texture,
+            rettangolo_schermo
+        )
 
     # Disegno delle barre della salute dei nemici normali danneggiati
     for nemico in nemici:
