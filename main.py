@@ -973,6 +973,34 @@ def nemico_nell_area_coltello(nemico, direzione):
     # Controllo che il nemico sia dentro il settore
     return angolo <= ampiezza_attacco_coltello / 2
 
+# Funzione per creare una sfera di esperienza
+def crea_sfera_exp(nemico, quantita):
+
+    # Applicazione del bonus alla quantità di EXP
+    quantita = round(
+        quantita * (1 + bonus_carte["quantita_exp"] / 100)
+    )
+
+    # Scelta della texture in base alla quantità di esperienza
+    if quantita >= 50:
+        texture = texture_exp_grande
+    else:
+        texture = texture_exp
+
+    # Piccolo spostamento casuale dalla posizione del nemico
+    spostamento_x = random.randint(-12, 12)
+    spostamento_y = random.randint(-12, 12)
+
+    # Creazione della sfera nella posizione del nemico
+    sfere_exp.append({
+        "posizione": pygame.Vector2(
+            nemico.centerx + spostamento_x,
+            nemico.centery + spostamento_y
+        ),
+        "quantita": quantita,
+        "texture": texture
+    })
+
 # Funzione per generare il drop della calamita
 def crea_drop_calamita(nemico):
 
