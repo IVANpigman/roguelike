@@ -532,30 +532,6 @@ texture_originali_render = {
 ombra_giocatore = pygame.Surface((50, 18), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_giocatore, (0, 0, 0, 100), (0, 0, 50, 18))
 
-# Creazione delle ombre degli oggetti
-ombra_statua = pygame.Surface((42, 14), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_statua, (0, 0, 0, 100), (0, 0, 42, 14))
-ombra_fontana = pygame.Surface((85, 25), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_fontana, (0, 0, 0, 100), (0, 0, 85, 25))
-ombra_libreria = pygame.Surface((55, 20), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_libreria, (0, 0, 0, 100), (0, 0, 55, 20))
-
-# Creazione dell'ombra della cassa
-ombra_cassa = pygame.Surface((55, 20), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_cassa, (0, 0, 0, 110), (0, 0, 55, 20))
-
-# Creazione dell'ombra della bacheca
-ombra_bacheca = pygame.Surface((55, 20), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_bacheca, (0, 0, 0, 110), (0, 0, 55, 20))
-
-# Creazione dell'ombra del portale
-ombra_portale = pygame.Surface((100, 25), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_portale, (0, 0, 0, 120), (0, 0, 100, 25))
-
-# Creazione dell'ombra dei muri
-ombra_muro = pygame.Surface((42, 14), pygame.SRCALPHA)
-pygame.draw.ellipse(ombra_muro, (0, 0, 0, 110), (0, 0, 42, 14))
-
 # Creazione delle ombre dei nemici
 ombra_nemico = pygame.Surface((42, 14), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_nemico, (0, 0, 0, 100), (0, 0, 42, 14))
@@ -573,30 +549,6 @@ pygame.draw.ellipse(ombra_miniboss2, (0, 0, 0, 110), (0, 0, 55, 18))
 
 ombra_boss = pygame.Surface((75, 25), pygame.SRCALPHA)
 pygame.draw.ellipse(ombra_boss, (0, 0, 0, 120), (0, 0, 75, 25))
-
-# Creazione dell'ombra delle sfere EXP piccole
-ombra_exp = pygame.Surface((28, 8), pygame.SRCALPHA)
-pygame.draw.ellipse(
-    ombra_exp,
-    (0, 0, 0, 100),
-    (0, 0, 28, 8)
-)
-
-# Creazione dell'ombra delle sfere EXP grandi
-ombra_exp_grande = pygame.Surface((44, 12), pygame.SRCALPHA)
-pygame.draw.ellipse(
-    ombra_exp_grande,
-    (0, 0, 0, 110),
-    (0, 0, 44, 12)
-)
-
-# Creazione dell'ombra delle calamite e delle pozioni
-ombra_drop = pygame.Surface((38, 12), pygame.SRCALPHA)
-pygame.draw.ellipse(
-    ombra_drop,
-    (0, 0, 0, 110),
-    (0, 0, 38, 12)
-)
 
 # Colori
 nero = (0, 0, 0)
@@ -2467,72 +2419,6 @@ overlay = pygame.Surface(
 )
 
 overlay.fill((0, 0, 0, 190))
-
-# Raggio della luce intorno al giocatore
-raggio_luce = 250
-
-# Zona illuminata intorno al giocatore
-centro_luce = (
-    larghezza_mondo // 2,
-    altezza_mondo // 2
-)
-
-# Creazione del gradiente luminoso
-for passaggio in range(250, 0, -1):
-
-    # Raggio del cerchio corrente
-    raggio = round(raggio_luce * passaggio / 250)
-
-    # Trasparenza del cerchio corrente
-    trasparenza = int(190 * passaggio / 250)
-
-    pygame.draw.circle(
-        overlay,
-        (0, 0, 0, trasparenza),
-        centro_luce,
-        raggio
-    )
-
-# Versione dell'illuminazione alla risoluzione effettiva
-overlay_alta = pygame.transform.smoothscale(
-    overlay,
-    (larg, alt)
-)
-
-# Superficie dedicata alle ombre proiettate dagli ostacoli
-overlay_ombre = pygame.Surface(
-    (larg, alt),
-    pygame.SRCALPHA
-)
-
-# Maschera per limitare le ombre alla zona illuminata
-maschera_ombre = pygame.Surface(
-    (larg, alt),
-    pygame.SRCALPHA
-)
-
-# Inizializzazione della maschera
-maschera_ombre.fill((255, 255, 255, 0))
-
-# Creazione del gradiente circolare
-for passaggio in range(250, 0, -1):
-
-    # Raggio del cerchio corrente
-    raggio = round(
-        raggio_luce * scala_mondo * passaggio / 250
-    )
-
-    # Intensità dell'ombra
-    trasparenza = int(
-        255 * (250 - passaggio) / 249
-    )
-
-    pygame.draw.circle(
-        maschera_ombre,
-        (255, 255, 255, trasparenza),
-        (larg // 2, alt // 2),
-        raggio
-    )
 
 # Stato della schermata di selezione dell'arma
 schermata_selezione_arma = False
@@ -6186,94 +6072,49 @@ while running:
 
         # Individuazione dell'ombra
         if texture == texture_giocatore:
+
             ombra = ombra_giocatore
+
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 9
 
-        elif texture == texture_statua:
-            ombra = ombra_statua
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
-
-        elif texture == texture_fontana or texture == texture_fontana_usata:
-            ombra = ombra_fontana
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 3
-
-        elif texture == texture_libreria:
-            ombra = ombra_libreria
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
-
-        elif texture == texture_cassa:
-            ombra = ombra_cassa
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
-
-        elif texture == texture_bacheca:
-            ombra = ombra_bacheca
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
-
-        elif texture == texture_pc:
-            ombra = ombra_bacheca
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
-
-        elif texture == texture_portale:
-            ombra = ombra_portale
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 3
-
-        elif texture == texture_muro:
-            ombra = ombra_muro
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 2
-
         elif texture == texture_nemico:
+
             ombra = ombra_nemico
+
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 9
 
         elif texture == texture_nemico_ranged:
+
             ombra = ombra_nemico_ranged
+
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 9
 
         elif texture == texture_miniboss1:
+
             ombra = ombra_miniboss1
+
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 9
 
         elif texture == texture_miniboss2:
+
             ombra = ombra_miniboss2
+
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 9
 
         elif texture == texture_boss:
+
             ombra = ombra_boss
+
             x_ombra = rettangolo.centerx - ombra.get_width() // 2
             y_ombra = rettangolo.bottom - ombra.get_height() + 12
 
-        # Ombra delle sfere EXP piccole
-        elif texture == texture_exp:
-            ombra = ombra_exp
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 3
-
-        # Ombra delle sfere EXP grandi
-        elif texture == texture_exp_grande:
-            ombra = ombra_exp_grande
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 4
-
-        # Ombra delle calamite e delle pozioni
-        elif texture == texture_calamita or texture == texture_pozione:
-            ombra = ombra_drop
-            x_ombra = rettangolo.centerx - ombra.get_width() // 2
-            y_ombra = rettangolo.bottom - ombra.get_height() + 4
-
         else:
+
             ombra = None
 
         # Disegno dell'ombra
@@ -6357,107 +6198,6 @@ while running:
                 camera_x,
                 camera_y
             )
-
-    # Calcolo delle ombre proiettate dagli ostacoli
-    if zona_corrente == "dungeon":
-
-        # Pulizia della superficie delle ombre
-        overlay_ombre.fill((0, 0, 0, 0))
-
-        # Posizione della sorgente luminosa
-        sorgente_luce = pygame.Vector2(giocatore.center)
-
-        # Controllo dei muri dei chunk attivi
-        for chunk_x, chunk_y in chunk_attivi:
-
-            # Recupero della mappa del chunk
-            chunk = chunk_generati[(chunk_x, chunk_y)]
-
-            # Controllo di tutte le caselle
-            for riga in range(dimensione_chunk):
-                for colonna in range(dimensione_chunk):
-
-                    # Controllo della presenza di un muro
-                    if chunk[riga][colonna] == 1:
-
-                        # Rettangolo del muro
-                        muro = pygame.Rect(
-                            chunk_x * dimensione_chunk_pixel + colonna * tile_size,
-                            chunk_y * dimensione_chunk_pixel + riga * tile_size,
-                            tile_size,
-                            tile_size
-                        )
-
-                        # Calcolo dell'ombra del muro
-                        disegna_ombra_muro(
-                            overlay_ombre,
-                            muro,
-                            sorgente_luce,
-                            camera_x,
-                            camera_y,
-                            texture_muro
-                        )
-
-        # Controllo degli oggetti ambientali
-        for coordinate in chunk_attivi:
-
-            # Recupero degli oggetti del chunk
-            statue, fontane, librerie = oggetti_chunk[coordinate]
-
-            # Ombre delle statue
-            for statua in statue:
-
-                # Rettangolo grafico della statua
-                rettangolo_statua = crea_rettangolo_grafico(
-                    (statua.centerx, statua.bottom),
-                    texture_statua
-                )
-
-                # Calcolo dell'ombra
-                disegna_ombra_muro(
-                    overlay_ombre,
-                    rettangolo_statua,
-                    sorgente_luce,
-                    camera_x,
-                    camera_y,
-                    texture_statua
-                )
-
-            # Ombre delle fontane
-            for fontana in fontane:
-
-                rettangolo_fontana = crea_rettangolo_grafico(
-                    (fontana.centerx, fontana.bottom),
-                    texture_fontana
-                )
-
-                disegna_ombra_muro(
-                    overlay_ombre,
-                    rettangolo_fontana,
-                    sorgente_luce,
-                    camera_x,
-                    camera_y,
-                    texture_fontana
-                )
-
-            # Ombre delle librerie
-            for libreria in librerie:
-
-                # Rettangolo grafico della libreria
-                rettangolo_libreria = crea_rettangolo_grafico(
-                    (libreria.centerx, libreria.bottom),
-                    texture_libreria
-                )
-
-                # Calcolo dell'ombra
-                disegna_ombra_muro(
-                    overlay_ombre,
-                    rettangolo_libreria,
-                    sorgente_luce,
-                    camera_x,
-                    camera_y,
-                    texture_libreria
-                )
 
     # Pulizia della finestra principale
     schermo_finestra.fill(nero)
@@ -6683,14 +6423,6 @@ while running:
         schermo_finestra.blit(
             texture_alta,
             (x, y)
-        )
-
-    # Applicazione dell'illuminazione soltanto nel dungeon
-    if zona_corrente == "dungeon":
-
-        schermo_finestra.blit(
-            overlay_alta,
-            (0, 0)
         )
 
     # Disegno dei suggerimenti sopra tutti gli elementi del mondo
