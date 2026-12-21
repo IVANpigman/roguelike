@@ -2189,14 +2189,32 @@ timer_attacco_balestra = 0
 # Animazione dell'attacco del coltello
 tempo_animazione_coltello = 0
 
-# Durata dell'animazione
+# Animazione dell'attacco della katana
+tempo_animazione_katana = 0
+
+# Animazione dell'attacco della kusarigama
+tempo_animazione_kusarigama = 0
+
+# Durata delle animazioni melee
 durata_animazione_coltello = 0.16
+durata_animazione_katana = 0.16
+durata_animazione_kusarigama = 0.16
 
 # Direzione dell'ultimo attacco del coltello
 direzione_attacco_coltello = pygame.Vector2(1, 0)
 
+# Direzione dell'ultimo attacco della katana
+direzione_attacco_katana = pygame.Vector2(1, 0)
+
+# Direzione dell'ultimo attacco della kusarigama
+direzione_attacco_kusarigama = pygame.Vector2(1, 0)
+
 # Ampiezza dell'attacco del coltello: 55 gradi
 ampiezza_attacco_coltello = math.radians(55)
+
+# Parametri dell'ultimo attacco della kusarigama
+portata_animazione_kusarigama = portata_kusarigama_vicina
+ampiezza_animazione_kusarigama = ampiezza_attacco_coltello
 
 # Parametri dell'ultimo attacco melee visualizzato
 portata_animazione_melee = portata_coltello
@@ -4870,11 +4888,24 @@ while running:
 
         # Aggiornamento dell'animazione del coltello
         if tempo_animazione_coltello > 0:
+            tempo_animazione_coltello = max(
+                0,
+                tempo_animazione_coltello - dt
+            )
 
-            tempo_animazione_coltello -= dt
+        # Aggiornamento dell'animazione della katana
+        if tempo_animazione_katana > 0:
+            tempo_animazione_katana = max(
+                0,
+                tempo_animazione_katana - dt
+            )
 
-            if tempo_animazione_coltello < 0:
-                tempo_animazione_coltello = 0
+        # Aggiornamento dell'animazione della kusarigama
+        if tempo_animazione_kusarigama > 0:
+            tempo_animazione_kusarigama = max(
+                0,
+                tempo_animazione_kusarigama - dt
+            )
 
         # Attacco automatico del coltello
         if (zona_corrente == "dungeon"
@@ -4958,17 +4989,17 @@ while running:
                 if bersaglio is not None:
 
                     # Calcolo della direzione dell'attacco
-                    direzione_attacco_coltello = pygame.Vector2(
+                    direzione_attacco_katana = pygame.Vector2(
                         bersaglio.centerx - giocatore.centerx,
                         bersaglio.centery - giocatore.centery
                     )
 
-                    if direzione_attacco_coltello.length_squared() > 0:
+                    if direzione_attacco_katana.length_squared() > 0:
 
-                        direzione_attacco_coltello = direzione_attacco_coltello.normalize()
+                        direzione_attacco_katana = direzione_attacco_katana.normalize()
 
                         # Avvio dell'animazione
-                        tempo_animazione_coltello = durata_animazione_coltello
+                        tempo_animazione_katana = durata_animazione_katana
 
                         # Unione di tutte le liste dei nemici
                         tutti_nemici = (
