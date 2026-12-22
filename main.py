@@ -6921,6 +6921,16 @@ while running:
             x -= texture_alta.get_width() // 2
             y -= texture_alta.get_height()
 
+        # Controllo dell'orientamento
+        if orientamenti_disegno.get(id(rettangolo), False):
+
+            # Ribaltamento della texture originale
+            texture_alta = pygame.transform.flip(
+                texture_alta,
+                True,
+                False
+            )
+
         # Disegno della texture originale
         schermo_finestra.blit(
             texture_alta,
