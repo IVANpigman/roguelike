@@ -573,17 +573,17 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
 
                 # Probabilità di generare una statua
                 if estrazione < probabilita_statua:
-                    oggetto = pygame.Rect(x + 17, y + 44, 30, 20)
+                    oggetto = pygame.Rect(x + 17, y + 22, 30, 20)
                     destinazione = statue
 
                 # Probabilità di generare una fontana
                 elif estrazione < probabilita_statua + probabilita_fontana:
-                    oggetto = pygame.Rect(x + 33, y + 76, 30, 20)
+                    oggetto = pygame.Rect(x + 33, y + 54, 30, 20)
                     destinazione = fontane
 
                 # Probabilità di generare una libreria
                 elif estrazione < probabilita_statua + probabilita_fontana + probabilita_libreria:
-                    oggetto = pygame.Rect(x + 17, y + 44, 30, 20)
+                    oggetto = pygame.Rect(x + 17, y + 22, 30, 20)
                     destinazione = librerie
 
                 # Controllo dello spazio disponibile
@@ -663,7 +663,7 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
                     y = chunk_y * dimensione_chunk_pixel + riga * tile_size
 
                     # Creazione della collisione alla base dell'albero
-                    muro = pygame.Rect(x + 17, y + 44, 30, 20)
+                    muro = pygame.Rect(x + 17, y + 22, 30, 20)
 
                     # Aggiunta alla lista
                     muri.append(muro)
@@ -6039,8 +6039,8 @@ while running:
                         # Dimensioni grafiche dell'albero
                         larghezza_muro, altezza_muro = texture_muro.get_size()
 
-                        # Punto di appoggio dell'albero
-                        punto_appoggio_muro = (muro.centerx, muro.bottom)
+                        # Punto di appoggio dell'albero al centro del rombo
+                        punto_appoggio_muro = (muro.centerx, muro.centery)
 
                         # Rettangolo grafico dell'albero
                         rettangolo_muro = crea_rettangolo_grafico(
@@ -6049,7 +6049,7 @@ while running:
                         )
 
                         # Punto di profondità dell'albero
-                        profondita_muro = muro.bottom
+                        profondita_muro = muro.centery
 
                         # Aggiunta dell'albero solo se visibile
                         if rettangolo_muro.colliderect(schermo_visibile):
@@ -6970,7 +6970,7 @@ while running:
                 # Calcolo della posizione del punto di appoggio della statua
                 posizione_suggerimento_statua = converti_coordinate_schermo_effettive(
                     statua.centerx,
-                    statua.bottom,
+                    statua.top - 12,
                     camera_x,
                     camera_y
                 )
@@ -7007,7 +7007,7 @@ while running:
                 # Calcolo della posizione del punto di appoggio della fontana
                 posizione_suggerimento_fontana = converti_coordinate_schermo_effettive(
                     fontana.centerx,
-                    fontana.bottom,
+                    fontana.top - 12,
                     camera_x,
                     camera_y
                 )
