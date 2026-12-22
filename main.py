@@ -6319,8 +6319,10 @@ while running:
         texture_giocatore
     )
 
-    # Punto di appoggio del giocatore
-    profondita_giocatore = giocatore.bottom
+    # Profondità isometrica del giocatore
+    profondita_giocatore = (
+        giocatore.centerx + giocatore.bottom
+    )
 
     # Aggiunta del giocatore
     elementi_disegno.append((
@@ -6379,8 +6381,11 @@ while running:
         if texture not in texture_ambientali:
             continue
 
+        # Calcolo della profondità isometrica dell'elemento
+        profondita_elemento = rettangolo.centerx + rettangolo.bottom
+
         # L'elemento deve trovarsi davanti al giocatore
-        if profondita <= profondita_giocatore:
+        if profondita_elemento <= profondita_giocatore:
             continue
 
         # Recupero del punto di appoggio inferiore dell'elemento
