@@ -6051,12 +6051,23 @@ while running:
     camera_x += (giocatore.centerx - camera_x) * fattore_camera
     camera_y += (giocatore.centery - camera_y) * fattore_camera
 
-    # Rettangolo approssimativo che delimita la parte visibile del mondo
+    # Raggio massimo della visuale nelle coordinate del mondo
+    raggio_visuale = (
+        larghezza_mondo // 4
+        + altezza_mondo // 2
+    )
+
+    # Margine per includere gli elementi che sporgono dalla visuale
+    margine_visuale = 192
+
+    # Area del mondo che può essere visibile dalla telecamera
+    raggio_visuale += margine_visuale
+
     schermo_visibile = pygame.Rect(
-        camera_x - larghezza_mondo,
-        camera_y - altezza_mondo,
-        larghezza_mondo * 2,
-        altezza_mondo * 2
+        camera_x - raggio_visuale,
+        camera_y - raggio_visuale,
+        raggio_visuale * 2,
+        raggio_visuale * 2
     )
 
     # Pulizia trasparente della superficie del mondo
