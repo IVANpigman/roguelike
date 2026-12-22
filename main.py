@@ -6036,15 +6036,15 @@ while running:
 
                         muro = pygame.Rect(x, y, tile_size, tile_size)
 
-                        # Dimensioni grafiche dell'albero
-                        larghezza_muro, altezza_muro = texture_muro.get_size()
+                        # Punto di appoggio della base dell'albero al centro della cella
+                        punto_appoggio_muro = (
+                            muro.centerx,
+                            muro.centery
+                        )
 
-                        # Punto di appoggio dell'albero al centro del rombo
-                        punto_appoggio_muro = (muro.centerx, muro.centery - tile_size // 2)
-
-                        # Rettangolo grafico dell'albero centrato sulla cella
+                        # Rettangolo grafico dell'albero ancorato alla base
                         rettangolo_muro = texture_muro.get_rect(
-                            center=(muro.centerx, muro.centery)
+                            midbottom=punto_appoggio_muro
                         )
 
                         # Punto di profondità dell'albero
@@ -6052,7 +6052,11 @@ while running:
 
                         # Aggiunta dell'albero solo se visibile
                         if rettangolo_muro.colliderect(schermo_visibile):
-                            elementi_disegno.append((profondita_muro, texture_muro, rettangolo_muro))
+                            elementi_disegno.append((
+                                profondita_muro,
+                                texture_muro,
+                                rettangolo_muro
+                            ))
 
         # Aggiunta degli oggetti ambientali
         for coordinate in chunk_attivi:
@@ -6385,7 +6389,6 @@ while running:
 
     # Texture la cui posizione viene identificata dal centro
     texture_con_centro = (
-        texture_muro,
         texture_exp,
         texture_exp_grande,
         texture_calamita,
