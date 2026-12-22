@@ -1125,6 +1125,59 @@ def nemico_nell_area_coltello(
     # Controllo che il nemico sia dentro il settore
     return angolo <= ampiezza / 2
 
+# Funzione per controllare l'area di attacco della katana
+def nemico_nell_area_katana(nemico, direzione, portata, ampiezza):
+
+    # Vettore dal giocatore al nemico
+    direzione_nemico = pygame.Vector2(
+        nemico.centerx - giocatore.centerx,
+        nemico.centery - giocatore.centery
+    )
+
+    # Controllo della distanza
+    distanza = direzione_nemico.length()
+
+    if distanza > portata:
+        return False
+
+    if distanza == 0:
+        return True
+
+    # Calcolo dell'angolo
+    direzione_nemico = direzione_nemico.normalize()
+    prodotto = direzione.dot(direzione_nemico)
+    prodotto = max(-1, min(1, prodotto))
+    angolo = math.acos(prodotto)
+
+    return angolo <= ampiezza / 2
+
+
+# Funzione per controllare l'area di attacco della kusarigama
+def nemico_nell_area_kusarigama(nemico, direzione, portata, ampiezza):
+
+    # Vettore dal giocatore al nemico
+    direzione_nemico = pygame.Vector2(
+        nemico.centerx - giocatore.centerx,
+        nemico.centery - giocatore.centery
+    )
+
+    # Controllo della distanza
+    distanza = direzione_nemico.length()
+
+    if distanza > portata:
+        return False
+
+    if distanza == 0:
+        return True
+
+    # Calcolo dell'angolo
+    direzione_nemico = direzione_nemico.normalize()
+    prodotto = direzione.dot(direzione_nemico)
+    prodotto = max(-1, min(1, prodotto))
+    angolo = math.acos(prodotto)
+
+    return angolo <= ampiezza / 2
+
 # Funzione per creare una sfera di esperienza
 def crea_sfera_exp(nemico, quantita):
 
@@ -2140,6 +2193,9 @@ intervallo_attacco_kusarigama = 0.85
 portata_kusarigama_vicina = 150
 portata_kusarigama_lontana = 350
 ampiezza_kusarigama_lontana = math.radians(18)
+
+# Ampiezza dell'attacco ravvicinato della kusarigama
+ampiezza_attacco_kusarigama = math.radians(55)
 
 # Parametri della balestra
 danno_balestra = 30
