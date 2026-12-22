@@ -6395,15 +6395,10 @@ while running:
             camera_y
         )
 
-        # Rettangolo dell'oggetto nella posizione effettivamente disegnata
-        if texture in texture_con_centro:
-            rettangolo_oggetto_schermo = texture.get_rect(
-                center=(posizione_x, posizione_y)
-            )
-        else:
-            rettangolo_oggetto_schermo = texture.get_rect(
-                midbottom=(posizione_x, posizione_y)
-            )
+        # Rettangolo dell'oggetto ancorato alla base
+        rettangolo_oggetto_schermo = texture.get_rect(
+            midbottom=(posizione_x, posizione_y)
+        )
 
         # Controllo preliminare della sovrapposizione
         if not rettangolo_oggetto_schermo.colliderect(
