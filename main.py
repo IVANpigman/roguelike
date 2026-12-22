@@ -6639,16 +6639,6 @@ while running:
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
 
-        # Controllo degli oggetti ambientali davanti al giocatore
-        oggetto_ambientale = texture in (
-            texture_muro,
-            texture_statua,
-            texture_statua_usata,
-            texture_fontana,
-            texture_fontana_usata,
-            texture_libreria
-        )
-
         # Verifica se l'oggetto copre il giocatore
         oggetto_trasparente = (
             oggetto_ambientale
@@ -6742,20 +6732,15 @@ while running:
             texture_disegno = texture.copy()
             texture_disegno.set_alpha(90)
 
-        # Applicazione della trasparenza agli oggetti davanti al giocatore
-        if oggetto_trasparente:
-            texture_disegno = texture.copy()
-            texture_disegno.set_alpha(110)
-
         # Controllo dell'orientamento
         if orientamenti_disegno.get(id(rettangolo), False):
 
-            # Ribaltamento orizzontale della texture
-            texture_disegno = pygame.transform.flip(
-                texture,
-                True,
-                False
-            )
+        # Ribaltamento orizzontale della texture
+        texture_disegno = pygame.transform.flip(
+            texture_disegno,
+            True,
+            False
+        )
 
         # Disegno della texture
         schermo.blit(
@@ -6959,10 +6944,10 @@ while running:
         if texture == texture_giocatore:
             texture_alta.set_alpha(texture.get_alpha())
 
-        # Applicazione della trasparenza agli oggetti ambientali
-        if oggetto_trasparente:
+        # Trasparenza degli oggetti che coprono il giocatore
+        if id(rettangolo) in oggetti_da_rendere_trasparenti:
             texture_alta = texture_alta.copy()
-            texture_alta.set_alpha(110)
+            texture_alta.set_alpha(90)
 
         # Controllo del tipo di ancoraggio della texture
         if texture in texture_con_centro:
