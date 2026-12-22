@@ -6023,9 +6023,11 @@ while running:
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
 
-    # Posizione centrale della telecamera nel mondo
-    camera_x = giocatore.centerx
-    camera_y = giocatore.centery
+    # Aggiornamento graduale della posizione della telecamera
+    fattore_camera = 1 - math.exp(-velocita_camera * dt)
+
+    camera_x += (giocatore.centerx - camera_x) * fattore_camera
+    camera_y += (giocatore.centery - camera_y) * fattore_camera
 
     # Rettangolo approssimativo che delimita la parte visibile del mondo
     schermo_visibile = pygame.Rect(
