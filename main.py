@@ -6305,6 +6305,28 @@ while running:
         rettangolo_giocatore
     ))
 
+    # Individuazione degli oggetti che coprono il giocatore
+    oggetti_da_rendere_trasparenti = set()
+
+    for profondita, texture, rettangolo in elementi_disegno:
+
+        if texture not in (
+            texture_muro,
+            texture_statua,
+            texture_statua_usata,
+            texture_fontana,
+            texture_fontana_usata,
+            texture_libreria
+        ):
+            continue
+
+        # Controllo della profondità e della vicinanza al giocatore
+        if (
+            profondita > profondita_giocatore
+            and rettangolo.colliderect(rettangolo_giocatore)
+        ):
+            oggetti_da_rendere_trasparenti.add(id(rettangolo))
+
     orientamenti_disegno[id(rettangolo_giocatore)] = verso_sinistra_giocatore
 
     # Aggiunta dei nemici normali
@@ -6714,6 +6736,11 @@ while running:
 
         # Recupero della texture da disegnare
         texture_disegno = texture
+
+        # Trasparenza degli oggetti che coprono il giocatore
+        if id(rettangolo) in oggetti_da_rendere_trasparenti:
+            texture_disegno = texture.copy()
+            texture_disegno.set_alpha(90)
 
         # Applicazione della trasparenza agli oggetti davanti al giocatore
         if oggetto_trasparente:
