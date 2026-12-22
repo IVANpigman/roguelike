@@ -6637,9 +6637,22 @@ while running:
                 )
             )
 
+        # Recupero della texture da disegnare
+        texture_disegno = texture
+
+        # Controllo dell'orientamento
+        if orientamenti_disegno.get(id(rettangolo), False):
+
+            # Ribaltamento orizzontale della texture
+            texture_disegno = pygame.transform.flip(
+                texture,
+                True,
+                False
+            )
+
         # Disegno della texture
         schermo.blit(
-            texture,
+            texture_disegno,
             rettangolo_schermo
         )
 
