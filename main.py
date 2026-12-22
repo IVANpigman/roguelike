@@ -6068,8 +6068,8 @@ while running:
                 else:
                     texture_statua_attuale = texture_statua
 
-                # Punto di appoggio della statua
-                punto_appoggio_statua = (statua.centerx, statua.bottom)
+                # Punto di appoggio della statua al centro del rombo
+                punto_appoggio_statua = (statua.centerx, statua.top - 12)
 
                 # Rettangolo grafico della statua
                 rettangolo_statua = crea_rettangolo_grafico(
@@ -6078,7 +6078,7 @@ while running:
                 )
 
                 # Punto di profondità della statua
-                profondita_statua = statua.bottom
+                profondita_statua = statua.top - 12
 
                 # Aggiunta della statua solo se visibile
                 if rettangolo_statua.colliderect(schermo_visibile):
@@ -6096,8 +6096,8 @@ while running:
                 else:
                     texture_fontana_attuale = texture_fontana
 
-                # Punto di appoggio della fontana
-                punto_appoggio_fontana = (fontana.centerx, fontana.bottom)
+                # Punto di appoggio della fontana al centro del rombo
+                punto_appoggio_fontana = (fontana.centerx, fontana.top - 12)
 
                 # Rettangolo grafico della fontana
                 rettangolo_fontana = crea_rettangolo_grafico(
@@ -6106,7 +6106,7 @@ while running:
                 )
 
                 # Punto di profondità della fontana
-                profondita_fontana = fontana.bottom
+                profondita_fontana = fontana.top - 12
 
                 # Aggiunta della fontana solo se visibile
                 if rettangolo_fontana.colliderect(schermo_visibile):
@@ -6114,8 +6114,8 @@ while running:
 
             for libreria in librerie:
 
-                # Punto di appoggio della libreria
-                punto_appoggio_libreria = (libreria.centerx, libreria.bottom)
+                # Punto di appoggio della libreria al centro del rombo
+                punto_appoggio_libreria = (libreria.centerx, libreria.top - 12)
 
                 # Rettangolo grafico della libreria
                 rettangolo_libreria = crea_rettangolo_grafico(
@@ -6124,7 +6124,7 @@ while running:
                 )
 
                 # Punto di profondità della libreria
-                profondita_libreria = libreria.bottom
+                profondita_libreria = libreria.top - 12
 
                 # Aggiunta della libreria solo se visibile
                 if rettangolo_libreria.colliderect(schermo_visibile):
