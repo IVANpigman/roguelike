@@ -6045,11 +6045,9 @@ while running:
     # Selezione della superficie dedicata al mondo
     schermo = superficie_mondo
 
-    # Aggiornamento graduale della posizione della telecamera
-    fattore_camera = 1 - math.exp(-velocita_camera * dt)
-
-    camera_x += (giocatore.centerx - camera_x) * fattore_camera
-    camera_y += (giocatore.centery - camera_y) * fattore_camera
+    # Aggiornamento immediato della posizione della telecamera
+    camera_x = giocatore.centerx
+    camera_y = giocatore.centery
 
     # Raggio massimo della visuale nelle coordinate del mondo
     raggio_visuale = (
