@@ -432,6 +432,37 @@ for riga in range(righe_hub):
 
             muri_hub.append(muro)
 
+# Collisioni continue invisibili del perimetro dell'hub
+collisioni_perimetro_hub = [
+
+    # Parete superiore
+    pygame.Rect(0, 0, colonne_hub * tile_size, tile_size),
+
+    # Parete inferiore
+    pygame.Rect(
+        0,
+        (righe_hub - 1) * tile_size,
+        colonne_hub * tile_size,
+        tile_size
+    ),
+
+    # Parete sinistra
+    pygame.Rect(
+        0,
+        tile_size,
+        tile_size,
+        (righe_hub - 2) * tile_size
+    ),
+
+    # Parete destra
+    pygame.Rect(
+        (colonne_hub - 1) * tile_size,
+        tile_size,
+        tile_size,
+        (righe_hub - 2) * tile_size
+    )
+]
+
 # Creazione del portale dell'hub
 portale_hub = pygame.Rect(592, 432, 96, 96)
 
@@ -4849,7 +4880,11 @@ while running:
         giocatore.x = round(posizione_giocatore.x)
 
         # Controllo collisioni orizzontali
-        for muro in muri_chunk:
+        for muro in (
+            collisioni_perimetro_hub
+            if zona_corrente == "hub"
+            else muri_chunk
+        ):
             if giocatore.colliderect(muro):
                 if spostamento.x > 0:
                     giocatore.right = muro.left
@@ -4913,7 +4948,11 @@ while running:
         giocatore.y = round(posizione_giocatore.y)
 
         # Controllo collisioni verticali
-        for muro in muri_chunk:
+        for muro in (
+            collisioni_perimetro_hub
+            if zona_corrente == "hub"
+            else muri_chunk
+        ):
             if giocatore.colliderect(muro):
                 if spostamento.y > 0:
                     giocatore.bottom = muro.top
@@ -5980,7 +6019,7 @@ while running:
 
             # Aggiunta del muro agli elementi da disegnare
             elementi_disegno.append((
-                muro.bottom,
+                muro.centery,
                 texture_muro,
                 rettangolo_muro
             ))
