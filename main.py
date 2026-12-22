@@ -5144,9 +5144,9 @@ while running:
                             # Controllo dei nemici raggiunti
                             for nemico in tutti_nemici:
 
-                                if nemico_nell_area_coltello(
+                                if nemico_nell_area_kusarigama(
                                     nemico,
-                                    direzione_attacco_coltello,
+                                    direzione_attacco_kusarigama,
                                     portata_kusarigama_lontana,
                                     ampiezza_kusarigama_lontana
                                 ):
