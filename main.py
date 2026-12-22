@@ -5941,7 +5941,7 @@ while running:
             # Punto di appoggio del muro
             punto_appoggio_muro = (
                 muro.centerx,
-                muro.bottom
+                muro.centery
             )
 
             # Rettangolo grafico del muro
