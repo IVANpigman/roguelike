@@ -6036,10 +6036,10 @@ while running:
 
                         muro = pygame.Rect(x, y, tile_size, tile_size)
 
-                        # Punto di appoggio della base dell'albero al centro della cella
+                        # Punto di appoggio della base dell'albero al centro del rombo isometrico
                         punto_appoggio_muro = (
-                            muro.centerx,
-                            muro.centery
+                            muro.centerx + 64,
+                            muro.centery - 64
                         )
 
                         # Rettangolo grafico dell'albero ancorato alla base
