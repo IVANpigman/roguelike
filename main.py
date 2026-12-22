@@ -80,7 +80,7 @@ texture_giocatore3 = pygame.image.load("assets/images/giocatore3.png").convert_a
 texture_giocatore4 = pygame.image.load("assets/images/giocatore4.png").convert_alpha()
 texture_giocatore5 = pygame.image.load("assets/images/giocatore5.png").convert_alpha()
 texture_pavimento = pygame.image.load("assets/images/pavimento.png").convert_alpha()
-texture_muro = pygame.image.load("assets/images/muro.png").convert_alpha()
+texture_albero = pygame.image.load("assets/images/albero.png").convert_alpha()
 texture_statua = pygame.image.load("assets/images/statua.png").convert_alpha()
 texture_statua_usata = pygame.image.load("assets/images/statua_usata.png").convert_alpha()
 texture_fontana = pygame.image.load("assets/images/fontana.png").convert_alpha()
@@ -115,7 +115,7 @@ texture_originali = {
     "giocatore4": texture_giocatore4,
     "giocatore5": texture_giocatore5,
     "pavimento": texture_pavimento,
-    "muro": texture_muro,
+    "albero": texture_albero,
     "statua": texture_statua,
     "statua_usata": texture_statua_usata,
     "fontana": texture_fontana,
@@ -179,7 +179,7 @@ texture_giocatore3 = pygame.transform.smoothscale(texture_giocatore3, (50, 50))
 texture_giocatore4 = pygame.transform.smoothscale(texture_giocatore4, (50, 50))
 texture_giocatore5 = pygame.transform.smoothscale(texture_giocatore5, (50, 50))
 texture_pavimento = pygame.transform.smoothscale(texture_pavimento, (64, 64))
-texture_muro = pygame.transform.smoothscale(texture_muro, (64, 64))
+texture_albero = pygame.transform.smoothscale(texture_albero, (160, 192))
 texture_statua = pygame.transform.smoothscale(texture_statua, (64, 64))
 texture_statua_usata = pygame.transform.smoothscale(texture_statua_usata, (64, 64))
 texture_fontana = pygame.transform.smoothscale(texture_fontana, (96, 96))
@@ -213,7 +213,7 @@ texture_originali_render = {
     id(texture_giocatore3): "giocatore3",
     id(texture_giocatore4): "giocatore4",
     id(texture_giocatore5): "giocatore5",
-    id(texture_muro): "muro",
+    id(texture_albero): "albero",
     id(texture_statua): "statua",
     id(texture_statua_usata): "statua_usata",
     id(texture_fontana): "fontana",
@@ -406,7 +406,7 @@ for riga in range(righe_hub):
 
     for colonna in range(colonne_hub):
 
-        # Creazione dei muri lungo il perimetro
+        # Creazione dei alberi lungo il perimetro
         if (riga == 0 or riga == righe_hub - 1
             or colonna == 0 or colonna == colonne_hub - 1):
 
@@ -417,8 +417,8 @@ for riga in range(righe_hub):
 
     mappa_hub.append(nuova_riga)
 
-# Creazione dei muri dell'hub
-muri_hub = []
+# Creazione dei alberi dell'hub
+alberi_hub = []
 
 for riga in range(righe_hub):
     for colonna in range(colonne_hub):
@@ -429,13 +429,13 @@ for riga in range(righe_hub):
             y = riga * tile_size
 
             # Creazione della hitbox identica a quella degli alberi
-            muro = pygame.Rect(0, 0, 30, 20)
-            muro.midbottom = (
+            albero = pygame.Rect(0, 0, 30, 20)
+            albero.midbottom = (
                 x + tile_size // 2,
                 y + tile_size // 2
             )
 
-            muri_hub.append(muro)
+            alberi_hub.append(albero)
 
 # Collisioni continue invisibili del perimetro dell'hub
 collisioni_perimetro_hub = [
@@ -487,14 +487,14 @@ dimensione_chunk_pixel = dimensione_chunk * tile_size
 # Chunk generati
 chunk_generati = {}
 
-# Muri già generati
-muri_chunk_cache = {}
+# alberi già generati
+alberi_chunk_cache = {}
 
 # Oggetti ambientali dei chunk
 oggetti_chunk = {}
 
-# Probabilità di generazione dei muri
-probabilita_muri = 0.05
+# Probabilità di generazione dei alberi
+probabilita_alberi = 0.05
 
 # Seed casuale della partita
 seme_partita = random.randrange(0, 2**32)
@@ -525,10 +525,10 @@ def genera_chunk(chunk_x, chunk_y):
             y = chunk_y * dimensione_chunk_pixel + riga * tile_size
 
             # Creazione del rettangolo del tile
-            muro = pygame.Rect(x, y, tile_size, tile_size)
+            albero = pygame.Rect(x, y, tile_size, tile_size)
 
-            # Controllo dei muri vicini
-            muro_vicino = False
+            # Controllo dei alberi vicini
+            albero_vicino = False
 
             # Controllo delle caselle circostanti
             for riga_vicina in range(max(0, riga - 1), min(dimensione_chunk, riga + 2)):
@@ -537,16 +537,16 @@ def genera_chunk(chunk_x, chunk_y):
                     # Controllo delle caselle già generate
                     if riga_vicina < riga:
                         if chunk[riga_vicina][colonna_vicina] == 1:
-                            muro_vicino = True
+                            albero_vicino = True
 
                     elif riga_vicina == riga and colonna_vicina < colonna:
                         if nuova_riga[colonna_vicina] == 1:
-                            muro_vicino = True
+                            albero_vicino = True
 
-            # Generazione del muro
-            if (generatore.random() < probabilita_muri
-                and not muro.inflate(64, 64).colliderect(posizione_iniziale)
-                and not muro_vicino
+            # Generazione del albero
+            if (generatore.random() < probabilita_alberi
+                and not albero.inflate(64, 64).colliderect(posizione_iniziale)
+                and not albero_vicino
                 and riga > 0 and riga < dimensione_chunk - 1
                 and colonna > 0 and colonna < dimensione_chunk - 1):
 
@@ -659,14 +659,14 @@ def ottieni_chunk(chunk_x, chunk_y):
     # Restituzione del chunk
     return chunk_generati[coordinate]
 
-# Funzione per ottenere i muri di un chunk
-def ottieni_muri_chunk(chunk_x, chunk_y):
+# Funzione per ottenere i alberi di un chunk
+def ottieni_alberi_chunk(chunk_x, chunk_y):
 
     # Coordinate del chunk
     coordinate = (chunk_x, chunk_y)
 
-    # Controllo se i muri sono già stati generati
-    if coordinate not in muri_chunk_cache:
+    # Controllo se i alberi sono già stati generati
+    if coordinate not in alberi_chunk_cache:
 
         # Recupero del chunk
         chunk = ottieni_chunk(chunk_x, chunk_y)
@@ -675,7 +675,7 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
         statue, fontane, librerie = oggetti_chunk[coordinate]
 
         # Lista delle collisioni degli alberi
-        muri = []
+        alberi = []
 
         # Conteggio degli alberi originariamente generati
         numero_alberi = sum(
@@ -720,8 +720,8 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
                 if (
                     not spazio.colliderect(posizione_iniziale)
                     and not any(
-                        spazio.colliderect(muro)
-                        for muro in muri
+                        spazio.colliderect(albero)
+                        for albero in alberi
                     )
                     and not any(
                         spazio.colliderect(obj.inflate(64, 64))
@@ -729,14 +729,14 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
                     )
                 ):
 
-                    muri.append(albero)
+                    alberi.append(albero)
                     break
 
         # Salvataggio degli alberi generati
-        muri_chunk_cache[coordinate] = muri
+        alberi_chunk_cache[coordinate] = alberi
 
     # Restituzione delle hitbox degli alberi
-    return muri_chunk_cache[coordinate]
+    return alberi_chunk_cache[coordinate]
 
 # Funzione per controllare se il giocatore si trova nell'area di attacco
 def giocatore_nell_area_attacco(nemico, direzione):
@@ -1592,7 +1592,7 @@ def genera_nemico():
     nemico = pygame.Rect(round(x), round(y), 30, 20)
 
     # Controllo degli ostacoli presenti nel dungeon
-    ostacoli = muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+    ostacoli = alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
 
     # Creazione di un margine di sicurezza intorno al nemico
     spazio_nemico = nemico.inflate(20, 20)
@@ -1624,7 +1624,7 @@ def genera_nemico_speciale(lista_nemici, larghezza, altezza):
 
     nemico = pygame.Rect(round(x), round(y), larghezza, altezza)
 
-    ostacoli = muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+    ostacoli = alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
     spazio_nemico = nemico.inflate(20, 20)
 
     if any(spazio_nemico.colliderect(ostacolo) for ostacolo in ostacoli):
@@ -1665,7 +1665,7 @@ def genera_nemico_ranged():
     nemico = pygame.Rect(round(x), round(y), 30, 20)
 
     # Controllo degli ostacoli presenti nel dungeon
-    ostacoli = muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+    ostacoli = alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
 
     # Creazione di un margine di sicurezza intorno al nemico
     spazio_nemico = nemico.inflate(20, 20)
@@ -1772,7 +1772,7 @@ def muovi_nemici_speciali(dt):
 
         # Ostacoli che i nemici speciali non possono attraversare
         ostacoli_nemici = (
-            muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+            alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
             + [giocatore] + nemici + nemici_ranged
         )
 
@@ -2040,8 +2040,8 @@ def disegna_area_kusarigama(
 # Generazione del chunk iniziale
 ottieni_chunk(0, 0)
 
-# Muri dei chunk
-muri_chunk = []
+# alberi dei chunk
+alberi_chunk = []
 
 # Oggetti ambientali dei chunk
 statue_chunk = []
@@ -2072,8 +2072,8 @@ def aggiorna_chunk():
             # Aggiunta alla lista dei chunk attivi
             chunk_attivi.append((chunk_x, chunk_y))
 
-    # Aggiornamento della lista dei muri
-    muri_chunk.clear()
+    # Aggiornamento della lista dei alberi
+    alberi_chunk.clear()
 
     # Aggiornamento degli oggetti ambientali
     statue_chunk.clear()
@@ -2087,9 +2087,9 @@ def aggiorna_chunk():
         fontane_chunk.extend(fontane)
         librerie_chunk.extend(librerie)
 
-    # Aggiornamento dei muri dei chunk attivi
+    # Aggiornamento dei alberi dei chunk attivi
     for chunk_x, chunk_y in chunk_attivi:
-        muri_chunk.extend(ottieni_muri_chunk(chunk_x, chunk_y))
+        alberi_chunk.extend(ottieni_alberi_chunk(chunk_x, chunk_y))
 
 # Aggiornamento dell'orientamento di un nemico
 def aggiorna_orientamento_nemico(nemico):
@@ -3660,12 +3660,12 @@ def genera_nuovo_dungeon():
 
     # Cancellazione dei chunk precedenti
     chunk_generati.clear()
-    muri_chunk_cache.clear()
+    alberi_chunk_cache.clear()
     oggetti_chunk.clear()
 
     # Cancellazione delle liste dei chunk attivi
     chunk_attivi.clear()
-    muri_chunk.clear()
+    alberi_chunk.clear()
     statue_chunk.clear()
     fontane_chunk.clear()
     librerie_chunk.clear()
@@ -4638,9 +4638,9 @@ while running:
 
         else:
 
-            # Utilizzo dei muri dell'hub
-            muri_chunk.clear()
-            muri_chunk.extend(muri_hub)
+            # Utilizzo dei alberi dell'hub
+            alberi_chunk.clear()
+            alberi_chunk.extend(alberi_hub)
 
             # Nessun oggetto ambientale nell'hub per ora
             statue_chunk.clear()
@@ -4927,16 +4927,16 @@ while running:
         giocatore.x = round(posizione_giocatore.x)
 
         # Controllo collisioni orizzontali
-        for muro in (
+        for albero in (
             collisioni_perimetro_hub
             if zona_corrente == "hub"
-            else muri_chunk
+            else alberi_chunk
         ):
-            if giocatore.colliderect(muro):
+            if giocatore.colliderect(albero):
                 if spostamento.x > 0:
-                    giocatore.right = muro.left
+                    giocatore.right = albero.left
                 elif spostamento.x < 0:
-                    giocatore.left = muro.right
+                    giocatore.left = albero.right
 
                 posizione_giocatore.x = giocatore.x
 
@@ -4995,16 +4995,16 @@ while running:
         giocatore.y = round(posizione_giocatore.y)
 
         # Controllo collisioni verticali
-        for muro in (
+        for albero in (
             collisioni_perimetro_hub
             if zona_corrente == "hub"
-            else muri_chunk
+            else alberi_chunk
         ):
-            if giocatore.colliderect(muro):
+            if giocatore.colliderect(albero):
                 if spostamento.y > 0:
-                    giocatore.bottom = muro.top
+                    giocatore.bottom = albero.top
                 elif spostamento.y < 0:
-                    giocatore.top = muro.bottom
+                    giocatore.top = albero.bottom
 
                 posizione_giocatore.y = giocatore.y
 
@@ -5457,7 +5457,7 @@ while running:
 
                 # Ostacoli che i nemici non possono attraversare
                 ostacoli_nemici = (
-                    muri_chunk + statue_chunk + fontane_chunk + librerie_chunk + [giocatore]
+                    alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk + [giocatore]
                 )
 
                 # Aggiunta degli altri nemici agli ostacoli
@@ -5588,7 +5588,7 @@ while running:
 
                 # Ostacoli che i nemici ranged non possono attraversare
                 ostacoli_ranged = (
-                    muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+                    alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
                     + [giocatore] + nemici
                 )
 
@@ -5738,9 +5738,9 @@ while running:
                 12
             )
 
-            # Controllo della collisione con muri e oggetti
+            # Controllo della collisione con alberi e oggetti
             ostacoli_proiettili = (
-                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+                alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
             )
 
             if any(
@@ -5822,9 +5822,9 @@ while running:
                 12
             )
 
-            # Controllo della collisione con muri e oggetti
+            # Controllo della collisione con alberi e oggetti
             ostacoli_proiettili = (
-                muri_chunk + statue_chunk + fontane_chunk + librerie_chunk
+                alberi_chunk + statue_chunk + fontane_chunk + librerie_chunk
             )
 
             if any(
@@ -6054,26 +6054,26 @@ while running:
     # Disegno della zona attuale
     if zona_corrente == "hub":
 
-        # Aggiunta dei muri dell'hub
-        for muro in muri_hub:
+        # Aggiunta dei alberi dell'hub
+        for albero in alberi_hub:
 
-            # Punto di appoggio del muro sulla base della hitbox
-            punto_appoggio_muro = (
-                muro.centerx,
-                muro.bottom
+            # Punto di appoggio del albero sulla base della hitbox
+            punto_appoggio_albero = (
+                albero.centerx,
+                albero.bottom
             )
 
-            # Rettangolo grafico del muro
-            rettangolo_muro = crea_rettangolo_grafico(
-                punto_appoggio_muro,
-                texture_muro
+            # Rettangolo grafico del albero
+            rettangolo_albero = crea_rettangolo_grafico(
+                punto_appoggio_albero,
+                texture_albero
             )
 
-            # Aggiunta del muro agli elementi da disegnare
+            # Aggiunta del albero agli elementi da disegnare
             elementi_disegno.append((
-                muro.bottom,
-                texture_muro,
-                rettangolo_muro
+                albero.bottom,
+                texture_albero,
+                rettangolo_albero
             ))
 
         # Punto di appoggio del portale
@@ -6144,7 +6144,7 @@ while running:
         for chunk_x, chunk_y in chunk_attivi:
 
             # Recupero delle hitbox degli alberi
-            alberi_chunk = ottieni_muri_chunk(chunk_x, chunk_y)
+            alberi_chunk = ottieni_alberi_chunk(chunk_x, chunk_y)
 
             for albero in alberi_chunk:
 
@@ -6155,7 +6155,7 @@ while running:
                 )
 
                 # Rettangolo grafico dell'albero
-                rettangolo_albero = texture_muro.get_rect(
+                rettangolo_albero = texture_albero.get_rect(
                     midbottom=punto_appoggio_albero
                 )
 
@@ -6166,7 +6166,7 @@ while running:
                 if rettangolo_albero.colliderect(schermo_visibile):
                     elementi_disegno.append((
                         profondita_albero,
-                        texture_muro,
+                        texture_albero,
                         rettangolo_albero
                     ))
 
@@ -6317,7 +6317,7 @@ while running:
 
     # Texture degli elementi ambientali che possono coprire il giocatore
     texture_ambientali = (
-        texture_muro,
+        texture_albero,
         texture_statua,
         texture_statua_usata,
         texture_fontana,
