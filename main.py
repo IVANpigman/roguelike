@@ -6639,14 +6639,6 @@ while running:
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
 
-        # Verifica se l'oggetto copre il giocatore
-        oggetto_trasparente = (
-            oggetto_ambientale
-            and rettangolo.centerx + rettangolo.bottom
-            > giocatore.centerx + giocatore.bottom
-            and rettangolo.colliderect(rettangolo_giocatore)
-        )
-
         # Individuazione dell'ombra
         if texture == texture_giocatore:
 
@@ -6735,12 +6727,12 @@ while running:
         # Controllo dell'orientamento
         if orientamenti_disegno.get(id(rettangolo), False):
 
-        # Ribaltamento orizzontale della texture
-        texture_disegno = pygame.transform.flip(
-            texture_disegno,
-            True,
-            False
-        )
+            # Ribaltamento orizzontale della texture
+            texture_disegno = pygame.transform.flip(
+                texture_disegno,
+                True,
+                False
+            )
 
         # Disegno della texture
         schermo.blit(
