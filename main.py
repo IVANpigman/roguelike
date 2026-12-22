@@ -6401,6 +6401,21 @@ while running:
             # Orientamento verso il giocatore
             orientamenti_disegno[id(rect_grafico)] = aggiorna_orientamento_nemico(nemico)
 
+    # Identificativi di tutti i nemici ancora presenti
+    identificativi_nemici_attivi = (
+        {id(nemico) for nemico in nemici}
+        | {id(nemico) for nemico in nemici_ranged}
+        | {id(nemico) for nemico in miniboss1}
+        | {id(nemico) for nemico in miniboss2}
+        | {id(nemico) for nemico in boss}
+    )
+
+    # Rimozione degli orientamenti dei nemici eliminati
+    for identificativo in list(orientamenti_nemici):
+
+        if identificativo not in identificativi_nemici_attivi:
+            orientamenti_nemici.pop(identificativo)
+
     # Aggiunta delle sfere di esperienza agli elementi da disegnare
     if zona_corrente == "dungeon":
 
