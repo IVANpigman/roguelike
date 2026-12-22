@@ -2091,6 +2091,26 @@ def aggiorna_chunk():
     for chunk_x, chunk_y in chunk_attivi:
         muri_chunk.extend(ottieni_muri_chunk(chunk_x, chunk_y))
 
+# Aggiornamento dell'orientamento di un nemico
+def aggiorna_orientamento_nemico(nemico):
+
+    identificativo = id(nemico)
+
+    differenza = (
+        (giocatore.centerx - nemico.centerx)
+        - (giocatore.centery - nemico.centery)
+    )
+
+    # Aggiornamento solo quando il nemico cambia effettivamente lato
+    if differenza < 0:
+        orientamenti_nemici[identificativo] = True
+
+    elif differenza > 0:
+        orientamenti_nemici[identificativo] = False
+
+    # Mantenimento dell'ultimo orientamento
+    return orientamenti_nemici.get(identificativo, False)
+
 # Area attualmente esplorata
 zona_corrente = "hub"
 
@@ -2102,6 +2122,9 @@ velocita = 300
 # Orientamento del giocatore
 # False = destra, True = sinistra
 verso_sinistra_giocatore = False
+
+# Ultimo orientamento valido dei nemici
+orientamenti_nemici = {}
 
 # Velocità originale del giocatore
 velocita_base = velocita
@@ -6300,10 +6323,7 @@ while running:
             ))
 
             # Orientamento verso il giocatore
-            orientamenti_disegno[id(rettangolo_nemico)] = (
-                (giocatore.centerx - nemico.centerx)
-                - (giocatore.centery - nemico.centery) < 0
-            )
+            orientamenti_disegno[id(rettangolo_nemico)] = aggiorna_orientamento_nemico(nemico)
 
     # Aggiunta dei nemici ranged
     for nemico in nemici_ranged:
@@ -6324,10 +6344,7 @@ while running:
             ))
 
             # Orientamento verso il giocatore
-            orientamenti_disegno[id(rettangolo_ranged)] = (
-                (giocatore.centerx - nemico.centerx)
-                - (giocatore.centery - nemico.centery) < 0
-            )
+            orientamenti_disegno[id(rettangolo_ranged)] = aggiorna_orientamento_nemico(nemico)
 
     # Aggiunta dei miniboss e del boss
     for nemico in miniboss1:
@@ -6346,10 +6363,7 @@ while running:
             ))
 
             # Orientamento verso il giocatore
-            orientamenti_disegno[id(rect_grafico)] = (
-                (giocatore.centerx - nemico.centerx)
-                - (giocatore.centery - nemico.centery) < 0
-            )
+            orientamenti_disegno[id(rect_grafico)] = aggiorna_orientamento_nemico(nemico)
 
     for nemico in miniboss2:
 
@@ -6367,10 +6381,7 @@ while running:
             ))
 
             # Orientamento verso il giocatore
-            orientamenti_disegno[id(rect_grafico)] = (
-                (giocatore.centerx - nemico.centerx)
-                - (giocatore.centery - nemico.centery) < 0
-            )
+            orientamenti_disegno[id(rect_grafico)] = aggiorna_orientamento_nemico(nemico)
 
     for nemico in boss:
 
@@ -6388,10 +6399,7 @@ while running:
             ))
 
             # Orientamento verso il giocatore
-            orientamenti_disegno[id(rect_grafico)] = (
-                (giocatore.centerx - nemico.centerx)
-                - (giocatore.centery - nemico.centery) < 0
-            )
+            orientamenti_disegno[id(rect_grafico)] = aggiorna_orientamento_nemico(nemico)
 
     # Aggiunta delle sfere di esperienza agli elementi da disegnare
     if zona_corrente == "dungeon":
