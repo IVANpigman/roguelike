@@ -540,7 +540,7 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
     probabilita_fontana = 0.01
     probabilita_libreria = 0.01
 
-    # Lista dei muri del chunk
+    # Lista delle collisioni dei muri
     muri = []
 
     # Individuazione dei muri
@@ -554,62 +554,79 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
 
                 muri.append(pygame.Rect(x, y, tile_size, tile_size))
 
-    # Generazione degli oggetti
-    for riga in range(1, dimensione_chunk - 1):
-        for colonna in range(1, dimensione_chunk - 1):
+    # Numero di tentativi indipendenti dalla posizione dei tile
+    numero_tentativi = (dimensione_chunk - 2) ** 2
 
-            # Coordinate nel mondo
-            x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
-            y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+    # Coordinate iniziali del chunk
+    origine_x = chunk_x * dimensione_chunk_pixel
+    origine_y = chunk_y * dimensione_chunk_pixel
 
-            # Controllo se il tile è libero
-            if chunk[riga][colonna] == 0:
+    # Generazione casuale degli oggetti
+    for _ in range(numero_tentativi):
 
-                oggetto = None
-                destinazione = None
+        # Posizione casuale all'interno del chunk
+        x = generatore.randint(
+            origine_x + tile_size * 2,
+            origine_x + dimensione_chunk_pixel - tile_size * 2
+        )
 
-                # Estrazione casuale per scegliere l'oggetto
-                estrazione = generatore.random()
+        y = generatore.randint(
+            origine_y + tile_size * 2,
+            origine_y + dimensione_chunk_pixel - tile_size * 2
+        )
 
-                # Probabilità di generare una statua
-                if estrazione < probabilita_statua:
-                    oggetto = pygame.Rect(x + 17, y + 22, 30, 20)
-                    destinazione = statue
+        # Individuazione del tile sotto la posizione scelta
+        colonna = int((x - origine_x) // tile_size)
+        riga = int((y - origine_y) // tile_size)
 
-                # Probabilità di generare una fontana
-                elif estrazione < probabilita_statua + probabilita_fontana:
-                    oggetto = pygame.Rect(x + 33, y + 54, 30, 20)
-                    destinazione = fontane
+        # Gli oggetti possono apparire soltanto sul terreno libero
+        if chunk[riga][colonna] != 0:
+            continue
 
-                # Probabilità di generare una libreria
-                elif estrazione < probabilita_statua + probabilita_fontana + probabilita_libreria:
-                    oggetto = pygame.Rect(x + 17, y + 22, 30, 20)
-                    destinazione = librerie
+        # Estrazione casuale del tipo di oggetto
+        estrazione = generatore.random()
 
-                # Controllo dello spazio disponibile
-                if oggetto is not None:
+        if estrazione < probabilita_statua:
+            destinazione = statue
+            dimensione_spazio = 64
 
-                    # Creazione di un margine di sicurezza
-                    if destinazione == statue:
-                        spazio = pygame.Rect(x, y, 64, 64).inflate(32, 32)
+        elif estrazione < probabilita_statua + probabilita_fontana:
+            destinazione = fontane
+            dimensione_spazio = 96
 
-                    elif destinazione == fontane:
-                        spazio = pygame.Rect(x, y, 96, 96).inflate(32, 32)
+        elif estrazione < probabilita_statua + probabilita_fontana + probabilita_libreria:
+            destinazione = librerie
+            dimensione_spazio = 64
 
-                    elif destinazione == librerie:
-                        spazio = pygame.Rect(x, y, 64, 64).inflate(32, 32)
+        else:
+            continue
 
-                    # Controllo della distanza da muri e altri oggetti
-                    if (
-                        not any(spazio.colliderect(muro) for muro in muri)
-                        and not any(
-                            spazio.colliderect(obj.inflate(32, 32))
-                            for obj in statue + fontane + librerie
-                        )
-                        and not spazio.colliderect(posizione_iniziale)
-                    ):
+        # Creazione della hitbox nella posizione casuale
+        oggetto = pygame.Rect(0, 0, 30, 20)
+        oggetto.center = (x, y)
 
-                        destinazione.append(oggetto)
+        # Creazione dello spazio di sicurezza
+        spazio = pygame.Rect(
+            0,
+            0,
+            dimensione_spazio,
+            dimensione_spazio
+        )
+
+        spazio.center = (x, y)
+        spazio.inflate_ip(32, 32)
+
+        # Controllo della distanza da muri e altri oggetti
+        if (
+            not any(spazio.colliderect(muro) for muro in muri)
+            and not any(
+                spazio.colliderect(obj.inflate(64, 64))
+                for obj in statue + fontane + librerie
+            )
+            and not spazio.colliderect(posizione_iniziale)
+        ):
+
+            destinazione.append(oggetto)
 
     # Restituzione degli oggetti generati
     return statue, fontane, librerie
@@ -648,30 +665,75 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
         # Recupero del chunk
         chunk = ottieni_chunk(chunk_x, chunk_y)
 
-        # Lista dei muri
+        # Recupero degli oggetti ambientali
+        statue, fontane, librerie = oggetti_chunk[coordinate]
+
+        # Lista delle collisioni degli alberi
         muri = []
 
-        # Controllo dei tile
-        for riga in range(dimensione_chunk):
-            for colonna in range(dimensione_chunk):
+        # Conteggio dei muri originariamente generati
+        numero_alberi = sum(
+            riga.count(1)
+            for riga in chunk
+        )
 
-                # Se il tile è un muro
-                if chunk[riga][colonna] == 1:
+        # Generatore casuale degli alberi
+        seme = seme_partita ^ (chunk_x * 73856093) ^ (chunk_y * 19349663) ^ 2
+        generatore = random.Random(seme)
 
-                    # Coordinate nel mondo
-                    x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
-                    y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+        # Coordinate iniziali del chunk
+        origine_x = chunk_x * dimensione_chunk_pixel
+        origine_y = chunk_y * dimensione_chunk_pixel
 
-                    # Creazione della collisione alla base dell'albero
-                    muro = pygame.Rect(x + 17, y + 22, 30, 20)
+        # Generazione degli alberi in posizioni indipendenti
+        for _ in range(numero_alberi):
 
-                    # Aggiunta alla lista
-                    muri.append(muro)
+            # Ricerca di una posizione libera
+            for tentativo in range(200):
 
-        # Salvataggio dei muri generati
+                # Posizione casuale all'interno del chunk
+                x = generatore.randint(
+                    origine_x + tile_size * 2,
+                    origine_x + dimensione_chunk_pixel - tile_size * 2
+                )
+
+                y = generatore.randint(
+                    origine_y + tile_size * 2,
+                    origine_y + dimensione_chunk_pixel - tile_size * 2
+                )
+
+                # Individuazione del tile sotto la posizione scelta
+                colonna = int((x - origine_x) // tile_size)
+                riga = int((y - origine_y) // tile_size)
+
+                # Gli alberi possono apparire soltanto sul terreno libero
+                if chunk[riga][colonna] != 0:
+                    continue
+
+                # Creazione della hitbox dell'albero
+                albero = pygame.Rect(0, 0, 30, 20)
+                albero.center = (x, y)
+
+                # Spazio di sicurezza dell'albero
+                spazio = pygame.Rect(0, 0, 80, 80)
+                spazio.center = (x, y)
+
+                # Controllo della distanza da altri alberi e oggetti
+                if (
+                    not any(spazio.colliderect(muro) for muro in muri)
+                    and not any(
+                        spazio.colliderect(obj.inflate(64, 64))
+                        for obj in statue + fontane + librerie
+                    )
+                ):
+
+                    muri.append(albero)
+                    break
+
+        # Salvataggio degli alberi generati
         muri_chunk_cache[coordinate] = muri
 
-    # Restituzione dei muri
+    # Restituzione delle hitbox degli alberi
     return muri_chunk_cache[coordinate]
 
 # Funzione per controllare se il giocatore si trova nell'area di attacco
@@ -6021,42 +6083,35 @@ while running:
 
     else:
 
-        # Aggiunta dei muri del dungeon
+        # Aggiunta degli alberi del dungeon
         for chunk_x, chunk_y in chunk_attivi:
 
-            chunk = chunk_generati[(chunk_x, chunk_y)]
+            # Recupero delle hitbox degli alberi
+            alberi_chunk = ottieni_muri_chunk(chunk_x, chunk_y)
 
-            for riga in range(dimensione_chunk):
-                for colonna in range(dimensione_chunk):
+            for albero in alberi_chunk:
 
-                    if chunk[riga][colonna] == 1:
+                # Punto di appoggio dell'albero al centro della hitbox
+                punto_appoggio_albero = (
+                    albero.centerx,
+                    albero.centery
+                )
 
-                        x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
-                        y = chunk_y * dimensione_chunk_pixel + riga * tile_size
+                # Rettangolo grafico dell'albero
+                rettangolo_albero = texture_muro.get_rect(
+                    midbottom=punto_appoggio_albero
+                )
 
-                        muro = pygame.Rect(x, y, tile_size, tile_size)
+                # Profondità dell'albero
+                profondita_albero = albero.centery
 
-                        # Punto di appoggio della base dell'albero al centro del rombo isometrico
-                        punto_appoggio_muro = (
-                            muro.centerx + 64,
-                            muro.centery - 64
-                        )
-
-                        # Rettangolo grafico dell'albero ancorato alla base
-                        rettangolo_muro = texture_muro.get_rect(
-                            midbottom=punto_appoggio_muro
-                        )
-
-                        # Punto di profondità dell'albero
-                        profondita_muro = muro.centery
-
-                        # Aggiunta dell'albero solo se visibile
-                        if rettangolo_muro.colliderect(schermo_visibile):
-                            elementi_disegno.append((
-                                profondita_muro,
-                                texture_muro,
-                                rettangolo_muro
-                            ))
+                # Aggiunta dell'albero solo se visibile
+                if rettangolo_albero.colliderect(schermo_visibile):
+                    elementi_disegno.append((
+                        profondita_albero,
+                        texture_muro,
+                        rettangolo_albero
+                    ))
 
         # Aggiunta degli oggetti ambientali
         for coordinate in chunk_attivi:
