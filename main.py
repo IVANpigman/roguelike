@@ -5056,8 +5056,8 @@ while running:
                         tempo_animazione_coltello = durata_animazione_coltello
 
                         # Memorizzazione dei parametri dell'attacco
-                        portata_animazione_melee = portata_coltello
-                        ampiezza_animazione_melee = ampiezza_attacco_coltello
+                        portata_animazione_coltello = portata_coltello
+                        ampiezza_animazione_coltello = ampiezza_attacco_coltello
 
                         # Riproduzione del suono del coltello
                         riproduci_effetto("coltello_arma1")
