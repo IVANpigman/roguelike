@@ -6322,17 +6322,24 @@ while running:
         texture_pc
     )
 
+    # Zona del personaggio utilizzata per rilevare l'occlusione
+    zona_occlusione_giocatore = pygame.Rect(
+        rettangolo_giocatore.centerx - rettangolo_giocatore.width * 0.4,
+        rettangolo_giocatore.bottom - rettangolo_giocatore.height * 0.55,
+        rettangolo_giocatore.width * 0.8,
+        rettangolo_giocatore.height * 0.55
+    )
+
     for profondita, texture, rettangolo in elementi_disegno:
 
         # Consideriamo soltanto gli elementi ambientali
         if texture not in texture_ambientali:
             continue
 
-        # L'oggetto deve essere davanti al giocatore
-        # e coprire effettivamente la parte centrale del suo sprite
+        # L'oggetto deve coprire la zona inferiore del giocatore
         if (
             profondita > profondita_giocatore
-            and rettangolo.collidepoint(rettangolo_giocatore.center)
+            and rettangolo.colliderect(zona_occlusione_giocatore)
         ):
             oggetti_da_rendere_trasparenti.add(id(rettangolo))
 
