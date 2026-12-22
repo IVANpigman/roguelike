@@ -6383,13 +6383,9 @@ while running:
         if profondita <= profondita_giocatore:
             continue
 
-        # Recupero del punto di appoggio dell'elemento
-        if texture in texture_con_centro:
-            punto_x = rettangolo.centerx
-            punto_y = rettangolo.centery
-        else:
-            punto_x = rettangolo.centerx
-            punto_y = rettangolo.bottom
+        # Recupero del punto di appoggio inferiore dell'elemento
+        punto_x = rettangolo.centerx
+        punto_y = rettangolo.bottom
 
         # Conversione del punto di appoggio in coordinate isometriche
         posizione_x, posizione_y = converti_coordinate_schermo(
