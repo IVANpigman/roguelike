@@ -206,6 +206,23 @@ texture_pozione = pygame.transform.smoothscale(texture_pozione, (32, 32))
 texture_bacheca = pygame.transform.smoothscale(texture_bacheca, (96, 96))
 texture_pc = pygame.transform.smoothscale(texture_pc, (96, 96))
 
+# Maschere dei pixel visibili delle texture ambientali
+maschere_texture_ambientali = {
+    id(texture): pygame.mask.from_surface(texture, threshold=0)
+    for texture in (
+        texture_albero,
+        texture_statua,
+        texture_statua_usata,
+        texture_fontana,
+        texture_fontana_usata,
+        texture_libreria,
+        texture_portale,
+        texture_cassa,
+        texture_bacheca,
+        texture_pc
+    )
+}
+
 # Associazione tra texture ridimensionate e texture originali
 texture_originali_render = {
     id(texture_giocatore): "giocatore",
@@ -6337,18 +6354,40 @@ while running:
         rettangolo_giocatore.height * 0.55
     )
 
+    # Maschera della zona inferiore del giocatore
+    maschera_giocatore = pygame.mask.Mask(
+        zona_occlusione_giocatore.size,
+        fill=True
+    )
+
     for profondita, texture, rettangolo in elementi_disegno:
 
         # Consideriamo soltanto gli elementi ambientali
         if texture not in texture_ambientali:
             continue
 
-        # L'oggetto deve coprire la zona inferiore del giocatore
+        # Controllo preliminare della profondità e dei rettangoli
         if (
             profondita > profondita_giocatore
             and rettangolo.colliderect(zona_occlusione_giocatore)
         ):
-            oggetti_da_rendere_trasparenti.add(id(rettangolo))
+
+            # Recupero della maschera dei pixel visibili
+            maschera_oggetto = maschere_texture_ambientali[id(texture)]
+
+            # Posizione della zona del giocatore rispetto alla texture
+            offset_maschera = (
+                zona_occlusione_giocatore.left - rettangolo.left,
+                zona_occlusione_giocatore.top - rettangolo.top
+            )
+
+            # Controllo della sovrapposizione dei pixel effettivamente visibili
+            if maschera_oggetto.overlap(
+                maschera_giocatore,
+                offset_maschera
+            ) is not None:
+
+                oggetti_da_rendere_trasparenti.add(id(rettangolo))
 
     # Aggiunta dei nemici normali
     for nemico in nemici:
