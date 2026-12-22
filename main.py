@@ -2099,6 +2099,10 @@ posizione_giocatore = pygame.Vector2(385, 305)
 giocatore = pygame.Rect(385, 305, 30, 20)
 velocita = 300
 
+# Orientamento del giocatore
+# False = destra, True = sinistra
+verso_sinistra_giocatore = False
+
 # Velocità originale del giocatore
 velocita_base = velocita
 
@@ -4521,6 +4525,13 @@ while running:
         if movimento.length() > 0:
             movimento = movimento.normalize()
 
+            # Aggiornamento dell'orientamento del giocatore
+            if movimento.x < 0:
+                verso_sinistra_giocatore = True
+
+            elif movimento.x > 0:
+                verso_sinistra_giocatore = False
+
         # Conversione della direzione in coordinate del mondo
         movimento_mondo = pygame.Vector2(
             movimento.x * 0.5 + movimento.y,
@@ -6004,6 +6015,9 @@ while running:
     # Lista degli elementi da disegnare
     elementi_disegno = []
 
+    # Orientamento degli elementi che devono essere ribaltati
+    orientamenti_disegno = {}
+
     # Disegno della zona attuale
     if zona_corrente == "hub":
 
@@ -6259,7 +6273,13 @@ while running:
     profondita_giocatore = giocatore.bottom
 
     # Aggiunta del giocatore
-    elementi_disegno.append((profondita_giocatore, texture_giocatore, rettangolo_giocatore))
+    elementi_disegno.append((
+        profondita_giocatore,
+        texture_giocatore,
+        rettangolo_giocatore
+    ))
+
+    orientamenti_disegno[id(rettangolo_giocatore)] = verso_sinistra_giocatore
 
     # Aggiunta dei nemici normali
     for nemico in nemici:
