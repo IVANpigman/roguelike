@@ -6305,29 +6305,36 @@ while running:
         rettangolo_giocatore
     ))
 
-    # Individuazione degli oggetti che coprono il giocatore
+    # Individuazione degli oggetti che coprono realmente il giocatore
     oggetti_da_rendere_trasparenti = set()
+
+    # Texture degli elementi ambientali che possono coprire il giocatore
+    texture_ambientali = (
+        texture_muro,
+        texture_statua,
+        texture_statua_usata,
+        texture_fontana,
+        texture_fontana_usata,
+        texture_libreria,
+        texture_portale,
+        texture_cassa,
+        texture_bacheca,
+        texture_pc
+    )
 
     for profondita, texture, rettangolo in elementi_disegno:
 
-        if texture not in (
-            texture_muro,
-            texture_statua,
-            texture_statua_usata,
-            texture_fontana,
-            texture_fontana_usata,
-            texture_libreria
-        ):
+        # Consideriamo soltanto gli elementi ambientali
+        if texture not in texture_ambientali:
             continue
 
-        # Controllo della profondità e della vicinanza al giocatore
+        # L'oggetto deve essere davanti al giocatore
+        # e coprire effettivamente la parte centrale del suo sprite
         if (
             profondita > profondita_giocatore
-            and rettangolo.colliderect(rettangolo_giocatore)
+            and rettangolo.collidepoint(rettangolo_giocatore.center)
         ):
             oggetti_da_rendere_trasparenti.add(id(rettangolo))
-
-    orientamenti_disegno[id(rettangolo_giocatore)] = verso_sinistra_giocatore
 
     # Aggiunta dei nemici normali
     for nemico in nemici:
