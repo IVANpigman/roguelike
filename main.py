@@ -6040,7 +6040,7 @@ while running:
                         larghezza_muro, altezza_muro = texture_muro.get_size()
 
                         # Punto di appoggio dell'albero al centro del rombo
-                        punto_appoggio_muro = (muro.centerx, muro.centery)
+                        punto_appoggio_muro = (muro.centerx, muro.centery - tile_size // 2)
 
                         # Rettangolo grafico dell'albero centrato sulla cella
                         rettangolo_muro = texture_muro.get_rect(
