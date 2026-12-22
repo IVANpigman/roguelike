@@ -100,6 +100,8 @@ texture_arma4_select = pygame.image.load("assets/images/arma4select.png").conver
 texture_arma5_select = pygame.image.load("assets/images/arma5select.png").convert_alpha()
 texture_fontana_usata = pygame.image.load("assets/images/fontana_usata.png").convert_alpha()
 texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola.png").convert_alpha()
+texture_proiettile_scettro = pygame.image.load("assets/images/proiettile_scettro.png").convert_alpha()
+texture_proiettile_balestra = pygame.image.load("assets/images/proiettile_balestra.png").convert_alpha()
 texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
 texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
 texture_calamita = pygame.image.load("assets/images/calamita.png").convert_alpha()
@@ -135,6 +137,8 @@ texture_originali = {
     "arma5_select": texture_arma5_select,
     "fontana_usata": texture_fontana_usata,
     "proiettile_pistola": texture_proiettile_pistola,
+    "proiettile_scettro": texture_proiettile_scettro,
+    "proiettile_balestra": texture_proiettile_balestra,
     "exp": texture_exp,
     "exp_grande": texture_exp_grande,
     "calamita": texture_calamita,
@@ -199,6 +203,8 @@ texture_arma4_select = pygame.transform.smoothscale(texture_arma4_select, (96, 9
 texture_arma5_select = pygame.transform.smoothscale(texture_arma5_select, (96, 96))
 texture_fontana_usata = pygame.transform.smoothscale(texture_fontana_usata, (96, 96))
 texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pistola, (20, 20))
+texture_proiettile_scettro = pygame.transform.smoothscale(texture_proiettile_scettro, (20, 20))
+texture_proiettile_balestra = pygame.transform.smoothscale(texture_proiettile_balestra, (20, 20))
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
 texture_calamita = pygame.transform.smoothscale(texture_calamita, (32, 32))
@@ -247,6 +253,8 @@ texture_originali_render = {
     id(texture_exp_grande): "exp_grande",
     id(texture_proiettile): "proiettile",
     id(texture_proiettile_pistola): "proiettile_pistola",
+    id(texture_proiettile_scettro): "proiettile_scettro",
+    id(texture_proiettile_balestra): "proiettile_balestra",
     id(texture_calamita): "calamita",
     id(texture_pozione): "pozione",
     id(texture_bacheca): "bacheca",
@@ -5113,6 +5121,7 @@ while running:
                         # Creazione del proiettile
                         proiettili_giocatore.append({
                         "posizione": pygame.Vector2(giocatore.center),
+                        "texture": texture_proiettile_pistola,
                         "direzione": direzione_proiettile,
                         "danno": danno_pistola,
                         "velocita": velocita_proiettile_pistola,
@@ -5313,6 +5322,7 @@ while running:
                         # Creazione del proiettile dello scettro
                         proiettili_giocatore.append({
                             "posizione": pygame.Vector2(giocatore.center),
+                            "texture": texture_proiettile_scettro,
                             "direzione": direzione_proiettile,
                             "danno": danno_scettro,
                             "velocita": velocita_proiettile_scettro,
@@ -5455,6 +5465,7 @@ while running:
                         # Creazione del proiettile della balestra
                         proiettili_giocatore.append({
                             "posizione": pygame.Vector2(giocatore.center),
+                            "texture": texture_proiettile_balestra,
                             "direzione": direzione_proiettile,
                             "danno": danno_balestra,
                             "velocita": velocita_proiettile_balestra,
@@ -6626,8 +6637,11 @@ while running:
         # Proiettili del giocatore
         for proiettile in proiettili_giocatore:
 
+            # Recupero della texture specifica del proiettile
+            texture_proiettile_corrente = proiettile["texture"]
+
             # Creazione del rettangolo grafico centrato sulla posizione
-            rettangolo_proiettile = texture_proiettile_pistola.get_rect(
+            rettangolo_proiettile = texture_proiettile_corrente.get_rect(
                 center=(
                     round(proiettile["posizione"].x),
                     round(proiettile["posizione"].y)
@@ -6637,7 +6651,7 @@ while running:
             # Aggiunta agli elementi da disegnare
             elementi_disegno.append((
                 rettangolo_proiettile.centerx + rettangolo_proiettile.bottom,
-                texture_proiettile_pistola,
+                texture_proiettile_corrente,
                 rettangolo_proiettile
             ))
 
@@ -6667,8 +6681,10 @@ while running:
         texture_calamita,
         texture_pozione,
         texture_proiettile_pistola,
+        texture_proiettile_scettro,
+        texture_proiettile_balestra,
         texture_proiettile
-    )
+        )
 
     # Ordinamento degli elementi in base alla profondità isometrica
     elementi_disegno.sort(
