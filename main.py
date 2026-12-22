@@ -6042,10 +6042,9 @@ while running:
                         # Punto di appoggio dell'albero al centro del rombo
                         punto_appoggio_muro = (muro.centerx, muro.centery)
 
-                        # Rettangolo grafico dell'albero
-                        rettangolo_muro = crea_rettangolo_grafico(
-                            punto_appoggio_muro,
-                            texture_muro
+                        # Rettangolo grafico dell'albero centrato sulla cella
+                        rettangolo_muro = texture_muro.get_rect(
+                            center=(muro.centerx, muro.centery)
                         )
 
                         # Punto di profondità dell'albero
@@ -6386,6 +6385,7 @@ while running:
 
     # Texture la cui posizione viene identificata dal centro
     texture_con_centro = (
+        texture_muro,
         texture_exp,
         texture_exp_grande,
         texture_calamita,
