@@ -208,7 +208,7 @@ texture_pc = pygame.transform.smoothscale(texture_pc, (96, 96))
 
 # Maschere dei pixel visibili delle texture ambientali
 maschere_texture_ambientali = {
-    id(texture): pygame.mask.from_surface(texture, threshold=0)
+    id(texture): pygame.mask.from_surface(texture, threshold=127)
     for texture in (
         texture_albero,
         texture_statua,
@@ -6346,12 +6346,25 @@ while running:
         texture_pc
     )
 
-    # Zona del personaggio utilizzata per rilevare l'occlusione
+    # Conversione del punto di appoggio del giocatore in coordinate isometriche
+    posizione_x, posizione_y = converti_coordinate_schermo(
+        giocatore.centerx,
+        giocatore.bottom,
+        camera_x,
+        camera_y
+    )
+
+    # Rettangolo del giocatore nella posizione effettivamente disegnata
+    rettangolo_giocatore_schermo = texture_giocatore.get_rect(
+        midbottom=(posizione_x, posizione_y)
+    )
+
+    # Zona inferiore del giocatore utilizzata per rilevare l'occlusione
     zona_occlusione_giocatore = pygame.Rect(
-        rettangolo_giocatore.centerx - rettangolo_giocatore.width * 0.4,
-        rettangolo_giocatore.bottom - rettangolo_giocatore.height * 0.55,
-        rettangolo_giocatore.width * 0.8,
-        rettangolo_giocatore.height * 0.55
+        rettangolo_giocatore_schermo.centerx - rettangolo_giocatore_schermo.width * 0.4,
+        rettangolo_giocatore_schermo.bottom - rettangolo_giocatore_schermo.height * 0.55,
+        round(rettangolo_giocatore_schermo.width * 0.8),
+        round(rettangolo_giocatore_schermo.height * 0.55)
     )
 
     # Maschera della zona inferiore del giocatore
@@ -6366,28 +6379,58 @@ while running:
         if texture not in texture_ambientali:
             continue
 
-        # Controllo preliminare della profondità e dei rettangoli
-        if (
-            profondita > profondita_giocatore
-            and rettangolo.colliderect(zona_occlusione_giocatore)
-        ):
+        # L'elemento deve trovarsi davanti al giocatore
+        if profondita <= profondita_giocatore:
+            continue
 
-            # Recupero della maschera dei pixel visibili
-            maschera_oggetto = maschere_texture_ambientali[id(texture)]
+        # Recupero del punto di appoggio dell'elemento
+        if texture in texture_con_centro:
+            punto_x = rettangolo.centerx
+            punto_y = rettangolo.centery
+        else:
+            punto_x = rettangolo.centerx
+            punto_y = rettangolo.bottom
 
-            # Posizione della zona del giocatore rispetto alla texture
-            offset_maschera = (
-                zona_occlusione_giocatore.left - rettangolo.left,
-                zona_occlusione_giocatore.top - rettangolo.top
+        # Conversione del punto di appoggio in coordinate isometriche
+        posizione_x, posizione_y = converti_coordinate_schermo(
+            punto_x,
+            punto_y,
+            camera_x,
+            camera_y
+        )
+
+        # Rettangolo dell'oggetto nella posizione effettivamente disegnata
+        if texture in texture_con_centro:
+            rettangolo_oggetto_schermo = texture.get_rect(
+                center=(posizione_x, posizione_y)
+            )
+        else:
+            rettangolo_oggetto_schermo = texture.get_rect(
+                midbottom=(posizione_x, posizione_y)
             )
 
-            # Controllo della sovrapposizione dei pixel effettivamente visibili
-            if maschera_oggetto.overlap(
-                maschera_giocatore,
-                offset_maschera
-            ) is not None:
+        # Controllo preliminare della sovrapposizione
+        if not rettangolo_oggetto_schermo.colliderect(
+            zona_occlusione_giocatore
+        ):
+            continue
 
-                oggetti_da_rendere_trasparenti.add(id(rettangolo))
+        # Recupero della maschera dei pixel visibili dell'oggetto
+        maschera_oggetto = maschere_texture_ambientali[id(texture)]
+
+        # Posizione della zona del giocatore rispetto alla texture
+        offset_maschera = (
+            zona_occlusione_giocatore.left - rettangolo_oggetto_schermo.left,
+            zona_occlusione_giocatore.top - rettangolo_oggetto_schermo.top
+        )
+
+        # Controllo della sovrapposizione dei pixel effettivamente visibili
+        if maschera_oggetto.overlap(
+            maschera_giocatore,
+            offset_maschera
+        ) is not None:
+
+            oggetti_da_rendere_trasparenti.add(id(rettangolo))
 
     # Aggiunta dei nemici normali
     for nemico in nemici:
