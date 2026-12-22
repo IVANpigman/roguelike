@@ -6617,7 +6617,23 @@ while running:
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
 
+        # Controllo degli oggetti ambientali davanti al giocatore
+        oggetto_ambientale = texture in (
+            texture_muro,
+            texture_statua,
+            texture_statua_usata,
+            texture_fontana,
+            texture_fontana_usata,
+            texture_libreria
+        )
 
+        # Verifica se l'oggetto copre il giocatore
+        oggetto_trasparente = (
+            oggetto_ambientale
+            and rettangolo.centerx + rettangolo.bottom
+            > giocatore.centerx + giocatore.bottom
+            and rettangolo.colliderect(rettangolo_giocatore)
+        )
 
         # Individuazione dell'ombra
         if texture == texture_giocatore:
@@ -6698,6 +6714,11 @@ while running:
 
         # Recupero della texture da disegnare
         texture_disegno = texture
+
+        # Applicazione della trasparenza agli oggetti davanti al giocatore
+        if oggetto_trasparente:
+            texture_disegno = texture.copy()
+            texture_disegno.set_alpha(110)
 
         # Controllo dell'orientamento
         if orientamenti_disegno.get(id(rettangolo), False):
@@ -6910,6 +6931,11 @@ while running:
         # Conservazione della trasparenza del giocatore
         if texture == texture_giocatore:
             texture_alta.set_alpha(texture.get_alpha())
+
+        # Applicazione della trasparenza agli oggetti ambientali
+        if oggetto_trasparente:
+            texture_alta = texture_alta.copy()
+            texture_alta.set_alpha(110)
 
         # Controllo del tipo di ancoraggio della texture
         if texture in texture_con_centro:
