@@ -540,21 +540,7 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
     probabilita_fontana = 0.01
     probabilita_libreria = 0.01
 
-    # Lista delle collisioni dei muri
-    muri = []
-
-    # Individuazione dei muri
-    for riga in range(dimensione_chunk):
-        for colonna in range(dimensione_chunk):
-
-            if chunk[riga][colonna] == 1:
-
-                x = chunk_x * dimensione_chunk_pixel + colonna * tile_size
-                y = chunk_y * dimensione_chunk_pixel + riga * tile_size
-
-                muri.append(pygame.Rect(x, y, tile_size, tile_size))
-
-    # Numero di tentativi indipendenti dalla posizione dei tile
+    # Numero di tentativi indipendenti dalla griglia
     numero_tentativi = (dimensione_chunk - 2) ** 2
 
     # Coordinate iniziali del chunk
@@ -574,14 +560,6 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
             origine_y + tile_size * 2,
             origine_y + dimensione_chunk_pixel - tile_size * 2
         )
-
-        # Individuazione del tile sotto la posizione scelta
-        colonna = int((x - origine_x) // tile_size)
-        riga = int((y - origine_y) // tile_size)
-
-        # Gli oggetti possono apparire soltanto sul terreno libero
-        if chunk[riga][colonna] != 0:
-            continue
 
         # Estrazione casuale del tipo di oggetto
         estrazione = generatore.random()
@@ -606,26 +584,18 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
         oggetto.center = (x, y)
 
         # Creazione dello spazio di sicurezza
-        spazio = pygame.Rect(
-            0,
-            0,
-            dimensione_spazio,
-            dimensione_spazio
-        )
-
+        spazio = pygame.Rect(0, 0, dimensione_spazio, dimensione_spazio)
         spazio.center = (x, y)
         spazio.inflate_ip(32, 32)
 
-        # Controllo della distanza da muri e altri oggetti
+        # Controllo della distanza dagli altri oggetti
         if (
-            not any(spazio.colliderect(muro) for muro in muri)
-            and not any(
+            not any(
                 spazio.colliderect(obj.inflate(64, 64))
                 for obj in statue + fontane + librerie
             )
             and not spazio.colliderect(posizione_iniziale)
         ):
-
             destinazione.append(oggetto)
 
     # Restituzione degli oggetti generati
@@ -671,7 +641,7 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
         # Lista delle collisioni degli alberi
         muri = []
 
-        # Conteggio dei muri originariamente generati
+        # Conteggio degli alberi originariamente generati
         numero_alberi = sum(
             riga.count(1)
             for riga in chunk
@@ -702,14 +672,6 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
                     origine_y + dimensione_chunk_pixel - tile_size * 2
                 )
 
-                # Individuazione del tile sotto la posizione scelta
-                colonna = int((x - origine_x) // tile_size)
-                riga = int((y - origine_y) // tile_size)
-
-                # Gli alberi possono apparire soltanto sul terreno libero
-                if chunk[riga][colonna] != 0:
-                    continue
-
                 # Creazione della hitbox dell'albero
                 albero = pygame.Rect(0, 0, 30, 20)
                 albero.center = (x, y)
@@ -718,9 +680,13 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
                 spazio = pygame.Rect(0, 0, 80, 80)
                 spazio.center = (x, y)
 
-                # Controllo della distanza da altri alberi e oggetti
+                # Controllo della distanza dagli altri alberi e oggetti
                 if (
-                    not any(spazio.colliderect(muro) for muro in muri)
+                    not spazio.colliderect(posizione_iniziale)
+                    and not any(
+                        spazio.colliderect(muro)
+                        for muro in muri
+                    )
                     and not any(
                         spazio.colliderect(obj.inflate(64, 64))
                         for obj in statue + fontane + librerie
