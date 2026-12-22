@@ -428,7 +428,12 @@ for riga in range(righe_hub):
             x = colonna * tile_size
             y = riga * tile_size
 
-            muro = pygame.Rect(x, y, tile_size, tile_size)
+            # Creazione della hitbox identica a quella degli alberi
+            muro = pygame.Rect(0, 0, 30, 20)
+            muro.center = (
+                x + tile_size // 2,
+                y + tile_size // 2
+            )
 
             muri_hub.append(muro)
 
