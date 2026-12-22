@@ -429,7 +429,7 @@ for riga in range(righe_hub):
             y = riga * tile_size
 
             # Creazione della hitbox identica a quella degli alberi
-            albero = pygame.Rect(0, 0, 30, 20)
+            albero = pygame.Rect(0, 0, 48, 32)
             albero.midbottom = (
                 x + tile_size // 2,
                 y + tile_size // 2
@@ -709,7 +709,7 @@ def ottieni_alberi_chunk(chunk_x, chunk_y):
                 )
 
                 # Creazione della hitbox ancorata alla base dell'albero
-                albero = pygame.Rect(0, 0, 30, 20)
+                albero = pygame.Rect(0, 0, 48, 32)
                 albero.midbottom = (x, y)
 
                 # Spazio di sicurezza dell'albero
@@ -6144,9 +6144,9 @@ while running:
         for chunk_x, chunk_y in chunk_attivi:
 
             # Recupero delle hitbox degli alberi
-            alberi_chunk = ottieni_alberi_chunk(chunk_x, chunk_y)
+            alberi_del_chunk = ottieni_alberi_chunk(chunk_x, chunk_y)
 
-            for albero in alberi_chunk:
+            for albero in alberi_del_chunk:
 
                 # Punto di appoggio dell'albero sulla base della hitbox
                 punto_appoggio_albero = (
