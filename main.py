@@ -1920,6 +1920,59 @@ def disegna_area_coltello(
         (65, 160, 255, trasparenza)
     )
 
+# Funzione per disegnare l'animazione degli attacchi della katana
+def disegna_area_katana(
+    direzione,
+    tempo_rimanente,
+    camera_x,
+    camera_y,
+    portata,
+    ampiezza
+):
+
+    # Calcolo della trasparenza durante l'animazione della katana
+    percentuale = tempo_rimanente / durata_animazione_katana
+    trasparenza = int(180 * percentuale)
+
+    # Disegno del settore della katana
+    disegna_settore_isometrico(
+        (giocatore.centerx, giocatore.centery),
+        direzione,
+        ampiezza,
+        portata,
+        camera_x,
+        camera_y,
+        (40, 130, 255, int(trasparenza * 0.35)),
+        (65, 160, 255, trasparenza)
+    )
+
+
+# Funzione per disegnare l'animazione degli attacchi della kusarigama
+def disegna_area_kusarigama(
+    direzione,
+    tempo_rimanente,
+    camera_x,
+    camera_y,
+    portata,
+    ampiezza
+):
+
+    # Calcolo della trasparenza durante l'animazione della kusarigama
+    percentuale = tempo_rimanente / durata_animazione_kusarigama
+    trasparenza = int(180 * percentuale)
+
+    # Disegno del settore della kusarigama
+    disegna_settore_isometrico(
+        (giocatore.centerx, giocatore.centery),
+        direzione,
+        ampiezza,
+        portata,
+        camera_x,
+        camera_y,
+        (180, 100, 255, int(trasparenza * 0.35)),
+        (200, 130, 255, trasparenza)
+    )
+
 # Generazione del chunk iniziale
 ottieni_chunk(0, 0)
 
@@ -2268,13 +2321,17 @@ direzione_attacco_kusarigama = pygame.Vector2(1, 0)
 # Ampiezza dell'attacco del coltello: 55 gradi
 ampiezza_attacco_coltello = math.radians(55)
 
+# Parametri dell'ultimo attacco del coltello
+portata_animazione_coltello = portata_coltello
+ampiezza_animazione_coltello = ampiezza_attacco_coltello
+
+# Parametri dell'ultimo attacco della katana
+portata_animazione_katana = portata_katana
+ampiezza_animazione_katana = math.radians(70)
+
 # Parametri dell'ultimo attacco della kusarigama
 portata_animazione_kusarigama = portata_kusarigama_vicina
-ampiezza_animazione_kusarigama = ampiezza_attacco_coltello
-
-# Parametri dell'ultimo attacco melee visualizzato
-portata_animazione_melee = portata_coltello
-ampiezza_animazione_melee = ampiezza_attacco_coltello
+ampiezza_animazione_kusarigama = ampiezza_attacco_kusarigama
 
 # Proiettili sparati dal giocatore
 proiettili_giocatore = []
@@ -3339,8 +3396,9 @@ def azzera_stato_run(ritorno_hub=False):
     global timer_attacco_pistola, timer_attacco_coltello
     global timer_attacco_katana, timer_attacco_scettro
     global timer_attacco_kusarigama, timer_attacco_balestra
-    global tempo_animazione_coltello, direzione_attacco_coltello
-    global timer_generazione_nemici, timer_generazione_ranged
+    global tempo_animazione_coltello, direzione_attacco_coltelloglobal tempo_animazione_coltello, direzione_attacco_coltello
+    global tempo_animazione_katana, direzione_attacco_katana
+    global tempo_animazione_kusarigama, direzione_attacco_kusarigama    global timer_generazione_nemici, timer_generazione_ranged
     global tempo_invulnerabilita
     global schermata_level_up, schermata_pausa, schermata_impostazioni
     global carte_level_up, reroll_rimanenti, slider_audio_attivo
@@ -3404,11 +3462,15 @@ def azzera_stato_run(ritorno_hub=False):
     timer_attacco_pistola = 0
     timer_attacco_coltello = 0
     tempo_animazione_coltello = 0
+    tempo_animazione_katana = 0
+    tempo_animazione_kusarigama = 0
     timer_attacco_katana = 0
     timer_attacco_scettro = 0
     timer_attacco_kusarigama = 0
     timer_attacco_balestra = 0
     direzione_attacco_coltello = pygame.Vector2(1, 0)
+    direzione_attacco_katana = pygame.Vector2(1, 0)
+    direzione_attacco_kusarigama = pygame.Vector2(1, 0)
 
     # Ripristino dell'invulnerabilità e delle fontane
     tempo_invulnerabilita = 0
@@ -5057,6 +5119,10 @@ while running:
                         # Avvio dell'animazione
                         tempo_animazione_katana = durata_animazione_katana
 
+                        # Memorizzazione dei parametri dell'attacco della katana
+                        portata_animazione_katana = portata_katana
+                        ampiezza_animazione_katana = math.radians(70)
+
                         # Unione di tutte le liste dei nemici
                         tutti_nemici = (
                             nemici
@@ -5159,6 +5225,17 @@ while running:
 
                         # Avvio dell'animazione
                         tempo_animazione_kusarigama = durata_animazione_kusarigama
+
+                        # Memorizzazione dei parametri dell'attacco della kusarigama
+                        if math.dist(giocatore.center, bersaglio.center) <= portata_kusarigama_vicina:
+
+                            portata_animazione_kusarigama = portata_kusarigama_vicina
+                            ampiezza_animazione_kusarigama = ampiezza_attacco_kusarigama
+
+                        else:
+
+                            portata_animazione_kusarigama = portata_kusarigama_lontana
+                            ampiezza_animazione_kusarigama = ampiezza_kusarigama_lontana
 
                         # Unione di tutte le liste dei nemici
                         tutti_nemici = (
@@ -6339,19 +6416,55 @@ while running:
     else:
         texture_giocatore.set_alpha(255)
     
-    # Disegno dell'animazione degli attacchi melee
-    if (zona_corrente == "dungeon"
-        and not gioco_terminato
-        and not schermata_selezione_arma
-        and arma_selezionata in (1, 2, 4)
-        and tempo_animazione_coltello > 0):
+# Disegno dell'animazione del coltello
+if (zona_corrente == "dungeon"
+    and not gioco_terminato
+    and not schermata_selezione_arma
+    and arma_selezionata == 1
+    and tempo_animazione_coltello > 0):
 
-        disegna_area_coltello(
-            direzione_attacco_coltello,
-            tempo_animazione_coltello,
-            camera_x,
-            camera_y
-        )
+    disegna_area_coltello(
+        direzione_attacco_coltello,
+        tempo_animazione_coltello,
+        camera_x,
+        camera_y,
+        portata_animazione_coltello,
+        ampiezza_animazione_coltello
+    )
+
+
+# Disegno dell'animazione della katana
+if (zona_corrente == "dungeon"
+    and not gioco_terminato
+    and not schermata_selezione_arma
+    and arma_selezionata == 2
+    and tempo_animazione_katana > 0):
+
+    disegna_area_katana(
+        direzione_attacco_katana,
+        tempo_animazione_katana,
+        camera_x,
+        camera_y,
+        portata_animazione_katana,
+        ampiezza_animazione_katana
+    )
+
+
+# Disegno dell'animazione della kusarigama
+if (zona_corrente == "dungeon"
+    and not gioco_terminato
+    and not schermata_selezione_arma
+    and arma_selezionata == 4
+    and tempo_animazione_kusarigama > 0):
+
+    disegna_area_kusarigama(
+        direzione_attacco_kusarigama,
+        tempo_animazione_kusarigama,
+        camera_x,
+        camera_y,
+        portata_animazione_kusarigama,
+        ampiezza_animazione_kusarigama
+    )
 
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
