@@ -6844,12 +6844,6 @@ while running:
                 False
             )
 
-        # Disegno della texture
-        schermo.blit(
-            texture_disegno,
-            rettangolo_schermo
-        )
-
     # Disegno delle barre della salute dei nemici normali danneggiati
     for nemico in nemici:
 
