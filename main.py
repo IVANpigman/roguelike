@@ -232,6 +232,7 @@ maschere_texture_ambientali = {
 # Associazione tra texture ridimensionate e texture originali
 texture_originali_render = {
     id(texture_giocatore): "giocatore",
+    id(texture_giocatore_originale): "giocatore",
     id(texture_giocatore2): "giocatore2",
     id(texture_giocatore3): "giocatore3",
     id(texture_giocatore4): "giocatore4",
@@ -6356,6 +6357,9 @@ while running:
         punto_appoggio_giocatore,
         texture_giocatore
     )
+
+    # Aggiornamento dell'orientamento del giocatore
+    orientamenti_disegno[id(rettangolo_giocatore)] = verso_sinistra_giocatore
 
     # Profondità isometrica del giocatore
     profondita_giocatore = (
