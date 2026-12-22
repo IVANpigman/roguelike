@@ -2101,11 +2101,14 @@ def aggiorna_orientamento_nemico(nemico):
         - (giocatore.centery - nemico.centery)
     )
 
-    # Aggiornamento solo quando il nemico cambia effettivamente lato
-    if differenza < 0:
+    # Zona neutra per evitare cambi continui di orientamento
+    soglia_orientamento = 8
+
+    # Aggiornamento solo oltre la soglia
+    if differenza < -soglia_orientamento:
         orientamenti_nemici[identificativo] = True
 
-    elif differenza > 0:
+    elif differenza > soglia_orientamento:
         orientamenti_nemici[identificativo] = False
 
     # Mantenimento dell'ultimo orientamento
