@@ -6299,6 +6299,12 @@ while running:
                 rettangolo_nemico
             ))
 
+            # Orientamento verso il giocatore
+            orientamenti_disegno[id(rettangolo_nemico)] = (
+                (giocatore.centerx - nemico.centerx)
+                - (giocatore.centery - nemico.centery) < 0
+            )
+
     # Aggiunta dei nemici ranged
     for nemico in nemici_ranged:
 
@@ -6317,6 +6323,12 @@ while running:
                 rettangolo_ranged
             ))
 
+            # Orientamento verso il giocatore
+            orientamenti_disegno[id(rettangolo_ranged)] = (
+                (giocatore.centerx - nemico.centerx)
+                - (giocatore.centery - nemico.centery) < 0
+            )
+
     # Aggiunta dei miniboss e del boss
     for nemico in miniboss1:
 
@@ -6326,11 +6338,18 @@ while running:
         )
 
         if rect_grafico.colliderect(schermo_visibile):
+
             elementi_disegno.append((
                 nemico.bottom,
                 texture_miniboss1,
                 rect_grafico
             ))
+
+            # Orientamento verso il giocatore
+            orientamenti_disegno[id(rect_grafico)] = (
+                (giocatore.centerx - nemico.centerx)
+                - (giocatore.centery - nemico.centery) < 0
+            )
 
     for nemico in miniboss2:
 
@@ -6340,11 +6359,18 @@ while running:
         )
 
         if rect_grafico.colliderect(schermo_visibile):
+
             elementi_disegno.append((
                 nemico.bottom,
                 texture_miniboss2,
                 rect_grafico
             ))
+
+            # Orientamento verso il giocatore
+            orientamenti_disegno[id(rect_grafico)] = (
+                (giocatore.centerx - nemico.centerx)
+                - (giocatore.centery - nemico.centery) < 0
+            )
 
     for nemico in boss:
 
@@ -6354,11 +6380,18 @@ while running:
         )
 
         if rect_grafico.colliderect(schermo_visibile):
+
             elementi_disegno.append((
                 nemico.bottom,
                 texture_boss,
                 rect_grafico
             ))
+
+            # Orientamento verso il giocatore
+            orientamenti_disegno[id(rect_grafico)] = (
+                (giocatore.centerx - nemico.centerx)
+                - (giocatore.centery - nemico.centery) < 0
+            )
 
     # Aggiunta delle sfere di esperienza agli elementi da disegnare
     if zona_corrente == "dungeon":
