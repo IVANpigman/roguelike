@@ -1983,6 +1983,25 @@ def disegna_suggerimento_interazione(testo, posizione):
     schermo.blit(sfondo, rettangolo_sfondo)
     schermo.blit(testo_renderizzato, rettangolo_testo)
 
+# Calcolo della posizione del suggerimento sopra un oggetto
+def calcola_posizione_suggerimento(rettangolo, texture, camera_x, camera_y):
+
+    # Conversione del punto di appoggio dell'oggetto
+    posizione = converti_coordinate_schermo_effettive(
+        rettangolo.centerx,
+        rettangolo.bottom,
+        camera_x,
+        camera_y
+    )
+
+    # Posizionamento sopra la texture, con un margine di 20 pixel
+    posizione = (
+        posizione[0],
+        posizione[1] - round((texture.get_height() + 20) * scala_mondo)
+    )
+
+    return posizione
+
 # Funzione per disegnare l'animazione degli attacchi melee
 def disegna_area_coltello(
     direzione,
@@ -7177,18 +7196,12 @@ while running:
 
         if giocatore.colliderect(area_interazione_portale):
 
-            # Calcolo della posizione del punto di appoggio del portale
-            posizione_suggerimento_portale = converti_coordinate_schermo_effettive(
-                portale_hub.centerx,
-                portale_hub.bottom,
+            # Calcolo della posizione sopra il portale
+            posizione_suggerimento_portale = calcola_posizione_suggerimento(
+                portale_hub,
+                texture_portale,
                 camera_x,
                 camera_y
-            )
-
-            # Spostamento sopra la texture del portale
-            posizione_suggerimento_portale = (
-                posizione_suggerimento_portale[0],
-                posizione_suggerimento_portale[1] - round(116 * scala_mondo)
             )
 
             # Disegno del suggerimento
@@ -7205,18 +7218,12 @@ while running:
 
         if giocatore.colliderect(area_interazione_cassa):
 
-            # Calcolo della posizione del punto di appoggio della cassa
-            posizione_suggerimento_cassa = converti_coordinate_schermo_effettive(
-                cassa_hub.centerx,
-                cassa_hub.bottom,
+            # Calcolo della posizione sopra la cassa
+            posizione_suggerimento_cassa = calcola_posizione_suggerimento(
+                cassa_hub,
+                texture_cassa,
                 camera_x,
                 camera_y
-            )
-
-            # Spostamento sopra la texture della cassa
-            posizione_suggerimento_cassa = (
-                posizione_suggerimento_cassa[0],
-                posizione_suggerimento_cassa[1] - round(84 * scala_mondo)
             )
 
             # Disegno del suggerimento
@@ -7227,18 +7234,12 @@ while running:
 
         elif giocatore.colliderect(area_interazione_bacheca):
 
-            # Calcolo della posizione del punto di appoggio della bacheca
-            posizione_suggerimento_bacheca = converti_coordinate_schermo_effettive(
-                bacheca_hub.centerx,
-                bacheca_hub.bottom,
+            # Calcolo della posizione sopra la bacheca
+            posizione_suggerimento_bacheca = calcola_posizione_suggerimento(
+                bacheca_hub,
+                texture_bacheca,
                 camera_x,
                 camera_y
-            )
-
-            # Spostamento sopra la texture della bacheca
-            posizione_suggerimento_bacheca = (
-                posizione_suggerimento_bacheca[0],
-                posizione_suggerimento_bacheca[1] - round(116 * scala_mondo)
             )
 
             # Disegno del suggerimento
@@ -7249,18 +7250,12 @@ while running:
 
         elif giocatore.colliderect(pc_hub.inflate(40, 40)):
 
-            # Calcolo della posizione del punto di appoggio del computer
-            posizione_suggerimento_pc = converti_coordinate_schermo_effettive(
-                pc_hub.centerx,
-                pc_hub.bottom,
+            # Calcolo della posizione sopra il computer
+            posizione_suggerimento_pc = calcola_posizione_suggerimento(
+                pc_hub,
+                texture_pc,
                 camera_x,
                 camera_y
-            )
-
-            # Spostamento sopra la texture del computer
-            posizione_suggerimento_pc = (
-                posizione_suggerimento_pc[0],
-                posizione_suggerimento_pc[1] - round(116 * scala_mondo)
             )
 
             # Disegno del suggerimento
@@ -7269,10 +7264,10 @@ while running:
                 posizione_suggerimento_pc
             )
 
-    # Suggerimento per interagire con le fontane
+    # Suggerimento per interagire con gli oggetti del dungeon
     elif zona_corrente == "dungeon":
 
-        # Suggerimento per interagire con le statue
+        # Controllo delle statue
         for statua in statue_chunk:
 
             # Le statue utilizzate non mostrano suggerimenti
@@ -7284,18 +7279,12 @@ while running:
 
             if giocatore.colliderect(area_interazione_statua):
 
-                # Calcolo della posizione del punto di appoggio della statua
-                posizione_suggerimento_statua = converti_coordinate_schermo_effettive(
-                    statua.centerx,
-                    statua.top - 12,
+                # Calcolo della posizione sopra la statua
+                posizione_suggerimento_statua = calcola_posizione_suggerimento(
+                    statua,
+                    texture_statua,
                     camera_x,
                     camera_y
-                )
-
-                # Spostamento sopra la texture della statua
-                posizione_suggerimento_statua = (
-                    posizione_suggerimento_statua[0],
-                    posizione_suggerimento_statua[1] - round(84 * scala_mondo)
                 )
 
                 # Testo del suggerimento in base alla salute
@@ -7312,6 +7301,7 @@ while running:
 
                 break
 
+        # Controllo delle fontane
         for fontana in fontane_chunk:
 
             if id(fontana) in fontane_utilizzate:
@@ -7321,18 +7311,12 @@ while running:
 
             if giocatore.colliderect(area_interazione_fontana):
 
-                # Calcolo della posizione del punto di appoggio della fontana
-                posizione_suggerimento_fontana = converti_coordinate_schermo_effettive(
-                    fontana.centerx,
-                    fontana.top - 12,
+                # Calcolo della posizione sopra la fontana
+                posizione_suggerimento_fontana = calcola_posizione_suggerimento(
+                    fontana,
+                    texture_fontana,
                     camera_x,
                     camera_y
-                )
-
-                # Spostamento sopra la texture della fontana
-                posizione_suggerimento_fontana = (
-                    posizione_suggerimento_fontana[0],
-                    posizione_suggerimento_fontana[1] - round(116 * scala_mondo)
                 )
 
                 # Disegno del suggerimento
