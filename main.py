@@ -430,7 +430,7 @@ for riga in range(righe_hub):
 
             # Creazione della hitbox identica a quella degli alberi
             muro = pygame.Rect(0, 0, 30, 20)
-            muro.center = (
+            muro.midbottom = (
                 x + tile_size // 2,
                 y + tile_size // 2
             )
@@ -615,9 +615,9 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
         else:
             continue
 
-        # Creazione della hitbox nella posizione casuale
+        # Creazione della hitbox ancorata alla base dell'oggetto
         oggetto = pygame.Rect(0, 0, 30, 20)
-        oggetto.center = (x, y)
+        oggetto.midbottom = (x, y)
 
         # Creazione dello spazio di sicurezza
         spazio = pygame.Rect(0, 0, dimensione_spazio, dimensione_spazio)
@@ -708,9 +708,9 @@ def ottieni_muri_chunk(chunk_x, chunk_y):
                     origine_y + dimensione_chunk_pixel - tile_size * 2
                 )
 
-                # Creazione della hitbox dell'albero
+                # Creazione della hitbox ancorata alla base dell'albero
                 albero = pygame.Rect(0, 0, 30, 20)
-                albero.center = (x, y)
+                albero.midbottom = (x, y)
 
                 # Spazio di sicurezza dell'albero
                 spazio = pygame.Rect(0, 0, 80, 80)
@@ -6010,10 +6010,10 @@ while running:
         # Aggiunta dei muri dell'hub
         for muro in muri_hub:
 
-            # Punto di appoggio del muro
+            # Punto di appoggio del muro sulla base della hitbox
             punto_appoggio_muro = (
                 muro.centerx,
-                muro.centery
+                muro.bottom
             )
 
             # Rettangolo grafico del muro
@@ -6024,7 +6024,7 @@ while running:
 
             # Aggiunta del muro agli elementi da disegnare
             elementi_disegno.append((
-                muro.centery,
+                muro.bottom,
                 texture_muro,
                 rettangolo_muro
             ))
@@ -6101,10 +6101,10 @@ while running:
 
             for albero in alberi_chunk:
 
-                # Punto di appoggio dell'albero al centro della hitbox
+                # Punto di appoggio dell'albero sulla base della hitbox
                 punto_appoggio_albero = (
                     albero.centerx,
-                    albero.centery
+                    albero.bottom
                 )
 
                 # Rettangolo grafico dell'albero
@@ -6113,7 +6113,7 @@ while running:
                 )
 
                 # Profondità dell'albero
-                profondita_albero = albero.centery
+                profondita_albero = albero.bottom
 
                 # Aggiunta dell'albero solo se visibile
                 if rettangolo_albero.colliderect(schermo_visibile):
@@ -6136,8 +6136,8 @@ while running:
                 else:
                     texture_statua_attuale = texture_statua
 
-                # Punto di appoggio della statua al centro della collisione
-                punto_appoggio_statua = (statua.centerx, statua.centery)
+                # Punto di appoggio della statua sulla base della hitbox
+                punto_appoggio_statua = (statua.centerx, statua.bottom)
 
                 # Rettangolo grafico della statua
                 rettangolo_statua = crea_rettangolo_grafico(
@@ -6146,7 +6146,7 @@ while running:
                 )
 
                 # Punto di profondità della statua
-                profondita_statua = statua.centery
+                profondita_statua = statua.bottom
 
                 # Aggiunta della statua solo se visibile
                 if rettangolo_statua.colliderect(schermo_visibile):
@@ -6164,8 +6164,8 @@ while running:
                 else:
                     texture_fontana_attuale = texture_fontana
 
-                # Punto di appoggio della fontana al centro della collisione
-                punto_appoggio_fontana = (fontana.centerx, fontana.centery)
+                # Punto di appoggio della fontana sulla base della hitbox
+                punto_appoggio_fontana = (fontana.centerx, fontana.bottom)
 
                 # Rettangolo grafico della fontana
                 rettangolo_fontana = crea_rettangolo_grafico(
@@ -6174,7 +6174,7 @@ while running:
                 )
 
                 # Punto di profondità della fontana
-                profondita_fontana = fontana.centery
+                profondita_fontana = fontana.bottom
 
                 # Aggiunta della fontana solo se visibile
                 if rettangolo_fontana.colliderect(schermo_visibile):
@@ -6182,8 +6182,8 @@ while running:
 
             for libreria in librerie:
 
-                # Punto di appoggio della libreria al centro della collisione
-                punto_appoggio_libreria = (libreria.centerx, libreria.centery)
+                # Punto di appoggio della libreria sulla base della hitbox
+                punto_appoggio_libreria = (libreria.centerx, libreria.bottom)
 
                 # Rettangolo grafico della libreria
                 rettangolo_libreria = crea_rettangolo_grafico(
@@ -6192,7 +6192,7 @@ while running:
                 )
 
                 # Punto di profondità della libreria
-                profondita_libreria = libreria.centery
+                profondita_libreria = libreria.bottom
 
                 # Aggiunta della libreria solo se visibile
                 if rettangolo_libreria.colliderect(schermo_visibile):
