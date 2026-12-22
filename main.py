@@ -3396,9 +3396,10 @@ def azzera_stato_run(ritorno_hub=False):
     global timer_attacco_pistola, timer_attacco_coltello
     global timer_attacco_katana, timer_attacco_scettro
     global timer_attacco_kusarigama, timer_attacco_balestra
-    global tempo_animazione_coltello, direzione_attacco_coltelloglobal tempo_animazione_coltello, direzione_attacco_coltello
+    global tempo_animazione_coltello, direzione_attacco_coltello
     global tempo_animazione_katana, direzione_attacco_katana
-    global tempo_animazione_kusarigama, direzione_attacco_kusarigama    global timer_generazione_nemici, timer_generazione_ranged
+    global tempo_animazione_kusarigama, direzione_attacco_kusarigama    
+    global timer_generazione_nemici, timer_generazione_ranged
     global tempo_invulnerabilita
     global schermata_level_up, schermata_pausa, schermata_impostazioni
     global carte_level_up, reroll_rimanenti, slider_audio_attivo
