@@ -3673,6 +3673,11 @@ def genera_nuovo_dungeon():
 # Controllo esecuzione
 running = True
 
+# Impostazioni iniziali della telecamera
+velocita_camera = 5.0
+camera_x = giocatore.centerx
+camera_y = giocatore.centery
+
 # Main
 while running:
 
