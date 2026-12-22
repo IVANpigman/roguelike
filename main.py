@@ -6417,55 +6417,55 @@ while running:
     else:
         texture_giocatore.set_alpha(255)
     
-# Disegno dell'animazione del coltello
-if (zona_corrente == "dungeon"
-    and not gioco_terminato
-    and not schermata_selezione_arma
-    and arma_selezionata == 1
-    and tempo_animazione_coltello > 0):
+    # Disegno dell'animazione del coltello
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 1
+        and tempo_animazione_coltello > 0):
 
-    disegna_area_coltello(
-        direzione_attacco_coltello,
-        tempo_animazione_coltello,
-        camera_x,
-        camera_y,
-        portata_animazione_coltello,
-        ampiezza_animazione_coltello
-    )
-
-
-# Disegno dell'animazione della katana
-if (zona_corrente == "dungeon"
-    and not gioco_terminato
-    and not schermata_selezione_arma
-    and arma_selezionata == 2
-    and tempo_animazione_katana > 0):
-
-    disegna_area_katana(
-        direzione_attacco_katana,
-        tempo_animazione_katana,
-        camera_x,
-        camera_y,
-        portata_animazione_katana,
-        ampiezza_animazione_katana
-    )
+        disegna_area_coltello(
+            direzione_attacco_coltello,
+            tempo_animazione_coltello,
+            camera_x,
+            camera_y,
+            portata_animazione_coltello,
+            ampiezza_animazione_coltello
+        )
 
 
-# Disegno dell'animazione della kusarigama
-if (zona_corrente == "dungeon"
-    and not gioco_terminato
-    and not schermata_selezione_arma
-    and arma_selezionata == 4
-    and tempo_animazione_kusarigama > 0):
+    # Disegno dell'animazione della katana
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 2
+        and tempo_animazione_katana > 0):
 
-    disegna_area_kusarigama(
-        direzione_attacco_kusarigama,
-        tempo_animazione_kusarigama,
-        camera_x,
-        camera_y,
-        portata_animazione_kusarigama,
-        ampiezza_animazione_kusarigama
-    )
+        disegna_area_katana(
+            direzione_attacco_katana,
+            tempo_animazione_katana,
+            camera_x,
+            camera_y,
+            portata_animazione_katana,
+            ampiezza_animazione_katana
+        )
+
+
+    # Disegno dell'animazione della kusarigama
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 4
+        and tempo_animazione_kusarigama > 0):
+
+        disegna_area_kusarigama(
+            direzione_attacco_kusarigama,
+            tempo_animazione_kusarigama,
+            camera_x,
+            camera_y,
+            portata_animazione_kusarigama,
+            ampiezza_animazione_kusarigama
+        )
 
     # Disegno degli elementi ordinati per profondità
     for profondita, texture, rettangolo in elementi_disegno:
