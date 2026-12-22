@@ -390,8 +390,8 @@ def converti_coordinate_schermo(x, y, camera_x, camera_y):
     posizione_x = larghezza_mondo // 2 + x_iso - camera_iso_x
     posizione_y = altezza_mondo // 2 + y_iso - camera_iso_y
 
-    # Restituzione delle coordinate finali
-    return round(posizione_x), round(posizione_y)
+    # Restituzione delle coordinate senza arrotondamento
+    return posizione_x, posizione_y
 
 # Conversione delle coordinate alla risoluzione effettiva
 def converti_coordinate_schermo_effettive(x, y, camera_x, camera_y):
