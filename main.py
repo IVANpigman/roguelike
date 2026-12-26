@@ -291,9 +291,15 @@ fattore_iso_y = altezza_tile_iso / 2
 
 # Creazione della texture del pavimento isometrico
 
+# Rotazione della texture del pavimento di 90 gradi
+texture_pavimento_ruotata = pygame.transform.rotate(
+    texture_originali["pavimento"],
+    90
+)
+
 # Ridimensionamento della texture alla forma del diamante
 texture_pavimento_iso_base = pygame.transform.smoothscale(
-    texture_originali["pavimento"],
+    texture_pavimento_ruotata,
     (larghezza_tile_iso, altezza_tile_iso)
 )
 
@@ -342,29 +348,7 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
             (larghezza, altezza)
         )
 
-        # Vertici del diamante isometrico
-        punti = [
-            (larghezza // 2, 0),
-            (larghezza, altezza // 2),
-            (larghezza // 2, altezza),
-            (0, altezza // 2)
-        ]
-
-        # Spessore del bordo in base alla scala
-        spessore = max(
-            1,
-            round(larghezza / larghezza_tile_iso)
-        )
-
-        # Disegno del bordo direttamente sulla texture
-        pygame.draw.polygon(
-            texture,
-            (48, 48, 54),
-            punti,
-            spessore
-        )
-
-        # Memorizzazione della texture completa
+        # Memorizzazione della texture senza bordo
         cache_pavimento_iso[chiave] = texture
 
     # Restituzione della texture
