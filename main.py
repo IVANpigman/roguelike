@@ -291,42 +291,48 @@ fattore_iso_y = altezza_tile_iso / 2
 
 # Creazione della texture del pavimento isometrico
 
-# Rotazione della texture del pavimento di 90 gradi
-texture_pavimento_ruotata = pygame.transform.rotate(
-    texture_originali["pavimento"],
-    90
-)
+# Recupero della texture originale senza rotazioni
+texture_pavimento_originale = texture_originali["pavimento"]
 
-# Ridimensionamento della texture alla forma del diamante
-texture_pavimento_iso_base = pygame.transform.smoothscale(
-    texture_pavimento_ruotata,
-    (larghezza_tile_iso, altezza_tile_iso)
-)
+# Dimensioni della texture originale
+larghezza_originale = texture_pavimento_originale.get_width()
+altezza_originale = texture_pavimento_originale.get_height()
 
-# Creazione della maschera trasparente
-maschera_pavimento_iso = pygame.Surface(
+# Creazione della superficie isometrica trasparente
+texture_pavimento_iso_base = pygame.Surface(
     (larghezza_tile_iso, altezza_tile_iso),
     pygame.SRCALPHA
 )
 
-# Forma del diamante isometrico
-pygame.draw.polygon(
-    maschera_pavimento_iso,
-    (255, 255, 255, 255),
-    [
-        (larghezza_tile_iso // 2, 0),
-        (larghezza_tile_iso, altezza_tile_iso // 2),
-        (larghezza_tile_iso // 2, altezza_tile_iso),
-        (0, altezza_tile_iso // 2)
-    ]
-)
+# Proiezione della texture originale sul diamante
+for y in range(altezza_tile_iso):
+    for x in range(larghezza_tile_iso):
 
-# Applicazione della maschera alla texture
-texture_pavimento_iso_base.blit(
-    maschera_pavimento_iso,
-    (0, 0),
-    special_flags=pygame.BLEND_RGBA_MULT
-)
+        # Coordinate normalizzate del pixel
+        posizione_x = (x + 0.5) / larghezza_tile_iso
+        posizione_y = (y + 0.5) / altezza_tile_iso
+
+        # Conversione dalle coordinate isometriche
+        # alle coordinate della texture originale
+        u = posizione_y + posizione_x - 0.5
+        v = posizione_y - posizione_x + 0.5
+
+        # Controllo dei pixel interni al diamante
+        if 0 <= u < 1 and 0 <= v < 1:
+
+            # Recupero del pixel originale
+            x_originale = int(u * larghezza_originale)
+            y_originale = int(v * altezza_originale)
+
+            colore = texture_pavimento_originale.get_at(
+                (x_originale, y_originale)
+            )
+
+            # Inserimento del pixel nella texture isometrica
+            texture_pavimento_iso_base.set_at(
+                (x, y),
+                colore
+            )
 
 # Cache delle texture isometriche ridimensionate
 cache_pavimento_iso = {}
@@ -345,7 +351,7 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
         # Ridimensionamento leggermente maggiorato per eliminare gli spazi
         texture = pygame.transform.smoothscale(
             texture_pavimento_iso_base,
-            (larghezza + 2, altezza + 2)
+            (larghezza, altezza)
         )
 
         # Memorizzazione della texture senza bordo
@@ -6957,7 +6963,7 @@ while running:
 
                 # Posizionamento della texture
                 rettangolo_tile = texture_tile.get_rect(
-                    midtop=(x, y - 1)
+                    midtop=(x, y)
                 )
 
                 # Disegno della texture
@@ -7019,7 +7025,7 @@ while running:
 
                         # Posizionamento della texture
                         rettangolo_tile = texture_tile.get_rect(
-                            midtop=(x, y - 1)
+                            midtop=(x, y)
                         )
 
                         # Disegno della texture
