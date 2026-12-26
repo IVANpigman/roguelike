@@ -6946,7 +6946,7 @@ while running:
                 )
 
     # Pulizia della finestra principale
-    schermo_finestra.fill(nero)
+    schermo_finestra.fill((150, 150, 150))
 
     # Pavimento dell'hub
     if zona_corrente == "hub":
