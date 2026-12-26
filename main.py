@@ -298,31 +298,47 @@ texture_pavimento_originale = texture_originali["pavimento"]
 larghezza_originale = texture_pavimento_originale.get_width()
 altezza_originale = texture_pavimento_originale.get_height()
 
+# Margine aggiuntivo per eliminare le giunture tra le celle
+margine_pavimento = 2
+
 # Creazione della superficie isometrica trasparente
 texture_pavimento_iso_base = pygame.Surface(
-    (larghezza_tile_iso, altezza_tile_iso),
+    (
+        larghezza_tile_iso + margine_pavimento * 2,
+        altezza_tile_iso + margine_pavimento * 2
+    ),
     pygame.SRCALPHA
 )
 
 # Proiezione della texture originale sul diamante
-for y in range(altezza_tile_iso):
-    for x in range(larghezza_tile_iso):
+for y in range(texture_pavimento_iso_base.get_height()):
+    for x in range(texture_pavimento_iso_base.get_width()):
 
         # Coordinate normalizzate del pixel
-        posizione_x = (x + 0.5) / larghezza_tile_iso
-        posizione_y = (y + 0.5) / altezza_tile_iso
+        posizione_x = (x - margine_pavimento + 0.5) / larghezza_tile_iso
+        posizione_y = (y - margine_pavimento + 0.5) / altezza_tile_iso
 
-        # Conversione dalle coordinate isometriche
-        # alle coordinate della texture originale
+        # Conversione delle coordinate
         u = posizione_y + posizione_x - 0.5
         v = posizione_y - posizione_x + 0.5
 
-        # Controllo dei pixel interni al diamante
-        if 0 <= u < 1 and 0 <= v < 1:
+        # Estensione dei bordi del diamante
+        margine_u = margine_pavimento / altezza_tile_iso
+        margine_v = margine_pavimento / altezza_tile_iso
+
+        if (
+            -margine_u <= u < 1 + margine_u
+            and -margine_v <= v < 1 + margine_v
+        ):
 
             # Recupero del pixel originale
-            x_originale = int(u * larghezza_originale)
-            y_originale = int(v * altezza_originale)
+            x_originale = max(
+                0, min(larghezza_originale - 1, int(u * larghezza_originale))
+            )
+
+            y_originale = max(
+                0, min(altezza_originale - 1, int(v * altezza_originale))
+            )
 
             colore = texture_pavimento_originale.get_at(
                 (x_originale, y_originale)
@@ -348,13 +364,16 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
     # Controllo della cache
     if chiave not in cache_pavimento_iso:
 
-        # Ridimensionamento leggermente maggiorato per eliminare gli spazi
+        # Ridimensionamento del pavimento con margine
         texture = pygame.transform.smoothscale(
             texture_pavimento_iso_base,
-            (larghezza, altezza)
+            (
+                larghezza + margine_pavimento * 2,
+                altezza + margine_pavimento * 2
+            )
         )
 
-        # Memorizzazione della texture senza bordo
+        # Memorizzazione della texture
         cache_pavimento_iso[chiave] = texture
 
     # Restituzione della texture
@@ -6963,7 +6982,7 @@ while running:
 
                 # Posizionamento della texture
                 rettangolo_tile = texture_tile.get_rect(
-                    midtop=(x, y)
+                    midtop=(x, y - margine_pavimento)
                 )
 
                 # Disegno della texture
@@ -7025,7 +7044,7 @@ while running:
 
                         # Posizionamento della texture
                         rettangolo_tile = texture_tile.get_rect(
-                            midtop=(x, y)
+                            midtop=(x, y - margine_pavimento)
                         )
 
                         # Disegno della texture
