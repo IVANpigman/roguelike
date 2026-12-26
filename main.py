@@ -290,37 +290,46 @@ fattore_iso_x = larghezza_tile_iso / 2
 fattore_iso_y = altezza_tile_iso / 2
 
 # Creazione della texture del pavimento isometrico
-
-# Ridimensionamento della texture alla forma del diamante
-texture_pavimento_iso_base = pygame.transform.smoothscale(
-    texture_originali["pavimento"],
-    (larghezza_tile_iso, altezza_tile_iso)
-)
-
-# Creazione della maschera trasparente
-maschera_pavimento_iso = pygame.Surface(
+texture_pavimento_iso_base = pygame.Surface(
     (larghezza_tile_iso, altezza_tile_iso),
     pygame.SRCALPHA
 )
 
-# Forma del diamante isometrico
-pygame.draw.polygon(
-    maschera_pavimento_iso,
-    (255, 255, 255, 255),
-    [
-        (larghezza_tile_iso // 2, 0),
-        (larghezza_tile_iso, altezza_tile_iso // 2),
-        (larghezza_tile_iso // 2, altezza_tile_iso),
-        (0, altezza_tile_iso // 2)
-    ]
-)
+# Recupero della texture originale
+texture_pavimento_originale = texture_originali["pavimento"]
 
-# Applicazione della maschera alla texture
-texture_pavimento_iso_base.blit(
-    maschera_pavimento_iso,
-    (0, 0),
-    special_flags=pygame.BLEND_RGBA_MULT
-)
+larghezza_originale = texture_pavimento_originale.get_width()
+altezza_originale = texture_pavimento_originale.get_height()
+
+# Trasformazione della texture quadrata in prospettiva isometrica
+for y in range(altezza_tile_iso):
+    for x in range(larghezza_tile_iso):
+
+        # Coordinate relative al vertice superiore del rombo
+        dx = (x - larghezza_tile_iso / 2) / (larghezza_tile_iso / 2)
+        dy = y / (altezza_tile_iso / 2)
+
+        # Conversione dalle coordinate isometriche
+        # alle coordinate della texture originale
+        u = (dy + dx) / 2
+        v = (dy - dx) / 2
+
+        # Controllo dei limiti del rombo
+        if 0 <= u < 1 and 0 <= v < 1:
+
+            # Recupero del pixel originale
+            originale_x = int(u * larghezza_originale)
+            originale_y = int(v * altezza_originale)
+
+            colore = texture_pavimento_originale.get_at(
+                (originale_x, originale_y)
+            )
+
+            # Posizionamento del pixel nella texture isometrica
+            texture_pavimento_iso_base.set_at(
+                (x, y),
+                colore
+            )
 
 # Cache delle texture isometriche ridimensionate
 cache_pavimento_iso = {}
