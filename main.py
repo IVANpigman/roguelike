@@ -342,10 +342,10 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
     # Controllo della cache
     if chiave not in cache_pavimento_iso:
 
-        # Ridimensionamento della texture
+        # Ridimensionamento leggermente maggiorato per eliminare gli spazi
         texture = pygame.transform.smoothscale(
             texture_pavimento_iso_base,
-            (larghezza, altezza)
+            (larghezza + 2, altezza + 2)
         )
 
         # Memorizzazione della texture senza bordo
@@ -6957,7 +6957,7 @@ while running:
 
                 # Posizionamento della texture
                 rettangolo_tile = texture_tile.get_rect(
-                    midtop=(x, y)
+                    midtop=(x, y - 1)
                 )
 
                 # Disegno della texture
@@ -7019,7 +7019,7 @@ while running:
 
                         # Posizionamento della texture
                         rettangolo_tile = texture_tile.get_rect(
-                            midtop=(x, y)
+                            midtop=(x, y - 1)
                         )
 
                         # Disegno della texture
