@@ -291,68 +291,39 @@ fattore_iso_y = altezza_tile_iso / 2
 
 # Creazione della texture del pavimento isometrico
 
-# Recupero della texture originale senza rotazioni
-texture_pavimento_originale = texture_originali["pavimento"]
+# Ridimensionamento della texture alla forma del diamante
+texture_pavimento_iso_base = pygame.transform.smoothscale(
+    texture_originali["pavimento"],
+    (larghezza_tile_iso, altezza_tile_iso)
+)
 
-# Dimensioni della texture originale
-larghezza_originale = texture_pavimento_originale.get_width()
-altezza_originale = texture_pavimento_originale.get_height()
-
-# Margine aggiuntivo per eliminare le giunture tra le celle
-margine_pavimento = 2
-
-# Creazione della superficie isometrica trasparente
-texture_pavimento_iso_base = pygame.Surface(
-    (
-        larghezza_tile_iso + margine_pavimento * 2,
-        altezza_tile_iso + margine_pavimento * 2
-    ),
+# Creazione della maschera trasparente
+maschera_pavimento_iso = pygame.Surface(
+    (larghezza_tile_iso, altezza_tile_iso),
     pygame.SRCALPHA
 )
 
-# Proiezione della texture originale sul diamante
-for y in range(texture_pavimento_iso_base.get_height()):
-    for x in range(texture_pavimento_iso_base.get_width()):
+# Forma del diamante isometrico
+pygame.draw.polygon(
+    maschera_pavimento_iso,
+    (255, 255, 255, 255),
+    [
+        (larghezza_tile_iso // 2, 0),
+        (larghezza_tile_iso, altezza_tile_iso // 2),
+        (larghezza_tile_iso // 2, altezza_tile_iso),
+        (0, altezza_tile_iso // 2)
+    ]
+)
 
-        # Coordinate normalizzate del pixel
-        posizione_x = (x - margine_pavimento + 0.5) / larghezza_tile_iso
-        posizione_y = (y - margine_pavimento + 0.5) / altezza_tile_iso
-
-        # Conversione delle coordinate
-        u = posizione_y + posizione_x - 0.5
-        v = posizione_y - posizione_x + 0.5
-
-        # Estensione dei bordi del diamante
-        margine_u = margine_pavimento / altezza_tile_iso
-        margine_v = margine_pavimento / altezza_tile_iso
-
-        if (
-            -margine_u <= u < 1 + margine_u
-            and -margine_v <= v < 1 + margine_v
-        ):
-
-            # Recupero del pixel originale
-            x_originale = max(
-                0, min(larghezza_originale - 1, int(u * larghezza_originale))
-            )
-
-            y_originale = max(
-                0, min(altezza_originale - 1, int(v * altezza_originale))
-            )
-
-            colore = texture_pavimento_originale.get_at(
-                (x_originale, y_originale)
-            )
-
-            # Inserimento del pixel nella texture isometrica
-            texture_pavimento_iso_base.set_at(
-                (x, y),
-                colore
-            )
+# Applicazione della maschera alla texture
+texture_pavimento_iso_base.blit(
+    maschera_pavimento_iso,
+    (0, 0),
+    special_flags=pygame.BLEND_RGBA_MULT
+)
 
 # Cache delle texture isometriche ridimensionate
 cache_pavimento_iso = {}
-
 
 
 # Funzione per ottenere la texture isometrica del pavimento
@@ -364,13 +335,10 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
     # Controllo della cache
     if chiave not in cache_pavimento_iso:
 
-        # Ridimensionamento del pavimento con margine
+        # Ridimensionamento della texture
         texture = pygame.transform.smoothscale(
             texture_pavimento_iso_base,
-            (
-                larghezza + margine_pavimento * 2,
-                altezza + margine_pavimento * 2
-            )
+            (larghezza, altezza)
         )
 
         # Memorizzazione della texture
@@ -6982,7 +6950,7 @@ while running:
 
                 # Posizionamento della texture
                 rettangolo_tile = texture_tile.get_rect(
-                    midtop=(x, y - margine_pavimento)
+                    midtop=(x, y)
                 )
 
                 # Disegno della texture
@@ -7044,7 +7012,7 @@ while running:
 
                         # Posizionamento della texture
                         rettangolo_tile = texture_tile.get_rect(
-                            midtop=(x, y - margine_pavimento)
+                            midtop=(x, y)
                         )
 
                         # Disegno della texture
