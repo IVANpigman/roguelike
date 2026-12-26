@@ -344,19 +344,61 @@ def ottieni_texture_pavimento_iso(larghezza, altezza):
     # Controllo della cache
     if chiave not in cache_pavimento_iso:
 
-        # Margine per sovrapporre i bordi delle celle
-        margine = 2
+        # Estensione dei bordi per chiudere le giunzioni
+        margine = 3
 
-        # Ridimensionamento della texture
-        texture = pygame.transform.smoothscale(
-            texture_pavimento_iso_base,
-            (larghezza + margine * 2, altezza + margine * 2)
+        texture = pygame.Surface(
+            (larghezza + margine * 2, altezza + margine * 2),
+            pygame.SRCALPHA
         )
+
+        # Estensione dei bordi del rombo
+        estensione = margine / altezza
+
+        for y in range(texture.get_height()):
+            for x in range(texture.get_width()):
+
+                # Coordinate rispetto al centro del rombo
+                dx = (
+                    x + 0.5 - texture.get_width() / 2
+                ) / (larghezza / 2)
+
+                dy = (
+                    y + 0.5 - texture.get_height() / 2
+                ) / (altezza / 2) + 1
+
+                # Conversione nelle coordinate originali
+                u = (dy + dx) / 2
+                v = (dy - dx) / 2
+
+                # Inclusione dei pixel lungo i bordi
+                if (
+                    -estensione <= u <= 1 + estensione
+                    and -estensione <= v <= 1 + estensione
+                ):
+
+                    # Ripetizione dei pixel del bordo
+                    originale_x = max(
+                        0,
+                        min(larghezza_originale - 1,
+                            int(u * larghezza_originale))
+                    )
+
+                    originale_y = max(
+                        0,
+                        min(altezza_originale - 1,
+                            int(v * altezza_originale))
+                    )
+
+                    colore = texture_pavimento_originale.get_at(
+                        (originale_x, originale_y)
+                    )
+
+                    texture.set_at((x, y), colore)
 
         # Memorizzazione della texture
         cache_pavimento_iso[chiave] = texture
 
-    # Restituzione della texture
     return cache_pavimento_iso[chiave]
 
 
