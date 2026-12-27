@@ -2227,6 +2227,9 @@ velocita = 300
 # False = destra, True = sinistra
 verso_sinistra_giocatore = False
 
+# Direzione dell'ultimo sparo della pistola
+verso_sinistra_attacco_pistola = False
+
 # Ultimo orientamento valido dei nemici
 orientamenti_nemici = {}
 
@@ -5195,6 +5198,13 @@ while running:
                         bersaglio.centery - giocatore.centery
                     )
 
+                    # Memorizzazione della direzione orizzontale dello sparo
+                    if direzione_proiettile.x < 0:
+                        verso_sinistra_attacco_pistola = True
+
+                    elif direzione_proiettile.x > 0:
+                        verso_sinistra_attacco_pistola = False
+
                     # Controllo che la direzione sia valida
                     if direzione_proiettile.length_squared() > 0:
 
@@ -6457,8 +6467,18 @@ while running:
         texture_giocatore_frame
     )
 
+    # Direzione grafica del giocatore
+    orientamento_giocatore = verso_sinistra_giocatore
+
+    # Durante lo sparo, il giocatore guarda il bersaglio
+    if (
+        arma_selezionata == 1
+        and timer_attacco_pistola > intervallo_attacco_pistola - 0.12
+    ):
+        orientamento_giocatore = verso_sinistra_attacco_pistola
+
     # Aggiornamento dell'orientamento del giocatore
-    orientamenti_disegno[id(rettangolo_giocatore)] = verso_sinistra_giocatore
+    orientamenti_disegno[id(rettangolo_giocatore)] = orientamento_giocatore
 
     # Profondità isometrica del giocatore
     profondita_giocatore = (
