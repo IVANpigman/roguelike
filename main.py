@@ -5198,11 +5198,17 @@ while running:
                         bersaglio.centery - giocatore.centery
                     )
 
-                    # Memorizzazione della direzione orizzontale dello sparo
-                    if direzione_proiettile.x < 0:
+                    # Calcolo della posizione orizzontale del bersaglio sullo schermo
+                    differenza_orizzontale = (
+                        (bersaglio.centerx - giocatore.centerx)
+                        - (bersaglio.centery - giocatore.centery)
+                    )
+
+                    # Memorizzazione della direzione dello sparo
+                    if differenza_orizzontale < 0:
                         verso_sinistra_attacco_pistola = True
 
-                    elif direzione_proiettile.x > 0:
+                    elif differenza_orizzontale > 0:
                         verso_sinistra_attacco_pistola = False
 
                     # Controllo che la direzione sia valida
