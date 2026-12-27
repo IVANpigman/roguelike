@@ -3918,6 +3918,9 @@ running = True
 camera_x = giocatore.centerx
 camera_y = giocatore.centery
 
+# Tempo delle animazioni, bloccato durante le pause
+tempo_animazioni = 0.0
+
 # Main
 while running:
 
@@ -4759,6 +4762,9 @@ while running:
         and not schermata_achievement
         and not schermata_statistiche
     ):
+
+        # Aggiornamento del tempo delle animazioni
+        tempo_animazioni += dt
 
         # Rigenerazione passiva della salute
         if (
@@ -6588,7 +6594,7 @@ while running:
             durata_frame_camminata = 150
 
             frame_camminata = (
-                pygame.time.get_ticks() // durata_frame_camminata
+                int(tempo_animazioni * 1000) // durata_frame_camminata
             ) % 2
 
             if frame_camminata == 0:
@@ -6762,7 +6768,7 @@ while running:
                 durata_frame_camminata_nemico = 150
 
                 frame_camminata_nemico = (
-                    pygame.time.get_ticks()
+                    int(tempo_animazioni * 1000)
                     // durata_frame_camminata_nemico
                 ) % 2
 
@@ -6819,7 +6825,7 @@ while running:
                 durata_frame_camminata_ranged = 150
 
                 frame_camminata_ranged = (
-                    pygame.time.get_ticks()
+                    int(tempo_animazioni * 1000)
                     // durata_frame_camminata_ranged
                 ) % 2
 
@@ -7059,7 +7065,7 @@ while running:
     # Effetto lampeggiante durante l'invulnerabilità
     if tempo_invulnerabilita > 0:
 
-        if (pygame.time.get_ticks() // 100) % 2 == 0:
+        if (int(tempo_animazioni * 1000) // 100) % 2 == 0:
             texture_giocatore_frame.set_alpha(0)
         else:
             texture_giocatore_frame.set_alpha(255)
