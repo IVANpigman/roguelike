@@ -134,6 +134,8 @@ texture_proiettile_pistola = pygame.image.load("assets/images/proiettile_pistola
 texture_proiettile_scettro = pygame.image.load("assets/images/proiettile_scettro.png").convert_alpha()
 texture_proiettile_balestra = pygame.image.load("assets/images/proiettile_balestra.png").convert_alpha()
 texture_exp = pygame.image.load("assets/images/exp.png").convert_alpha()
+# Texture della sfera EXP media
+texture_exp_media = pygame.image.load("assets/images/exp_media.png").convert_alpha()
 texture_exp_grande = pygame.image.load("assets/images/exp_grande.png").convert_alpha()
 texture_calamita = pygame.image.load("assets/images/calamita.png").convert_alpha()
 texture_pozione = pygame.image.load("assets/images/pozione.png").convert_alpha()
@@ -177,6 +179,9 @@ texture_originali = {
     "proiettile_scettro": texture_proiettile_scettro,
     "proiettile_balestra": texture_proiettile_balestra,
     "exp": texture_exp,
+    "exp_grande": texture_exp_grande,
+    "exp": texture_exp,
+    "exp_media": texture_exp_media,
     "exp_grande": texture_exp_grande,
     "calamita": texture_calamita,
     "pozione": texture_pozione,
@@ -271,6 +276,7 @@ texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pis
 texture_proiettile_scettro = pygame.transform.smoothscale(texture_proiettile_scettro, (20, 20))
 texture_proiettile_balestra = pygame.transform.smoothscale(texture_proiettile_balestra, (20, 20))
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
+texture_exp_media = pygame.transform.smoothscale(texture_exp_media, (32, 32))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
 texture_calamita = pygame.transform.smoothscale(texture_calamita, (32, 32))
 texture_pozione = pygame.transform.smoothscale(texture_pozione, (32, 32))
@@ -322,6 +328,7 @@ texture_originali_render = {
     id(texture_boss): "boss",
     id(texture_cassa): "cassa",
     id(texture_exp): "exp",
+    id(texture_exp_media): "exp_media",
     id(texture_exp_grande): "exp_grande",
     id(texture_proiettile): "proiettile",
     id(texture_proiettile_pistola): "proiettile_pistola",
@@ -1381,6 +1388,10 @@ def crea_sfera_exp(nemico, quantita):
     # Scelta della texture in base alla quantità di esperienza
     if quantita >= 50:
         texture = texture_exp_grande
+
+    elif quantita >= 20:
+        texture = texture_exp_media
+
     else:
         texture = texture_exp
 
@@ -1563,8 +1574,12 @@ def infliggi_danno_nemico(nemico, danno):
             # Rimozione del nemico dalla lista corretta
             if nemico in nemici:
 
-                # Creazione della sfera di esperienza
-                crea_sfera_exp(nemico, 10)
+                # Probabilità di drop della sfera EXP media del 10%
+                if random.random() < 0.10:
+                    crea_sfera_exp(nemico, 20)
+
+                else:
+                    crea_sfera_exp(nemico, 10)
 
                 # Rimozione dell'eventuale attacco in preparazione
                 attacchi_in_preparazione_nemici.pop(id(nemico), None)
@@ -6943,6 +6958,7 @@ while running:
     # Texture la cui posizione viene identificata dal centro
     texture_con_centro = (
         texture_exp,
+        texture_exp_media,
         texture_exp_grande,
         texture_calamita,
         texture_pozione,
