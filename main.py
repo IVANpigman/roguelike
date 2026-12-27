@@ -236,10 +236,10 @@ texture_giocatore4 = pygame.transform.smoothscale(texture_giocatore4, (50, 50))
 texture_giocatore5 = pygame.transform.smoothscale(texture_giocatore5, (50, 50))
 texture_pavimento = pygame.transform.smoothscale(texture_pavimento, (64, 64))
 texture_albero = pygame.transform.smoothscale(texture_albero, (160, 192))
-texture_statua = pygame.transform.smoothscale(texture_statua, (64, 64))
-texture_statua_usata = pygame.transform.smoothscale(texture_statua_usata, (64, 64))
-texture_fontana = pygame.transform.smoothscale(texture_fontana, (96, 96))
-texture_libreria = pygame.transform.smoothscale(texture_libreria, (64, 64))
+texture_statua = pygame.transform.smoothscale(texture_statua, (96, 128))
+texture_statua_usata = pygame.transform.smoothscale(texture_statua_usata, (96, 128))
+texture_fontana = pygame.transform.smoothscale(texture_fontana, (144, 144))
+texture_libreria = pygame.transform.smoothscale(texture_libreria, (96, 128))
 texture_portale = pygame.transform.smoothscale(texture_portale, (96, 96))
 texture_nemico = pygame.transform.smoothscale(texture_nemico, (50, 50))
 
@@ -777,8 +777,29 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
         else:
             continue
 
+        # Selezione della texture dell'oggetto
+        if destinazione is statue:
+            texture_oggetto = texture_statua
+
+        elif destinazione is fontane:
+            texture_oggetto = texture_fontana
+
+        else:
+            texture_oggetto = texture_libreria
+
+        # Calcolo delle dimensioni della hitbox
+        larghezza_hitbox, profondita_hitbox = calcola_dimensioni_hitbox(
+            texture_oggetto
+        )
+
         # Creazione della hitbox ancorata alla base dell'oggetto
-        oggetto = pygame.Rect(0, 0, 30, 20)
+        oggetto = pygame.Rect(
+            0,
+            0,
+            larghezza_hitbox,
+            profondita_hitbox
+        )
+
         oggetto.midbottom = (x, y)
 
         # Creazione dello spazio di sicurezza
@@ -798,6 +819,34 @@ def genera_oggetti_chunk(chunk_x, chunk_y, chunk):
 
     # Restituzione degli oggetti generati
     return statue, fontane, librerie
+
+# Calcolo della hitbox dalla base visibile della texture
+def calcola_dimensioni_hitbox(texture):
+
+    # Rettangolo contenente soltanto i pixel visibili
+    area_visibile = texture.get_bounding_rect(min_alpha=127)
+
+    # Consideriamo il 20% inferiore dell'oggetto
+    altezza_base = max(1, round(area_visibile.height * 0.20))
+
+    area_base = pygame.Rect(
+        area_visibile.left,
+        area_visibile.bottom - altezza_base,
+        area_visibile.width,
+        altezza_base
+    )
+
+    # Recupero dei pixel visibili nella parte inferiore
+    base_visibile = texture.subsurface(area_base).get_bounding_rect(
+        min_alpha=127
+    )
+
+    # Conversione approssimativa dalla larghezza isometrica
+    # alle dimensioni della hitbox nel mondo
+    larghezza = max(1, round(base_visibile.width / 2))
+    profondita = max(1, round(larghezza * 0.65))
+
+    return larghezza, profondita
 
 # Funzione per ottenere un chunk
 def ottieni_chunk(chunk_x, chunk_y):
