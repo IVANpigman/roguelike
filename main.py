@@ -75,6 +75,17 @@ superficie_mondo = pygame.Surface(
 # Caricamento delle texture
 texture_giocatore = pygame.image.load("assets/images/giocatore.png").convert_alpha()
 texture_giocatore_originale_alta = texture_giocatore.copy()
+
+# Frame della camminata del giocatore con pistola
+texture_giocatore_camminata1 = pygame.image.load(
+    "assets/images/giocatore_camminata1.png"
+).convert_alpha()
+
+# Frame dell'attacco con la pistola
+texture_attacco_pistola = pygame.image.load(
+    "assets/images/attacco_pistola.png"
+).convert_alpha()
+
 texture_giocatore2 = pygame.image.load("assets/images/giocatore2.png").convert_alpha()
 texture_giocatore3 = pygame.image.load("assets/images/giocatore3.png").convert_alpha()
 texture_giocatore4 = pygame.image.load("assets/images/giocatore4.png").convert_alpha()
@@ -112,6 +123,8 @@ texture_pc = pygame.image.load("assets/images/pc.png").convert_alpha()
 # Conservazione delle texture originali ad alta risoluzione
 texture_originali = {
     "giocatore": texture_giocatore,
+    "giocatore_camminata1": texture_giocatore_camminata1,
+    "attacco_pistola": texture_attacco_pistola,
     "giocatore2": texture_giocatore2,
     "giocatore3": texture_giocatore3,
     "giocatore4": texture_giocatore4,
@@ -178,6 +191,16 @@ def ottieni_texture_mondo(nome, dimensione_logica):
 # Ridimensionamento delle texture
 texture_giocatore = pygame.transform.smoothscale(texture_giocatore, (50, 50))
 texture_giocatore_originale = texture_giocatore.copy()
+
+# Ridimensionamento dei frame del giocatore con pistola
+texture_giocatore_camminata1 = pygame.transform.smoothscale(
+    texture_giocatore_camminata1, (50, 50)
+)
+
+texture_attacco_pistola = pygame.transform.smoothscale(
+    texture_attacco_pistola, (50, 50)
+)
+
 texture_giocatore2 = pygame.transform.smoothscale(texture_giocatore2, (50, 50))
 texture_giocatore3 = pygame.transform.smoothscale(texture_giocatore3, (50, 50))
 texture_giocatore4 = pygame.transform.smoothscale(texture_giocatore4, (50, 50))
@@ -232,6 +255,8 @@ maschere_texture_ambientali = {
 # Associazione tra texture ridimensionate e texture originali
 texture_originali_render = {
     id(texture_giocatore): "giocatore",
+    id(texture_giocatore_camminata1): "giocatore_camminata1",
+    id(texture_attacco_pistola): "attacco_pistola",
     id(texture_giocatore_originale): "giocatore",
     id(texture_giocatore2): "giocatore2",
     id(texture_giocatore3): "giocatore3",
@@ -4584,6 +4609,9 @@ while running:
         # Annullamento di eventuali richieste di dash
         richiesta_dash = False
 
+    # Stato della camminata del giocatore
+    giocatore_in_movimento = False
+
     # Aggiornamenti del gioco disattivati durante le schermate
     if (
         not schermata_pausa
@@ -4705,6 +4733,9 @@ while running:
 
             # Movimento normale
             spostamento = movimento * velocita_attuale * dt
+
+        # Verifica dello spostamento del giocatore
+        giocatore_in_movimento = spostamento.length_squared() > 0
 
         # Aggiornamento della mappa in base alla zona
         if zona_corrente == "dungeon":
@@ -6380,13 +6411,50 @@ while running:
                     camera_y
                 )
 
+    # Texture del giocatore da disegnare
+    texture_giocatore_frame = texture_giocatore
+
+    # Animazioni del giocatore con pistola
+    if arma_selezionata == 1:
+
+        # Durata del frame di sparo
+        durata_frame_pistola = 0.12
+
+        # Attacco: priorità sulla camminata
+        if (
+            timer_attacco_pistola > 0
+            and timer_attacco_pistola >
+            intervallo_attacco_pistola - durata_frame_pistola
+        ):
+            texture_giocatore_frame = texture_attacco_pistola
+
+        # Camminata
+        elif giocatore_in_movimento:
+
+            # Durata di ciascun frame in millisecondi
+            durata_frame_camminata = 150
+
+            frame_camminata = (
+                pygame.time.get_ticks() // durata_frame_camminata
+            ) % 2
+
+            if frame_camminata == 0:
+                texture_giocatore_frame = texture_giocatore_originale
+
+            else:
+                texture_giocatore_frame = texture_giocatore_camminata1
+
+        # Riposo
+        else:
+            texture_giocatore_frame = texture_giocatore_originale
+
     # Punto di appoggio del giocatore
     punto_appoggio_giocatore = (giocatore.centerx, giocatore.bottom)
 
     # Rettangolo grafico del giocatore
     rettangolo_giocatore = crea_rettangolo_grafico(
         punto_appoggio_giocatore,
-        texture_giocatore
+        texture_giocatore_frame
     )
 
     # Aggiornamento dell'orientamento del giocatore
@@ -6400,7 +6468,7 @@ while running:
     # Aggiunta del giocatore
     elementi_disegno.append((
         profondita_giocatore,
-        texture_giocatore,
+        texture_giocatore_frame,
         rettangolo_giocatore
     ))
 
@@ -6756,28 +6824,12 @@ while running:
     if tempo_invulnerabilita > 0:
 
         if (pygame.time.get_ticks() // 100) % 2 == 0:
-            texture_giocatore.set_alpha(0)
+            texture_giocatore_frame.set_alpha(0)
         else:
-            texture_giocatore.set_alpha(255)
+            texture_giocatore_frame.set_alpha(255)
 
     else:
-        texture_giocatore.set_alpha(255)
-    
-    # Disegno dell'animazione del coltello
-    if (zona_corrente == "dungeon"
-        and not gioco_terminato
-        and not schermata_selezione_arma
-        and arma_selezionata == 1
-        and tempo_animazione_coltello > 0):
-
-        disegna_area_coltello(
-            direzione_attacco_coltello,
-            tempo_animazione_coltello,
-            camera_x,
-            camera_y,
-            portata_animazione_coltello,
-            ampiezza_animazione_coltello
-        )
+        texture_giocatore_frame.set_alpha(255)
 
 
     # Disegno dell'animazione della katana
@@ -6817,7 +6869,7 @@ while running:
     for profondita, texture, rettangolo in elementi_disegno:
 
         # Individuazione dell'ombra
-        if texture == texture_giocatore:
+        if texture is texture_giocatore_frame:
 
             ombra = ombra_giocatore
 
@@ -7104,7 +7156,8 @@ while running:
         )
 
         # Conservazione della trasparenza del giocatore
-        if texture == texture_giocatore:
+        if texture is texture_giocatore_frame:
+            texture_alta = texture_alta.copy()
             texture_alta.set_alpha(texture.get_alpha())
 
         # Trasparenza degli oggetti che coprono il giocatore
