@@ -4752,8 +4752,6 @@ while running:
         # Annullamento di eventuali richieste di dash
         richiesta_dash = False
 
-    # Stato della camminata del giocatore
-    giocatore_in_movimento = False
 
     # Aggiornamenti del gioco disattivati durante le schermate
     if (
@@ -4761,7 +4759,11 @@ while running:
         and not schermata_level_up
         and not schermata_achievement
         and not schermata_statistiche
+        and not schermata_selezione_arma
     ):
+
+        # Stato della camminata del giocatore
+        giocatore_in_movimento = False
 
         # Aggiornamento del tempo delle animazioni
         tempo_animazioni += dt
