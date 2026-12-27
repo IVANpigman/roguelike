@@ -275,6 +275,33 @@ texture_fontana_usata = pygame.transform.smoothscale(texture_fontana_usata, (96,
 texture_proiettile_pistola = pygame.transform.smoothscale(texture_proiettile_pistola, (20, 20))
 texture_proiettile_scettro = pygame.transform.smoothscale(texture_proiettile_scettro, (20, 20))
 texture_proiettile_balestra = pygame.transform.smoothscale(texture_proiettile_balestra, (20, 20))
+
+# Rimozione dello spazio trasparente intorno alle sfere EXP
+texture_exp = texture_exp.subsurface(
+    texture_exp.get_bounding_rect()
+).copy()
+
+texture_exp_media = texture_exp_media.subsurface(
+    texture_exp_media.get_bounding_rect()
+).copy()
+
+texture_exp_grande = texture_exp_grande.subsurface(
+    texture_exp_grande.get_bounding_rect()
+).copy()
+
+# Aggiornamento delle texture originali delle sfere EXP
+texture_originali["exp"] = texture_originali["exp"].subsurface(
+    texture_originali["exp"].get_bounding_rect()
+).copy()
+
+texture_originali["exp_media"] = texture_originali["exp_media"].subsurface(
+    texture_originali["exp_media"].get_bounding_rect()
+).copy()
+
+texture_originali["exp_grande"] = texture_originali["exp_grande"].subsurface(
+    texture_originali["exp_grande"].get_bounding_rect()
+).copy()
+
 texture_exp = pygame.transform.smoothscale(texture_exp, (24, 24))
 texture_exp_media = pygame.transform.smoothscale(texture_exp_media, (32, 32))
 texture_exp_grande = pygame.transform.smoothscale(texture_exp_grande, (40, 40))
