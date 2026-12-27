@@ -98,6 +98,16 @@ texture_fontana = pygame.image.load("assets/images/fontana.png").convert_alpha()
 texture_libreria = pygame.image.load("assets/images/libreria.png").convert_alpha()
 texture_portale = pygame.image.load("assets/images/portale.png").convert_alpha()
 texture_nemico = pygame.image.load("assets/images/nemico.png").convert_alpha()
+
+# Texture delle animazioni del nemico melee
+texture_nemico_camminata1 = pygame.image.load(
+    "assets/images/nemico_camminata1.png"
+).convert_alpha()
+
+texture_attacco_nemico = pygame.image.load(
+    "assets/images/attacco_nemico.png"
+).convert_alpha()
+
 texture_nemico_ranged = pygame.image.load("assets/images/nemico_ranged.png").convert_alpha()
 
 # Texture delle animazioni del nemico ranged
@@ -147,6 +157,8 @@ texture_originali = {
     "libreria": texture_libreria,
     "portale": texture_portale,
     "nemico": texture_nemico,
+    "nemico_camminata1": texture_nemico_camminata1,
+    "attacco_nemico": texture_attacco_nemico,
     "nemico_ranged": texture_nemico_ranged,
     "nemico_ranged_camminata1": texture_nemico_ranged_camminata1,
     "attacco_nemico_ranged": texture_attacco_nemico_ranged,
@@ -225,6 +237,15 @@ texture_fontana = pygame.transform.smoothscale(texture_fontana, (96, 96))
 texture_libreria = pygame.transform.smoothscale(texture_libreria, (64, 64))
 texture_portale = pygame.transform.smoothscale(texture_portale, (96, 96))
 texture_nemico = pygame.transform.smoothscale(texture_nemico, (50, 50))
+
+texture_nemico_camminata1 = pygame.transform.smoothscale(
+    texture_nemico_camminata1, (50, 50)
+)
+
+texture_attacco_nemico = pygame.transform.smoothscale(
+    texture_attacco_nemico, (50, 50)
+)
+
 texture_nemico_ranged = pygame.transform.smoothscale(texture_nemico_ranged, (50, 50))
 
 texture_nemico_ranged_camminata1 = pygame.transform.smoothscale(
@@ -291,6 +312,8 @@ texture_originali_render = {
     id(texture_libreria): "libreria",
     id(texture_portale): "portale",
     id(texture_nemico): "nemico",
+    id(texture_nemico_camminata1): "nemico_camminata1",
+    id(texture_attacco_nemico): "attacco_nemico",
     id(texture_nemico_ranged): "nemico_ranged",
     id(texture_nemico_ranged_camminata1): "nemico_ranged_camminata1",
     id(texture_attacco_nemico_ranged): "attacco_nemico_ranged",
@@ -6621,18 +6644,54 @@ while running:
     # Aggiunta dei nemici normali
     for nemico in nemici:
 
+        # Identificativo del nemico
+        identificativo_nemico = id(nemico)
+
+        # Texture predefinita
+        texture_nemico_frame = texture_nemico
+
+        # Attacco: priorità sulla camminata
+        if identificativo_nemico in attacchi_in_preparazione_nemici:
+
+            texture_nemico_frame = texture_attacco_nemico
+
+        # Movimento
+        else:
+
+            # Distanza dal giocatore
+            distanza_giocatore = pygame.Vector2(
+                giocatore.centerx - nemico.centerx,
+                giocatore.centery - nemico.centery
+            ).length()
+
+            # Animazione solo quando il nemico si avvicina
+            if distanza_giocatore > portata_attacco_nemico:
+
+                # Durata di ciascun frame in millisecondi
+                durata_frame_camminata_nemico = 150
+
+                frame_camminata_nemico = (
+                    pygame.time.get_ticks()
+                    // durata_frame_camminata_nemico
+                ) % 2
+
+                if frame_camminata_nemico == 1:
+                    texture_nemico_frame = texture_nemico_camminata1
+
+        # Punto di appoggio del nemico
         punto_appoggio_nemico = (nemico.centerx, nemico.bottom)
 
+        # Rettangolo grafico del nemico
         rettangolo_nemico = crea_rettangolo_grafico(
             punto_appoggio_nemico,
-            texture_nemico
+            texture_nemico_frame
         )
 
         if rettangolo_nemico.colliderect(schermo_visibile):
 
             elementi_disegno.append((
                 nemico.bottom,
-                texture_nemico,
+                texture_nemico_frame,
                 rettangolo_nemico
             ))
 
@@ -6958,7 +7017,11 @@ while running:
 
             ombra = ombra_giocatore
 
-        elif texture == texture_nemico:
+        elif (
+            texture is texture_nemico
+            or texture is texture_nemico_camminata1
+            or texture is texture_attacco_nemico
+        ):
 
             ombra = ombra_nemico
 
