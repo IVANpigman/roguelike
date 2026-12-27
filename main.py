@@ -99,6 +99,16 @@ texture_libreria = pygame.image.load("assets/images/libreria.png").convert_alpha
 texture_portale = pygame.image.load("assets/images/portale.png").convert_alpha()
 texture_nemico = pygame.image.load("assets/images/nemico.png").convert_alpha()
 texture_nemico_ranged = pygame.image.load("assets/images/nemico_ranged.png").convert_alpha()
+
+# Texture delle animazioni del nemico ranged
+texture_nemico_ranged_camminata1 = pygame.image.load(
+    "assets/images/nemico_ranged_camminata1.png"
+).convert_alpha()
+
+texture_attacco_nemico_ranged = pygame.image.load(
+    "assets/images/attacco_nemico_ranged.png"
+).convert_alpha()
+
 texture_proiettile = pygame.image.load("assets/images/proiettile.png").convert_alpha()
 texture_miniboss1 = pygame.image.load("assets/images/miniboss1.png").convert_alpha()
 texture_miniboss2 = pygame.image.load("assets/images/miniboss2.png").convert_alpha()
@@ -138,6 +148,8 @@ texture_originali = {
     "portale": texture_portale,
     "nemico": texture_nemico,
     "nemico_ranged": texture_nemico_ranged,
+    "nemico_ranged_camminata1": texture_nemico_ranged_camminata1,
+    "attacco_nemico_ranged": texture_attacco_nemico_ranged,
     "proiettile": texture_proiettile,
     "miniboss1": texture_miniboss1,
     "miniboss2": texture_miniboss2,
@@ -214,6 +226,15 @@ texture_libreria = pygame.transform.smoothscale(texture_libreria, (64, 64))
 texture_portale = pygame.transform.smoothscale(texture_portale, (96, 96))
 texture_nemico = pygame.transform.smoothscale(texture_nemico, (50, 50))
 texture_nemico_ranged = pygame.transform.smoothscale(texture_nemico_ranged, (50, 50))
+
+texture_nemico_ranged_camminata1 = pygame.transform.smoothscale(
+    texture_nemico_ranged_camminata1, (50, 50)
+)
+
+texture_attacco_nemico_ranged = pygame.transform.smoothscale(
+    texture_attacco_nemico_ranged, (50, 50)
+)
+
 texture_proiettile = pygame.transform.smoothscale(texture_proiettile, (20, 20))
 texture_miniboss1 = pygame.transform.smoothscale(texture_miniboss1, (75, 75))
 texture_miniboss2 = pygame.transform.smoothscale(texture_miniboss2, (75, 75))
@@ -271,6 +292,8 @@ texture_originali_render = {
     id(texture_portale): "portale",
     id(texture_nemico): "nemico",
     id(texture_nemico_ranged): "nemico_ranged",
+    id(texture_nemico_ranged_camminata1): "nemico_ranged_camminata1",
+    id(texture_attacco_nemico_ranged): "attacco_nemico_ranged",
     id(texture_miniboss1): "miniboss1",
     id(texture_miniboss2): "miniboss2",
     id(texture_boss): "boss",
@@ -6619,18 +6642,54 @@ while running:
     # Aggiunta dei nemici ranged
     for nemico in nemici_ranged:
 
+        # Identificativo del nemico
+        identificativo_nemico = id(nemico)
+
+        # Texture predefinita
+        texture_ranged_frame = texture_nemico_ranged
+
+        # Attacco: priorità sulla camminata
+        if identificativo_nemico in attacchi_ranged_in_preparazione:
+
+            texture_ranged_frame = texture_attacco_nemico_ranged
+
+        # Movimento
+        else:
+
+            # Distanza dal giocatore
+            distanza_giocatore = pygame.Vector2(
+                giocatore.centerx - nemico.centerx,
+                giocatore.centery - nemico.centery
+            ).length()
+
+            # Animazione solo quando il nemico si avvicina
+            if distanza_giocatore > 250:
+
+                # Durata di ciascun frame in millisecondi
+                durata_frame_camminata_ranged = 150
+
+                frame_camminata_ranged = (
+                    pygame.time.get_ticks()
+                    // durata_frame_camminata_ranged
+                ) % 2
+
+                if frame_camminata_ranged == 1:
+                    texture_ranged_frame = texture_nemico_ranged_camminata1
+
+        # Punto di appoggio del nemico
         punto_appoggio_ranged = (nemico.centerx, nemico.bottom)
 
+        # Rettangolo grafico del nemico
         rettangolo_ranged = crea_rettangolo_grafico(
             punto_appoggio_ranged,
-            texture_nemico_ranged
+            texture_ranged_frame
         )
 
         if rettangolo_ranged.colliderect(schermo_visibile):
 
             elementi_disegno.append((
                 nemico.bottom,
-                texture_nemico_ranged,
+                texture_ranged_frame,
                 rettangolo_ranged
             ))
 
@@ -6903,7 +6962,11 @@ while running:
 
             ombra = ombra_nemico
 
-        elif texture == texture_nemico_ranged:
+        elif (
+            texture is texture_nemico_ranged
+            or texture is texture_nemico_ranged_camminata1
+            or texture is texture_attacco_nemico_ranged
+        ):
 
             ombra = ombra_nemico_ranged
 
