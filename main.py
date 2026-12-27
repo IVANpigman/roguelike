@@ -3921,6 +3921,9 @@ camera_y = giocatore.centery
 # Tempo delle animazioni, bloccato durante le pause
 tempo_animazioni = 0.0
 
+# Stato iniziale della camminata del giocatore
+giocatore_in_movimento = False
+
 # Main
 while running:
 
