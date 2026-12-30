@@ -7078,6 +7078,21 @@ while running:
     else:
         texture_giocatore_frame.set_alpha(255)
 
+    # Disegno dell'animazione del coltello
+    if (zona_corrente == "dungeon"
+        and not gioco_terminato
+        and not schermata_selezione_arma
+        and arma_selezionata == 1
+        and tempo_animazione_coltello > 0):
+
+        disegna_area_coltello(
+            direzione_attacco_coltello,
+            tempo_animazione_coltello,
+            camera_x,
+            camera_y,
+            portata_animazione_coltello,
+            ampiezza_animazione_coltello
+        )
 
     # Disegno dell'animazione della katana
     if (zona_corrente == "dungeon"
